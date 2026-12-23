@@ -26,7 +26,7 @@ const engine=new Function('document',`
  ${part('function transportNetwork(', 'function getDistricts()')}
  ${part('let cachedDistricts=null','function stats()')}
  game=newGame();
- return {game,updateStory,updateGoalCard,storyMissions,missionAdvice,medals,resize:n=>{N=n}};
+ return {game,updateStory,updateGoalCard,storyMissions,missionAdvice,medals,measureStory,resize:n=>{N=n}};
 `);
 const e=engine(view),g=e.game;
 const update=()=>{e.updateStory();e.updateGoalCard()};
@@ -56,7 +56,7 @@ for(const m of starts){
  const info=e.missionAdvice(m);
  assert.ok(info.label&&info.hint,'coaching for '+m.title);
 }
-for(const [kind,count] of Object.entries({school:2,res:5,clinic:1,hospital:1,citypharmacy:1,road:30,busdepot:1,busstop:5,university:1,office:4,flowers:2,barber:1,clothes:1,pizzeria:2,grocery:2,coffee:2})){
+for(const [kind,count] of Object.entries({school:2,res:5,clinic:1,hospital:1,citypharmacy:1,road:0,busdepot:1,busstop:5,university:1,office:4,flowers:2,barber:1,clothes:1,pizzeria:2,grocery:2,coffee:2,bakery:1,ozon:1,wildberries:1,yandexmarket:1,cafe:2,minimarket:2,supermarket:1,hypermarket:1})){
  for(let i=0;i<count;i++)place(kind);
 }
 Object.assign(g,{dealsClosed:8,jobs:1000,tax:1100000,happy:96,pop:3400,reputation:93});
@@ -64,10 +64,28 @@ Object.assign(g,{dealsClosed:8,jobs:1000,tax:1100000,happy:96,pop:3400,reputatio
 for(let x=3;x<=9;x++)g.tiles[12*24+x].type='road';
 for(const x of [3,4,6,8])g.tiles[11*24+x]={type:'busstop',level:1,age:0};
 g.tiles[13*24+3]={type:'busdepot',level:1,age:0};
-const tiles=Array.from({length:32*32},()=>({type:'',level:0,age:0}));for(let y=0;y<24;y++)for(let x=0;x<24;x++)tiles[y*32+x]=g.tiles[y*24+x];g.tiles=tiles;
-e.resize(32);update();
+// Put disconnected and private roads in an isolated corner; they must not inflate the main road metric.
+const beforeRoads=e.measureStory().publicRoads;
+for(let x=0;x<5;x++)g.tiles[23*24+x]={type:'road',privateComplexRoad:x<4};
+assert.equal(e.measureStory().publicRoads,beforeRoads);
+assert.equal(e.storyMissions[29].metric,'publicRoads');
+assert.ok(e.storyMissions.every(m=>m.metric!=='size'));
+for(let y=14;y<=20;y++)for(let x=2;x<=12;x++)g.tiles[y*24+x]={type:'road',level:1,age:0};
+g.tiles[13*24+5]={type:'road',level:1};update();
 assert.equal(g.storyStage,e.storyMissions.length);
 assert.equal(g.achievements.length,e.medals.length);
+// A city saved on the obsolete map-expansion mission resumes at the same
+// index with the new road objective, not a reset or forced expansion.
+const migrated=engine(view),old=migrated.game;old.storyStage=29;old.reputation=90;old.happy=90;
+migrated.updateStory();assert.equal(old.storyStage,29);
+assert.equal(migrated.storyMissions[old.storyStage].tool,'road');
+old.storyStage=31;old.achievements=['modern'];
+migrated.updateStory();assert.equal(old.storyStage,31,'previously finished cities enter the added content');
+const placeOld=(type,opts={})=>Object.assign(old.tiles.find(t=>!t.type),{type,level:1,...opts});
+placeOld('wildberries');migrated.updateStory();assert.equal(old.storyStage,31,'WB does not fulfill Ozon mission');
+placeOld('ozon',{closed:true});migrated.updateStory();assert.equal(old.storyStage,31,'closed PВЗ does not count');
+placeOld('ozon');migrated.updateStory();assert.equal(old.storyStage,33,'specific existing open PВЗs count exactly once');
+assert.ok(old.achievements.includes('modern'));
 const end=JSON.stringify(g);
 update();assert.equal(JSON.stringify(g),end,'end screen remains stable');
 console.log('Campaign passed · '+e.storyMissions.length+' missions, '+e.medals.length+' medals');

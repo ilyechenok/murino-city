@@ -48,6 +48,7 @@ const makeEngine=new Function('document','Math',`
   defs,game,daily,expandMap,finalizeDeal,connected,resolveCityEvent,
   place(k,x,y){mode=k;act(x,y)},
   get task(){return storyMissions[game.storyStage]},
+  get total(){return storyMissions.length},
   get advice(){return missionAdvice(storyMissions[game.storyStage])},
   get budget(){return forecast}
  };
@@ -64,12 +65,18 @@ for(const initialSeed of [1,3,7,14]){
   assert.ok(i>=0,'Road space');
   e.place(k,i%n,Math.floor(i/n));
  }
- for(let i=0;i<180;i++){
+ function buildRoad(){
+  const n=g.mapSize,neighbors=(x,y)=>[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([u,v])=>u>=0&&v>=0&&u<n&&v<n).map(([u,v])=>g.tiles[v*n+u]);
+  const candidates=g.tiles.map((t,i)=>({t,i,x:i%n,y:Math.floor(i/n)})).filter(({t,x,y})=>(!t.type||t.type==='tree')&&neighbors(x,y).some(r=>r.type==='road'&&!r.privateComplexRoad));
+  candidates.sort((a,b)=>neighbors(b.x,b.y).filter(t=>!t.type).length-neighbors(a.x,a.y).filter(t=>!t.type).length||Number(!!a.t.type)-Number(!!b.t.type));
+  const q=candidates[0];assert.ok(q,'connected road frontier');e.place('road',q.x,q.y);
+ }
+ for(let i=0;i<400;i++){
   const a=e.advice,stage=g.storyStage;
   assert.ok(g.money>=0,'Municipal balance at day '+g.day);
   assert.ok(g.jobs<=g.market.workers,'Employment at day '+g.day);
-  if(stage===31)break;
-  if(a.key==='road')e.place('road',11,12-(g.tiles.filter(t=>t.type==='road').length-17));
+  if(stage===e.total)break;
+  if(a.key==='road')buildRoad();
   else if(a.key==='time')e.daily();
   else if(e.defs[a.key])placeFirst(a.key);
   else if(a.key==='proposals'){
@@ -84,8 +91,8 @@ for(const initialSeed of [1,3,7,14]){
   else if(a.key==='events'&&g.currentCityEvent)e.resolveCityEvent(0);
   else e.daily();
  }
- assert.equal(g.storyStage,31,'Stalled at '+e.task?.title+' (seed '+initialSeed+')');
- assert.equal(g.mapSize,32);
+ assert.equal(g.storyStage,e.total,'Stalled at '+e.task?.title+' (seed '+initialSeed+')');
+ assert.equal(g.mapSize,24,'campaign no longer requires buying land');
  assert.ok(g.pop>=1200&&g.happy>=90&&g.reputation>=90);
  assert.ok(g.dealsClosed>=2);
  console.log('Campaign seed',initialSeed,'day',g.day,'population',g.pop,'happiness',g.happy,'balance',e.budget.net);

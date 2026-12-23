@@ -86,3 +86,35 @@
 @container (height < 245px) {
  #guideTabs {display:none}
 }
+
+/* Multi-step tutorial: one screen's lesson at a time; navigation stays accessible. */
+#intro .welcomeCard {width:min(500px,100%);max-height:100%;display:flex;flex-direction:column;min-height:0;margin:auto;overflow:hidden}
+#intro .welcomeArt {width:100%;height:auto;max-height:130px;flex-shrink:0;object-fit:cover;align-self:stretch}
+#intro .welcomeCopy {display:flex;flex-direction:column;min-height:0;flex:1;padding:20px 24px 18px;font-size:14px;line-height:1.45}
+.tutorialTop {display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-shrink:0}
+#intro .tutorialTop h1 {font-size:clamp(23px,6vw,32px);line-height:1.13;letter-spacing:-.7px;margin:2px 0 10px}
+#intro #introSkip {color:#315f69;background:#e6f0f3;border:0;border-radius:10px;box-shadow:none;padding:10px 12px;min-height:44px;font-size:12px;line-height:1.3;font-weight:700;flex-shrink:0}
+.tutorialProgress {display:flex;justify-content:space-between;align-items:center;gap:6px;color:#496777;font-size:11px;font-weight:750;margin:0 0 5px;flex-shrink:0}
+#introStepName {color:#08776e;text-align:right}.tutorialTrack {height:5px;border-radius:9px;overflow:hidden;background:#dce7e9;flex-shrink:0;margin:0 0 14px}
+#introProgressFill {width:12.5%;height:100%;background:#08776e;border-radius:9px;transition:width .18s ease-out}
+.tutorialContent {overflow:auto;overscroll-behavior:contain;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#98b3ba transparent;padding:1px 3px 4px 0}
+.tutorialLesson[hidden],.tutorialNav button[hidden] {display:none!important}
+.tutorialLesson h2 {margin:0 0 8px;font-size:21px;line-height:1.2;font-weight:850;letter-spacing:-.3px;color:#17384b}
+#intro .tutorialLesson p {margin:0 0 10px;color:#3b596c}
+.tutorialLesson dl {margin:0 0 10px;display:grid;gap:5px}
+.tutorialLesson dl>div {padding:8px 10px;background:#edf4f5;border:1px solid #dfeaec;border-radius:10px}
+.tutorialLesson dt {font-size:13px;font-weight:800;line-height:1.2;color:#23495b;margin:0 0 4px}
+.tutorialLesson dd {margin:0;font-size:13px;line-height:1.43;color:#3a596e}
+.tutorialNumbered {margin:6px 0 10px;padding-left:23px;display:grid;gap:7px;color:#36586b;line-height:1.45}
+.tutorialNumbered li::marker {font-weight:850;color:#08776e}
+#intro .tutorialTip {padding:9px 10px;margin:10px 0 1px;border-left:3px solid #189488;border-radius:6px;background:#e1f3ee;color:#165d58!important;font-size:12px;line-height:1.4}
+.tutorialNav {display:grid;grid-template-columns:1fr 1.4fr;gap:8px;flex-shrink:0;padding:10px 0 0;margin:7px 0 0;border-top:1px solid #dde7e9}
+#intro .tutorialNav button {margin:0!important;min-height:46px!important;display:block;width:100%;border:0;border-radius:11px;box-shadow:none;font-size:14px;font-weight:750;line-height:1.2;white-space:normal;padding:11px 8px}
+#intro #introBack {background:#e2ebef;color:#35586a}#intro #introBack:disabled {background:#f0f4f5;color:#8298a1;opacity:1}#intro #introNext,#intro #start {background:#08776e;color:#fff}
+#intro #introNext:hover,#intro #start:hover {background:#05615a}
+#intro button:focus-visible {outline:3px solid #0a8279;outline-offset:3px}
+@media (max-width:390px){#intro .welcomeCopy {padding:14px 15px 13px}.tutorialLesson h2{font-size:20px}.tutorialLesson dd,#intro .tutorialLesson p,.tutorialNumbered{font-size:12px}.tutorialLesson dl>div{padding:7px 8px}.tutorialProgress{font-size:10px}.tutorialTrack{margin-bottom:10px}.tutorialNav{gap:6px}.tutorialTop{gap:6px}}
+@media (max-height:680px){#intro .welcomeArt{max-height:83px}#intro .welcomeCopy{padding-top:12px;padding-bottom:12px}}
+@media (max-height:520px){#intro .welcomeCard{width:min(680px,100%);flex-direction:row}#intro .welcomeArt{width:26%;height:auto;max-height:none;align-self:center;flex-shrink:0}#intro .welcomeCopy{padding:10px 13px;flex:1;font-size:12px}#intro .tutorialTop h1{font-size:23px;margin-bottom:7px}.tutorialProgress{font-size:10px}.tutorialTrack{margin-bottom:8px}.tutorialLesson h2{font-size:18px}.tutorialLesson dl>div{padding:6px 8px}.tutorialLesson dd,.tutorialNumbered{font-size:12px}.tutorialNav{padding-top:5px;margin-top:3px}.tutorialTop .chapterName{font-size:9px}}
+@media (max-height:520px) and (max-width:520px){#intro .welcomeArt{display:none}}
+@media (prefers-reduced-motion:reduce){#introProgressFill{transition:none}}
