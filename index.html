@@ -11,7 +11,7 @@
 <button data-target="nav-summary" title="Занятость"><i data-icon="jobs"></i><span><b id="jobs"></b><small>Работают</small></span></button>
 <button data-target="nav-story" title="Репутация"><i data-icon="star"></i><span><b id="reputation"></b><small>Репутация</small></span></button>
 </div>
-<div class="time"><span id="day"></span>
+<div class="time"><button id="nextDay" title="Перейти к следующему дню"><span id="day"></span> ›</button>
 <button id="pause" title="Пауза · пробел" aria-label="Пауза"><span class="ctrlIcon"></span><span class="ctrlLabel"></span></button><button id="speed" title="Скорость симуляции"><span class="ctrlLabel"></span></button></div>
 <button id="faqQuick" data-icon="faq" aria-label="Справочник" title="Справочник"></button>
 <button id="menu" data-icon="menu" data-target="nav-menu" aria-label="Меню" title="Меню"></button>
@@ -141,7 +141,7 @@ if(!window.Telegram && /tgWebApp(Data|Version|Platform)=/.test(location.hash+loc
 (()=>{'use strict';const graphicsSafePreview=(new URLSearchParams(location.search).get('graphicsPreview')==='1');let N=24;const TW=80,TH=40;
 const tgApp=window.MURINO_TELEGRAM_APP,tgUser=!graphicsSafePreview&&tgApp?.initData&&Number.isSafeInteger(tgApp.initDataUnsafe?.user?.id)?tgApp.initDataUnsafe.user:null;
 const LEGACY_KEY='murino_pixel_v46',LEGACY_BACKUP='murino_pixel_v46_last_good',KEY=tgUser?LEGACY_KEY+'_tg_'+tgUser.id:LEGACY_KEY,BACKUP_KEY=tgUser?KEY+'_last_good':LEGACY_BACKUP;
-let hadCityAtBoot=false,tgLocalHadSave=false,telegramStore=null,telegramReady=false,telegramLoading=false,telegramSaving=false,telegramPending=false,telegramTimer=null,sessionInitialized=false,telegramRevision=null,telegramLastSyncedSnapshot=null;
+let restoring=false,hadCityAtBoot=false,tgLocalHadSave=false,telegramStore=null,telegramReady=false,telegramLoading=false,telegramSaving=false,telegramPending=false,telegramTimer=null,sessionInitialized=false,telegramRevision=null,telegramLastSyncedSnapshot=null;
 const defsMarker=0;const defs={inspect:['Осмотр',0],road:['Дорога',120000],busstop:['Автобусная остановка',450000],busdepot:['Автобусный парк',6500000],res:['Жилая зона',350000],com:['Коммерческая зона',450000],ind:['Промзона',650000],park:['Сквер',280000],school:['Школа',12000000],citypharmacy:['Городская аптека',2000000,8,2],hospital:['Районная больница',18000000,90,5],university:['Университет',50000000],clinic:['Поликлиника',8000000],clearTree:['Вырубить дерево',25000],bulldoze:['Снести',80000],move:['Перенести объект',150000]};
 defs.alley=['Аллея',280000];
 const business={
@@ -166,9 +166,18 @@ const businessGroups={
   if(candidate[k]!=null&&(!Array.isArray(candidate[k])||candidate[k].some(x=>!x||typeof x!=='object')))return false;
  }
  if(candidate.proposals?.some(p=>typeof p.id!=='string'||!/^[\w.-]+$/.test(p.id)))return false;
- if(candidate.currentCityEvent&&!Array.isArray(candidate.currentCityEvent.choices))return false;
+ if(candidate.currentCityEvent&&(!Array.isArray(candidate.currentCityEvent.choices)||candidate.currentCityEvent.choices.some(c=>!c||typeof c!=='object')))return false;
+ if(candidate.budgetHistory!=null&&(!Array.isArray(candidate.budgetHistory)||candidate.budgetHistory.some(h=>!h||!Number.isFinite(h.net))))return false;
+ for(const project of candidate.residentialComplexes||[])for(const field of ['roadCells','houseCells']){
+  const cells=project[field];if(cells&&(!Array.isArray(cells)||cells.some(c=>!Number.isInteger(c?.x)||!Number.isInteger(c?.y))))return false;
+ }
+ if(candidate.privateCompanies&&typeof candidate.privateCompanies!=='object')return false;
+ for(const kind of ['developers','businesses']){
+  const items=candidate.privateCompanies?.[kind];
+  if(items&&(!Array.isArray(items)||items.some(item=>!item||typeof item!=='object'||item.portfolio&&(!Array.isArray(item.portfolio)||item.portfolio.some(entry=>!entry||typeof entry!=='object')))))return false;
+ }
  if(candidate.loans?.some(l=>!Number.isFinite(l.balance)||l.balance<0))return false;
- return candidate.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell)&&(cell.type==null||typeof cell.type==='string'&&cell.type.length<=80)&&(cell.level==null||Number.isFinite(cell.level))&&(cell.age==null||Number.isFinite(cell.age)))&&Number.isFinite(candidate.money)&&Number.isFinite(candidate.pop);
+ return candidate.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell)&&(cell.type==null||typeof cell.type==='string'&&cell.type.length<=80&&!Object.hasOwn(Object.prototype,cell.type))&&(cell.level==null||Number.isFinite(cell.level))&&(cell.age==null||Number.isFinite(cell.age)))&&Number.isFinite(candidate.money)&&Number.isFinite(candidate.pop);
 }
 function normalizeTiles(g){
  for(const t of g.tiles){
@@ -209,7 +218,7 @@ function loadLocalGame(){
  localSaveWasInvalid=foundInvalid;
  return newGame();
 }
-game=loadLocalGame();
+game=graphicsSafePreview?newGame():loadLocalGame();
 N=Math.sqrt(game.tiles.length);
 const taxObjects={
  village:'Деревенский дом',res:'Жилые кварталы',grocery:'Продуктовый магазин',minimarket:'Мини-маркет',supermarket:'Супермаркет',hypermarket:'Гипермаркет',
@@ -291,7 +300,7 @@ function evaluateCity(){
  const employers=[],groups=Object.create(null),kinds=new Set();
  for(let i=0;i<game.tiles.length;i++){
   const t=game.tiles[i],k=t.type;
-  if(!k||k==='tree'||t.underConstruction)continue;
+  if(!k||k==='tree'||t.underConstruction||t.closed)continue;
   if(k==='road'){
    if(!t.privateComplexRoad)roads+=cityCosts.road;
    if(t.promenade){parks++;civic+=cityCosts.park}
@@ -469,7 +478,7 @@ function applyOfflineProgress(){
  }
  return report;
 }
-function markLastActive(){if(!game||graphicsSafePreview||telegramLoading)return;game.lastActiveAt=Date.now();save();if(tgUser&&telegramReady){clearTimeout(telegramTimer);flushTelegramSave().catch(()=>{})}}
+function markLastActive(){if(!game||graphicsSafePreview||telegramLoading)return;game.lastActiveAt=Date.now();save();if(tgUser&&telegramReady){clearTimeout(telegramTimer);telegramTimer=null;flushTelegramSave().catch(()=>{})}}
 window.addEventListener('pagehide',markLastActive);
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden')markLastActive();
@@ -483,8 +492,8 @@ function authMessage(message){authFeedback.textContent=message}
 function cloudMessage(message){cloudStatus.textContent=message}
 function openAuth(){authOverlay.classList.add('show')}
 function closeAuth(){authOverlay.classList.remove('show')}
-function refreshAfterCloudLoad(){
- moveSource=hover=activeDealId=null;mode='inspect';clock=0;people.length=0;trafficCars.length=0;
+function refreshAfterCloudLoad(resetClock=true){
+ moveSource=hover=activeDealId=null;mode='inspect';if(resetClock)clock=0;people.length=0;trafficCars.length=0;
  N=Math.sqrt(game.tiles.length);game.mapSize=N;game.taxRates??={};game.undoStack??=[];
  terrainRevision++;migratePrivateSector();rebuildRoadGraph();daily(true);initPeople();
  renderProposals();stats();updateUndoButton();refreshTaxUI();refreshExpansion();updateFinance();
@@ -502,10 +511,10 @@ function telegramSyncMark(revision){telegramRevision=revision;try{localStorage.s
 function telegramSavedRevision(){try{return localStorage.getItem(KEY+'_cloud_revision')||null}catch{return null}}
 function setTelegramCloudStatus(msg){cloudMessage(msg);const status=document.getElementById('cloudBadge');if(status)status.textContent=msg.includes('☁')?'Облако':telegramReady?'Синхронизация':'На устройстве'}
 function scheduleTelegramSave(){
- clearTimeout(telegramTimer);telegramTimer=setTimeout(()=>flushTelegramSave().catch(()=>{}),1800);
+ if(!telegramTimer)telegramTimer=setTimeout(()=>{telegramTimer=null;flushTelegramSave().catch(()=>{})},1400);
 }
 async function flushTelegramSave(){
- if(!telegramReady||!telegramStore||telegramLoading)return;
+ if(!telegramReady||!telegramStore||telegramLoading||!el('intro').classList.contains('hidden'))return;
  if(telegramSaving){telegramPending=true;return}
  telegramSaving=true;
  try{
@@ -520,9 +529,9 @@ async function flushTelegramSave(){
 }
 async function loadTelegramCity(initial=false){
  if(telegramLoading||telegramSaving)return;
- telegramLoading=true;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=false;document.documentElement.classList.add('telegram-loading');clearTimeout(telegramTimer);
+ telegramLoading=true;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=false;document.documentElement.classList.add('telegram-loading');clearTimeout(telegramTimer);telegramTimer=null;
  setTelegramCloudStatus('Проверяю облако Telegram…');
- const initialLocal=tgLocalHadSave?JSON.parse(JSON.stringify(game)):null;
+ const initialLocal=tgLocalHadSave?telegramCitySnapshot():null;
  try{
   const result=await telegramStore.load();
   if(result.snapshot&&!isValidGameSave(result.snapshot))throw Error('Некорректное облачное сохранение. Оно не перезаписано.');
@@ -538,9 +547,11 @@ async function loadTelegramCity(initial=false){
    telegramSyncMark(result.revision);
   }else if(!initial&&initialLocal){game=initialLocal}
   else if(localSaveWasInvalid){throw Error('Локальная копия повреждена, облачная копия не найдена. Импортируй резервный JSON.')}
+  if(result.snapshot)document.getElementById('intro').classList.add('hidden');
+  refreshAfterCloudLoad();applyOfflineProgress();
   telegramReady=true;telegramLoading=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');
-  const last=game.lastActiveAt;refreshAfterCloudLoad();game.lastActiveAt=last;applyOfflineProgress();tgLocalHadSave=true;save();
-  if(result.snapshot){document.getElementById('intro').classList.add('hidden');setTelegramCloudStatus(result.recovered?'Восстановлена резервная версия Telegram.':'☁Город загружен из Telegram')}
+  save();
+  if(result.snapshot){setTelegramCloudStatus(result.recovered?'Восстановлена резервная версия Telegram.':'☁Город загружен из Telegram')}
   else setTelegramCloudStatus('Telegram подключён. Первый город будет сохранён автоматически.');
   authMessage('Аккаунт Telegram подключён. Отдельный пароль не нужен.');
   scheduleTelegramSave();
@@ -572,8 +583,8 @@ async function initMurinoAuth(){
  authMessage('Локальное сохранение');cloudMessage('Автосохранение после действий и раз в минуту.');
 }
 function save(){
- if(graphicsSafePreview||offlineProcessing||telegramLoading||!isValidGameSave(game))return false;
- if(!hadCityAtBoot&&!tgLocalHadSave&&!document.getElementById('intro').classList.contains('hidden'))return false;
+ if(restoring||graphicsSafePreview||offlineProcessing||telegramLoading||!isValidGameSave(game))return false;
+ if(!document.getElementById('intro').classList.contains('hidden'))return false;
  if(localSaveWasInvalid&&!telegramReady){notify('Не удалось прочитать город. Импортируй копию или сохрани текущий город в файл.');return false}
  if(sessionInitialized&&!document.hidden)game.lastActiveAt=Date.now();
  let saved=false;
@@ -607,7 +618,7 @@ function undoLast(){
  if(!entry||entry.state.day!==game.day||telegramLoading)return;
  stack.pop();
  game={...entry.state,paused:game.paused,speed:game.speed,undoStack:stack};
- refreshAfterCloudLoad();save();notify('Отменено · '+entry.label);
+ refreshAfterCloudLoad(false);save();notify('Отменено · '+entry.label);
 }
 document.getElementById('undo').onclick=undoLast;
 const expansionPrices={24:25000000,32:60000000,40:125000000,48:240000000,56:420000000};
@@ -682,7 +693,7 @@ function measureStory(){
  const s=Object.create(null),kinds=new Set();
  let built=0,promenades=0;
  for(const t of game.tiles){
-  if(t.underConstruction||!t.type)continue;
+  if(t.underConstruction||t.closed||!t.type)continue;
   s[t.type]=(s[t.type]||0)+1;
   if(t.type==='road'&&t.promenade)promenades++;
   if(Object.hasOwn(business,t.type)){built++;kinds.add(t.type)}
@@ -700,8 +711,8 @@ function cityPressureStats(){
  for(let i=0;i<game.tiles.length;i++){
   const t=game.tiles[i],x=i%N,y=Math.floor(i/N);
   if(t.type==='road'&&(!t.privateComplexRoad||t.complexRoadOpen))roads++;
-  if(t.type==='busstop'&&connected(x,y))busStops++;
-  if(t.type==='busdepot'&&connected(x,y))busDepots++;
+  if(!t.closed&&t.type==='busstop'&&connected(x,y))busStops++;
+  if(!t.closed&&t.type==='busdepot'&&connected(x,y))busDepots++;
   if(t.type==='ind'||t.type==='farm'){
    industry++;
    // Factories beside housing are more disruptive than separate industrial districts.
@@ -718,7 +729,7 @@ function cityPressureStats(){
 }
 function getDistricts(){
  const out=[],occupancy=housingOccupancy();for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){let homes=0,businessCount=0,industry=0,parks=0,services=0,roads=0,occupied=0;
-  for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const t=tile(x,y);if(!t)continue;if(['village','res'].includes(t.type)){homes++;occupied+=(occupancy.get(y*N+x)||0)}if(business[t.type]||t.type==='shop'||t.type==='com')businessCount++;if(t.type==='ind'||t.type==='farm')industry++;if(t.type==='park'||t.promenade)parks++;if(['school','clinic','hospital','citypharmacy','university','busstop'].includes(t.type))services++;if(t.type==='road')roads++}
+  for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const t=tile(x,y);if(!t||t.closed)continue;if(['village','res'].includes(t.type)){homes++;occupied+=(occupancy.get(y*N+x)||0)}if(business[t.type]||t.type==='shop'||t.type==='com')businessCount++;if(t.type==='ind'||t.type==='farm')industry++;if(t.type==='park'||t.promenade)parks++;if(['school','clinic','hospital','citypharmacy','university','busstop'].includes(t.type))services++;if(t.type==='road')roads++}
   const total=homes+businessCount+industry+parks+services;if(!total)continue;
   const type=industry>=Math.max(homes,businessCount)?'Промышленный':businessCount>=homes?'Деловой':'Жилой';
   const health=Math.max(20,Math.min(98,Math.round(70+parks*5+services*3-roads*.5-industry*7-(occupied>120?8:0))));
@@ -858,7 +869,7 @@ function missionAdvice(m){
  if(defs[key]&&game.money<defs[key][1]){hint='Нужно '+fmtRub(defs[key][1])+'. Проверь субсидии и доходы.';key='finance'}
  const active=mode===key&&!!defs[key];
  if(active)hint=key==='road'?'Выбирай соседние клетки для новой улицы.':key==='res'&&m.metric==='homes'&&missionValue(m)===1?'Теперь выбери второй участок у дороги.':'Нажми на подсвеченный участок у дороги.';
- const label=active?'Показать':key==='time'?(game.paused?'Играть':game.speed>=8?'Прогноз':'Ускорить'):toolLabels[key]||nameOf(key);
+ const label=active?'Показать':key==='time'?(game.paused?'Играть':'Дальше'):toolLabels[key]||nameOf(key);
  return {key,hint,label};
 }
 function selectMissionLot(key){
@@ -874,15 +885,14 @@ function selectMissionLot(key){
  }
  closePanel();
  selectTool(key);
- if(pick){focusCell(pick.x,pick.y);notify(nameOf(key)+' · выбери подсвеченный участок')}
+ if(pick)focusCell(pick.x,pick.y)
 }
 function runMission(){
  if(telegramLoading)return;
  const {key}=missionAdvice(storyMissions[game.storyStage]);
  if(key==='time'){
   if(game.paused)document.getElementById('pause').click();
-  else if(game.speed<8)document.getElementById('speed').click();
-  else openPanel('nav-credit');
+  else {closePanel();document.getElementById('nextDay').click()}
   return;
  }
  if(defs[key]){selectMissionLot(key);return}
@@ -959,6 +969,7 @@ function stats(){
  el('pop').textContent=storyNumber(game.pop);el('happy').textContent=game.happy;
  el('jobs').textContent=storyNumber(game.jobs);el('reputation').textContent=game.reputation;
  el('day').textContent='День '+game.day;
+ el('nextDay').title='Следующий день · '+amountLabel(balance)+' · отмена действий сбросится';
  el('cityStage').textContent=game.pop<100?'Деревня':game.pop<500?'Посёлок':game.pop<2000?'Город':'Мегаполис';
  el('net').textContent=amountLabel(balance)+' / день';el('net').classList.toggle('loss',balance<0);
  el('pause').querySelector('.ctrlIcon').innerHTML=iconFor(game.paused?'play':'pause');
@@ -1012,8 +1023,9 @@ const guideTopics=[
  ['Бизнес','proposals','Как заключить сделку с инвестором?','Выбери предложение, согласуй сумму и укажи свободное место на карте. Проверь условия перед подтверждением. Для филиала нужна одна непроданная клетка у дороги. Для жилого комплекса оставь площадку 5 × 5. Заселение начнётся после сдачи домов.'],
  ['Бюджет','finance','Куда уходят деньги и как выйти в плюс?','В бюджете сравни прогноз на день и историю. Жильё и работающие предприятия приносят налоги. Дороги, службы и кредиты требуют ежедневных выплат. Строительство, награды и субсидии меняют казну разово. Для устойчивого дохода нужны рабочие места и жители.'],
  ['Бюджет','tax','Как настроить налоги?','Выбери тип объекта и измени ставку. 100% означает базовую ставку. Слишком высокая нагрузка снижает счастье и сдерживает найм. Перед повышением посмотри, сколько работников уже занято на предприятиях.'],
+ ['Бюджет','services','Что делать, если денег совсем нет?','Открой школу, сквер, депо или больницу на карте и приостанови работу. Содержание перестанет списываться, но жители временно лишатся услуги. Вернуть её можно там же. Ещё проверь субсидии и предложения инвесторов.'],
  ['Бюджет','loans','Что выбрать, кредит или субсидию?','Субсидию возвращать не нужно. Доступно три выплаты за игровой год. Кредит на 180 дней придётся возвращать с процентами. Проверь платёж в бюджете. Долг можно погасить досрочно.'],
- ['Игра','time','Как работает время и пауза?','Пауза останавливает смену дней. Кнопка скорости ускоряет заселение, выплаты и стройки. В отсутствие игрока город развивается ограниченное время. После перерыва проверь бюджет и занятость.'],
+ ['Игра','time','Как работает время и пауза?','Пауза останавливает смену дней. Кнопка скорости ускоряет заселение, выплаты и стройки. Кнопка «День ›» сразу завершает день и сбрасывает отмену. В игре день длится минуту на обычной скорости. Вне игры — 10 минут, максимум 72 дня. После перерыва проверь бюджет и занятость.'],
  ['Игра','save','Как сохранить город и перенести его на другой телефон?','В обычном браузере прогресс хранится на этом устройстве. В Telegram Mini App проверь статус облачной синхронизации. Перед переносом сделай экспорт и сохрани файл. Импорт заменяет открытый город. Сначала выгрузи его резервную копию.']
 ];
 const guideDialog=document.getElementById('guidePanel'),guideSearch=document.getElementById('guideSearch'),guideTabs=document.getElementById('guideTabs'),guideAnswers=document.getElementById('guideAnswers');
@@ -1519,7 +1531,7 @@ function inspectLot(x,y,t){
  const title=document.getElementById('effectTitle'),cost=document.getElementById('effectCost'),details=document.getElementById('effectDetails');
  const k=t.type,access=connected(x,y),housing=['res','village'].includes(k),jobs=jobCapacity(t)||publicJobs[k]||0;
  title.textContent=t.promenade?'Аллея':nameOf(k);
- cost.textContent='Участок '+(x+1)+' · '+(y+1)+(t.underConstruction?'  /  Строится':'');
+ cost.textContent=(t.closed?'Приостановлено · ':'')+'Участок '+(x+1)+' · '+(y+1)+(t.underConstruction?'  /  Строится':'');
  const lines=[];
  if(!k||k==='tree'){
   lines.push(access?'Есть подъезд. Здесь можно строить.':'Сначала подведи дорогу.');
@@ -1541,11 +1553,18 @@ function inspectLot(x,y,t){
   if(k==='com')lines.push('Развитие · '+t.age+' / 5 дней');
   if(defs[k])lines.push(effectData(k).extra);
  }
- if(cityCosts[k]&&!t.privateComplexRoad)lines.push('Содержание · '+fmtRub(cityCosts[k]+(t.promenade?cityCosts.park:0))+'/день');
+ if(!t.closed&&cityCosts[k]&&!t.privateComplexRoad)lines.push('Содержание · '+fmtRub(cityCosts[k]+(t.promenade?cityCosts.park:0))+'/день');
  if(t.complexId)lines.push('Часть жилого комплекса. Отдельный снос и перенос недоступны.');
  details.replaceChildren();
  for(const str of lines){const p=document.createElement('p');p.textContent=str;details.append(p)}
  const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;details.append(b)};
+ if(cityCosts[k]&&k!=='road'){
+  
+  action(t.closed?'Возобновить работу':'Приостановить и сэкономить '+fmtRub(cityCosts[k])+'/день',()=>{
+   if(tile(x,y)!==t){closePanel();return}
+   pushUndo(nameOf(k));t.closed=!t.closed;daily(true);inspectLot(x,y,t);
+  });
+ }
  if(!k||k==='tree')action('Выбрать постройку',()=>openPanel('nav-build'));
  if(k&&!t.complexId){
   if(k!=='tree'&&k!=='road')action('Перенести · 150 тыс.',()=>{selectTool('move');act(x,y)});
@@ -1604,13 +1623,15 @@ document.getElementById('exportSave').onclick=()=>{save();const blob=new Blob([J
 document.getElementById('importSave').onclick=()=>document.getElementById('importFile').click();
 function installCity(candidate,message){
  if(telegramLoading||telegramSaving){notify('Дождись завершения синхронизации');return}
- const old=game,invalid=localSaveWasInvalid;
+ const old=game,invalid=localSaveWasInvalid;restoring=true;
  try{
   if(!graphicsSafePreview)localStorage.setItem(KEY+'_before_replace',JSON.stringify(telegramCitySnapshot()));
   game=normalizeTiles(candidate);game.lastActiveAt=Date.now();localSaveWasInvalid=false;
-  refreshAfterCloudLoad();shiftX=shiftY=0;closePanel();save();notify(message);
+  refreshAfterCloudLoad();shiftX=shiftY=0;closePanel();restoring=false;
+  if(!save()&&!graphicsSafePreview&&!telegramReady)throw Error('Storage unavailable');
+  notify(message);
  }catch(e){
-  game=old;localSaveWasInvalid=invalid;refreshAfterCloudLoad();
+  game=old;localSaveWasInvalid=invalid;refreshAfterCloudLoad();restoring=false;
   notify('Текущий город сохранён. Проверь файл и свободное место.');
  }
 }
@@ -2088,18 +2109,20 @@ function layoutTerritory(unit,tx,ty,visible){
    poly(pts,color+'39',color);
   }
  }
- if(mode!=='inspect'&&!activeDealId){
+ const branch=game.proposals.find(p=>p.id===activeDealId&&p.proposalType!=='residential');
+ if(mode!=='inspect'||branch){
   ctx.beginPath();const remove=mode==='bulldoze'||mode==='clearTree';
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    const p=iso(x,y);if(!visible(p.x,p.y))continue;
    const t=tile(x,y);
-   const allowed=mode==='bulldoze'?!!t.type&&(!t.complexId||t.type==='tree'):mode==='clearTree'?t.type==='tree':
-    mode==='move'?!t.type&&hasRoadFrontage(x,y):
+   const access=connected(x,y);
+   const allowed=branch?access&&!t.landSold&&(!t.type||t.type==='tree'):mode==='bulldoze'?!!t.type&&(!t.complexId||t.type==='tree'):mode==='clearTree'?t.type==='tree':
+    mode==='move'?(moveSource?!t.type&&access:!!t.type&&t.type!=='road'&&t.type!=='tree'&&!t.complexId):
     (!t.type||t.type==='tree'||(mode==='alley'&&t.type==='road'))&&
-    (mode==='road'||mode==='alley'||mode==='park'||hasRoadFrontage(x,y));
+    (mode==='road'||mode==='alley'||access);
    ctx.moveTo(p.x,p.y+2);ctx.lineTo(p.x+36,p.y+20);ctx.lineTo(p.x,p.y+38);ctx.lineTo(p.x-36,p.y+20);ctx.closePath();
-   if(allowed)poly([[p.x,p.y+2],[p.x+36,p.y+20],[p.x,p.y+38],[p.x-36,p.y+20]],remove?'#db603262':'#d7f8af6a',remove?'#e78767':'#eafbcb');
-   else {ctx.strokeStyle='#346e674a';ctx.lineWidth=.6;ctx.stroke()}
+   if(allowed)poly([[p.x,p.y+2],[p.x+36,p.y+20],[p.x,p.y+38],[p.x-36,p.y+20]],remove?'#db603262':access?'#81eed678':'#d7f8af42',remove?'#e78767':access?'#077e69':'#eafbcb');
+   else if(!t.type){ctx.strokeStyle='#346e6728';ctx.lineWidth=.6;ctx.stroke()}
    ctx.beginPath();
   }
  }
@@ -2109,7 +2132,7 @@ function render(){
  const unit=pixelRatio*zoom,tx=c.width/2+shiftX*pixelRatio,ty=c.height/2-(N*TH/2)*unit+shiftY*pixelRatio;
  const left=-tx/unit,right=(c.width-tx)/unit,top=-ty/unit,bottom=(c.height-ty)/unit;
  const visible=(x,y,upper=0)=>x+55>=left&&x-55<=right&&y+50>=top&&y-upper<=bottom;
- const key=[terrainRevision,N,c.width,c.height,unit,tx,ty,mode,activeDealId,showDistrictOverlay].join('|');
+ const key=[terrainRevision,N,c.width,c.height,unit,tx,ty,mode,!!moveSource,activeDealId,showDistrictOverlay].join('|');
  const ground=sceneCache.ground;
  const hoverKey=[hover?.x,hover?.y,alleyRotation,activeDealId,game.proposals?.find(q=>q.id===activeDealId)?.selectedSite?.x,game.proposals?.find(q=>q.id===activeDealId)?.selectedSite?.y].join('|');
  const full=sceneCache.key!==key||sceneCache.hoverKey!==hoverKey;
@@ -2190,7 +2213,16 @@ function render(){
     const x=hover.x+(alleyRotation===0?j:0),y=hover.y+(alleyRotation===0?0:j);
     if(tile(x,y))mark(x,y,tile(x,y).type&&!(j===0&&tile(x,y).type==='road')?'#f5694f':'#6aaacc');
    }
-  }else mark(hover.x,hover.y,remove?'#ef5d41':'#fff3b0');
+  }else {
+   const t=tile(hover.x,hover.y);
+   const blocked=mode!=='inspect'&&!remove&&mode!=='move'&&
+    ((t?.type&&t.type!=='tree')||(!['park','road'].includes(mode)&&!connected(hover.x,hover.y)));
+   mark(hover.x,hover.y,blocked||remove?'#ef5d41':'#fff3b0');
+   if(t&&!t.type&&!blocked&&mode!=='inspect'&&!remove&&mode!=='move'&&mode!=='road'){
+    const p=iso(hover.x,hover.y),ghost=objectSprite({type:mode,level:1},hover.x,hover.y);
+    ctx.save();ctx.globalAlpha=.6;ctx.drawImage(ghost.canvas,p.x-40,p.y+40-ghost.h,80,ghost.h);ctx.restore();
+   }
+  }
  }
  }finally{ctx.restore()}
 }
@@ -2259,7 +2291,7 @@ function finishTouchPointer(e,cancelled=false){
  const canTap=wasLast&&!cancelled&&touchGesture?.mode==='pan'&&!touchGesture.moved;
  if(canTap){
   const rect=c.getBoundingClientRect(),pos=pick((e.clientX-rect.left)*pixelRatio,(e.clientY-rect.top)*pixelRatio);
-  if(pos){hover=pos;if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
+  if(pos){hover=null;if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
  }
  touchPointers.delete(e.pointerId);
  if(touchPointers.size===0){touchGesture=null;return}
@@ -2293,7 +2325,7 @@ c.addEventListener('pointermove',e=>{
    const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
    const distance=Math.max(1,Math.hypot(dx,dy));
    const midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2;
-   zoom=Math.max(.18,Math.min(2.4,touchGesture.startZoom*distance/touchGesture.startDistance));
+   zoom=Math.max(.05,Math.min(2.4,touchGesture.startZoom*distance/touchGesture.startDistance));
    const unit=pixelRatio*zoom;updateMapControls();
    const localX=(midX-rect.left)*pixelRatio,localY=(midY-rect.top)*pixelRatio;
    const tx=localX-touchGesture.anchorWorldX*unit;
@@ -2322,6 +2354,7 @@ c.addEventListener('pointerup',e=>{
  if(mouseClick&&!drag&&c.dataset.moved!=='1'&&pos){if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
  mousePressed=false;mouseClick=false;drag=false;
 });
+c.addEventListener('pointerleave',()=>{if(!mousePressed&&!touchPointers.size)hover=null});
 c.addEventListener('pointercancel',e=>{
  if(e.pointerType==='touch')finishTouchPointer(e,true);
  else{mousePressed=false;mouseClick=false;drag=false}
@@ -2329,9 +2362,9 @@ c.addEventListener('pointercancel',e=>{
 c.addEventListener('lostpointercapture',e=>{if(e.pointerType==='touch'&&touchPointers.has(e.pointerId))finishTouchPointer(e,true)});
 document.getElementById('mapZoomIn').onclick=()=>zoomAt(1.2);
 document.getElementById('mapZoomOut').onclick=()=>zoomAt(1/1.2);
-document.getElementById('mapCenter').onclick=()=>{zoom=Math.max(.18,Math.min(1.5,Math.min(c.clientWidth/(N*TW),c.clientHeight/(N*TH))*.95));shiftX=0;shiftY=0;updateMapControls()};
+document.getElementById('mapCenter').onclick=()=>{zoom=Math.max(.05,Math.min(1.5,(c.clientWidth-16)/(N*TW),Math.max(100,c.clientHeight-158)/(N*TH)));shiftX=0;shiftY=0;hover=null;updateMapControls()};
 function zoomAt(factor,x=c.clientWidth/2,y=c.clientHeight/2){
- const old=zoom,next=Math.max(.18,Math.min(2.4,old*factor));if(next===old)return;
+ const old=zoom,next=Math.max(.05,Math.min(2.4,old*factor));if(next===old)return;
  const tx=c.clientWidth/2+shiftX,ty=c.clientHeight/2-N*TH/2*old+shiftY;
  const wx=(x-tx)/old,wy=(y-ty)/old;zoom=next;
  shiftX=x-wx*next-c.clientWidth/2;shiftY=y-wy*next-c.clientHeight/2+N*TH/2*next;
@@ -2344,7 +2377,7 @@ function rebuildRoadGraph(){
  const cells=[],surfaceCells=[],neighbors=new Map(),components=new Map(),componentRoads=[],key=(x,y)=>x+','+y;
  updateResidentialComplexRoadAccess();
  const signature=N+':'+game.tiles.map(t=>t.type==='road'?(t.privateComplexRoad&&!t.complexRoadOpen?'R':'r'):(t.type&&!t.underConstruction&&t.type!=='tree'?'b':'.')).join('');
- if(roadGraph.owner===game&&roadGraph.signature===signature)return;
+ if(same&&roadGraph.signature===signature)return;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(t?.type==='road'){surfaceCells.push({x,y});if(!t.privateComplexRoad||t.complexRoadOpen)cells.push({x,y})}}
  for(const r of cells)neighbors.set(key(r.x,r.y),[]);
  for(const r of cells){
@@ -2368,7 +2401,9 @@ function rebuildRoadGraph(){
  trafficCars=same?trafficCars.filter(validTurn):[];
  people=same?people.filter(p=>{
   const n=walkGraph.nodes.get(p.node);
-  if(!n||n.group<0||!p.path.every(q=>walkGraph.nodes.get(q.key)?.group===n.group))return false;
+  if(!n||n.group<0)return false;
+  let last=n;
+  for(const q of p.path){if(!last.edges.has(q.key))return false;last=walkGraph.nodes.get(q.key)}
   p.path=p.path.map(q=>walkGraph.nodes.get(q.key));
   return true;
  }):[];
@@ -2597,6 +2632,7 @@ function updateMapControls(){
  el('turnAlley').hidden=mode!=='alley';
  el('activeToolLabel').textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':nameOf(mode)+' · '+(mode==='alley'?'от ':'')+fmtRub(defs[mode]?.[1]||0);
  el('activeToolLabel').disabled=!!activeDealId;
+ el('activeToolLabel').title=activeDealId?'Место для инвестора':effectData(mode).extra;
 }
 function initializeUI(){
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=iconFor(n.dataset.icon));
@@ -2605,6 +2641,10 @@ function initializeUI(){
   if(side.dataset.panel===id)closePanel();else openPanel(id);
  });
  el('sideClose').onclick=closePanel;
+ el('nextDay').onclick=()=>{
+  if(telegramLoading||!el('intro').classList.contains('hidden'))return;
+  clock=0;daily();initPeople();
+ };
  el('settingsHelp').onclick=()=>openMayorGuide();
  el('turnAlley').onclick=()=>{alleyRotation^=1;notify('Направление изменено')};
  el('activeToolLabel').onclick=()=>{showEffects(mode);openPanel('nav-effect');el('panelTitle').textContent='Перед строительством'};
@@ -2644,7 +2684,7 @@ function initializeUI(){
 }
 initializeUI();
 
-if(graphicsSafePreview){const account=document.getElementById('accountBtn');if(account){account.disabled=true;account.title='Облачная авторизация отключена в тестовом предпросмотре';const label=account.querySelector('.ctrlLabel');if(label)label.textContent='Тест';}notify('Тестовый графический режим: облачные сохранения отключены');}
+if(graphicsSafePreview){const account=document.getElementById('accountBtn');if(account){account.disabled=true;account.title='Облачная авторизация отключена в тестовом предпросмотре';const label=account.querySelector('.ctrlLabel');if(label)label.textContent='Тест';}notify('Предпросмотр без сохранений');}
 else initMurinoAuth().catch(error=>console.error('Murino auth startup failed',error));
 try{migratePrivateSector();rebuildRoadGraph();initPeople();renderProposals()}
 catch(startupError){console.error('Murino startup preparation failed',startupError);try{rebuildRoadGraph()}catch(graphError){console.error('Murino road graph startup failed',graphError)}}
@@ -2654,7 +2694,7 @@ function frame(now){
   let dt=Math.min(250,Math.max(0,now-prev));prev=now;
   if(document.hidden){requestAnimationFrame(frame);return}
   if(!game.paused&&!telegramLoading&&document.getElementById('intro').classList.contains('hidden')){tickTraffic(dt);tickPeople(dt);clock+=dt*game.speed;while(clock>=60000){clock-=60000;try{daily()}catch(error){console.error('Murino daily update failed',error)}try{initPeople()}catch(error){console.error('Murino people update failed',error)}}}
-  try{const key=[terrainRevision,N,c.width,c.height,zoom,shiftX,shiftY,hover?.x,hover?.y,mode,activeDealId,showDistrictOverlay,alleyRotation].join('|');if((!game.paused&&el('intro').classList.contains('hidden'))||key!==lastPausedFrame){render();lastPausedFrame=key}}catch(error){console.error('Murino render failed',error)}
+  try{const key=[terrainRevision,N,c.width,c.height,zoom,shiftX,shiftY,hover?.x,hover?.y,mode,!!moveSource,activeDealId,showDistrictOverlay,alleyRotation].join('|');if((!game.paused&&el('intro').classList.contains('hidden'))||key!==lastPausedFrame){render();lastPausedFrame=key}}catch(error){console.error('Murino render failed',error)}
  }catch(error){console.error('Murino frame failed',error)}
  requestAnimationFrame(frame)
 }
