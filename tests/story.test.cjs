@@ -23,6 +23,7 @@ const engine=new Function('document',`
  ${part('function rand(x,y)','function isValidGameSave(')}
  ${part('function tile(x,y)','function housingLevelName(')}
  ${part('const chapters=[','function cityPressureStats()')}
+ ${part('function transportNetwork(', 'function getDistricts()')}
  ${part('let cachedDistricts=null','function stats()')}
  game=newGame();
  return {game,updateStory,updateGoalCard,storyMissions,missionAdvice,medals,resize:n=>{N=n}};
@@ -59,6 +60,11 @@ for(const [kind,count] of Object.entries({school:2,res:5,clinic:1,hospital:1,cit
  for(let i=0;i<count;i++)place(kind);
 }
 Object.assign(g,{dealsClosed:8,jobs:1000,tax:1100000,happy:96,pop:3400,reputation:93});
+// Empty rows near the existing road are explicitly connected.
+for(let x=3;x<=9;x++)g.tiles[12*24+x].type='road';
+for(const x of [3,4,6,8])g.tiles[11*24+x]={type:'busstop',level:1,age:0};
+g.tiles[13*24+3]={type:'busdepot',level:1,age:0};
+const tiles=Array.from({length:32*32},()=>({type:'',level:0,age:0}));for(let y=0;y<24;y++)for(let x=0;x<24;x++)tiles[y*32+x]=g.tiles[y*24+x];g.tiles=tiles;
 e.resize(32);update();
 assert.equal(g.storyStage,e.storyMissions.length);
 assert.equal(g.achievements.length,e.medals.length);

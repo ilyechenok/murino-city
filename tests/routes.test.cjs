@@ -15,6 +15,7 @@ let N=24,TW=80,TH=40,game,people=[],trafficCars=[],terrainRevision=0,cachedDistr
 ${part('function rand(x,y)','function isValidGameSave(')}
 ${part('function tile(x,y)','function connected(')}
 ${part('const WALK=', 'function roadSurface(')}
+${part('function transportNetwork(', 'function getDistricts()')}
 ${part('function rebuildRoadGraph()', 'const icons={')}
 game=newGame();game.pop=1500;
 for(let i=0;i<N*N;i++)game.tiles[i].type=(i%N)%4===0||Math.floor(i/N)%4===0?'road':'res';
@@ -47,7 +48,27 @@ const testFlow=()=>{
  assert.ok(n>0&&moved>0&&people.length>0);assert.equal(stuck,0);assert.equal(bad,0);console.log(N,"road network · samples",n,"close pairs",bad,"stalled",stuck);
 };
 testFlow();game=newGame();game.pop=1500;rebuildRoadGraph();testFlow();
-N=64;game.tiles=blank();
+// Real public transit: only connected active depots/stops, looping vehicle,
+// dwell at both stops, no teleporting off the asphalt.
+game=newGame();game.pop=120;
+const setBus=(x,y,type)=>{game.tiles[y*N+x]={type,level:1,age:0}};
+setBus(3,11,'busdepot');setBus(9,11,'busstop');setBus(18,13,'busstop');
+setBus(2,2,'road');setBus(3,2,'road');setBus(2,1,'busstop');
+assert.equal(transportNetwork().served,2);assert.equal(transportNetwork().routes.length,1);
+rebuildRoadGraph();assert.equal(roadGraph.busPlans.length,1);
+const visited=new Set();let old=null,maxStep=0;
+for(let f=0;f<2400;f++){
+ tickTraffic(100);const bus=trafficCars.find(x=>x.isBus);if(!bus)continue;
+ assert.equal(tile(Math.floor(bus.x+1e-8),Math.floor(bus.y+1e-8)).type,'road');
+ if(old)maxStep=Math.max(maxStep,Math.hypot(bus.x-old[0],bus.y-old[1]));old=[bus.x,bus.y];
+ if(bus.dwell>0)visited.add(bus.cell.x+','+bus.cell.y);
+}
+assert(visited.has('9,12')&&visited.has('18,12'),'Bus should dwell at both stops');assert(maxStep<.1,'Bus movement continuous');
+game.tiles[11*N+3].closed=true;rebuildRoadGraph();tickTraffic(100);assert.equal(transportNetwork().served,0);assert(!trafficCars.some(x=>x.isBus),'Closed depot removes buses');
+game.tiles[11*N+3].closed=false;game.tiles[12*N+13].type='';rebuildRoadGraph();assert.equal(transportNetwork().served,1,'Disconnected stop not served');
+console.log('PASS active bus route, stopping at two stations, disconnected/closed service, continuous motion');
+
+N=64;game.pop=1500;game.tiles=blank();
 for(let i=0;i<64;i++){for(let j=0;j<64;j++){const t=tile(i,j);t.type=i%3===0||j%3===0?'road':'res';t.level=6}}
 console.time('rebuild');rebuildRoadGraph();console.timeEnd('rebuild');testFlow();
 `);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.2</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.3</title>
 <link rel="stylesheet" href="city.css?v=8">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.2<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.3<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -673,7 +673,7 @@ const storyMissions=[
  ['Улица мастеров','variety',6,'variety','Открой шесть разных видов бизнеса.','Одинаковые магазины считаются один раз. Добавь недостающие услуги, например книжный магазин или кафе.',2000],
  ['На правах партнёров','deals',2,'proposals','Заключи две сделки с инвесторами.','Согласуй цену, подбери свободный участок и заверши сделку. Принимаются филиалы сетей и жилые комплексы.',2000],
  ['Новоселье','homes',5,'res','Нужно пять готовых домов.','Считаются сданные дома в жилых зонах и комплексах. Стройки попадут в счётчик после сдачи корпусов.',6000],
- ['Первый автобус','route',3,'route','Нужны автобусный парк и две остановки.','Остановки без парка не запустят маршрут. Размести одно депо и хотя бы две остановки у дорог, чтобы снизить нагрузку на улицы.',2000],
+ ['Первый автобус','route',3,'route','Нужны автобусный парк и две остановки.','Нужны одно депо и две остановки на связанной с ним дорожной сети. Автобус сам выедет по маршруту и начнёт обслуживать остановки.',2000],
  ['По обе стороны улицы','pop',600,'growth','Привлеки 600 жителей.','Сверяй ёмкость жилья с вакансиями. Заранее проложи улицы для следующих кварталов и проверь загрузку транспорта.',7000],
  ['Резерв развития','net',65000,'finance','Зарабатывай 65 тыс. ₽ в день.','Городу нужен запас перед следующей стройкой. Проверь занятость, налоги и долги. Кредит не увеличивает регулярные доходы.',6000],
  ['Деловой центр','office',1,'office','Открой офисный центр.','Горожанам нужна работа в Мурино. Подготовь участок у дороги для офисов. В награду область поможет открыть университет.',46000],
@@ -692,7 +692,7 @@ const medals=[
  ['families','Соседский чат','Привлеки 100 жителей',s=>s.pop>=100],
  ['mixed','Купеческая улица','Открой восемь видов бизнеса',s=>s.variety>=8],
  ['partner','Деловые связи','Заключи пять сделок',s=>s.deals>=5],
- ['bus','Поехали!','Построй депо и четыре остановки',s=>s.busdepot&&s.busstop>=4],
+ ['bus','Поехали!','Подключи четыре остановки к автопарку',s=>s.servedStops>=4],
  ['green','Городские услуги','Открой десять предприятий',s=>s.shops>=10],
  ['reserve','Свои средства','Выйди в плюс на 100 тыс. ₽ в день без долгов',s=>s.net>=100000&&!game.loans?.length],
  ['campus','От школы до вуза','Открой две школы и университет',s=>s.school>=2&&s.university],
@@ -710,8 +710,9 @@ function measureStory(){
   s[t.type]=(s[t.type]||0)+1;
   if(Object.hasOwn(business,t.type)){built++;kinds.add(t.type)}
  }
- return {...s,kinds,
-  homes:s.res||0,shops:built,variety:kinds.size,roads:s.road||0,route:Math.min(1,s.busdepot||0)+Math.min(2,s.busstop||0),
+ const network=transportNetwork();const longest=Math.max(0,...network.routes.map(r=>r.stops.length));
+ return {...s,kinds,servedStops:network.served,activeRoutes:network.routes.length,
+  homes:s.res||0,shops:built,variety:kinds.size,roads:s.road||0,route:network.routes.length?1+Math.min(2,longest):0,
   happy:game.happy,jobs:game.jobs,pop:Math.floor(game.pop),size:N,net:Math.round(game.tax-game.upkeep),
   deals:Math.max(0,Number(game.dealsClosed)||0),reputation:game.reputation,legacy:Math.min(game.happy,game.reputation)};
 }
@@ -735,9 +736,45 @@ function cityPressureStats(){
    pollution+=(t.type==='farm'?1:2)+Math.min(3,homes);
   }
  }
- const transit= Math.min(busStops,busDepots*5);
+ const network=transportNetwork(),transit=network.served;
  const congestion=clampCity(Math.ceil((game.pop-roads*7-transit*160)/Math.max(30,roads*2)),0,18);
- return {roads,busStops,busDepots,transit,industry,pollution,congestion};
+ return {roads,busStops,busDepots,transit,activeRoutes:network.routes.length,industry,pollution,congestion};
+}
+function transportNetwork(components=null){
+ const key=(x,y)=>x+','+y,dirs=[[1,0],[-1,0],[0,1],[0,-1]],sizes=new Map();
+ if(!components){
+  components=new Map();let id=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const t=tile(x,y);if(t?.type!=='road'||(t.privateComplexRoad&&!t.complexRoadOpen)||components.has(key(x,y)))continue;
+   const q=[{x,y}];components.set(key(x,y),id);
+   for(let i=0;i<q.length;i++)for(const [dx,dy] of dirs){const u=q[i].x+dx,v=q[i].y+dy,n=tile(u,v),k=key(u,v);if(n?.type==='road'&&(!n.privateComplexRoad||n.complexRoadOpen)&&!components.has(k)){components.set(k,id);q.push({x:u,y:v})}}
+   id++;
+  }
+ }
+ for(const c of components.values())sizes.set(c,(sizes.get(c)||0)+1);
+ const depots=[],stops=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const t=tile(x,y);if(!t||t.closed||t.underConstruction||!['busstop','busdepot'].includes(t.type))continue;
+  const fronts=dirs.map(([dx,dy])=>({x:x+dx,y:y+dy,component:components.get(key(x+dx,y+dy))})).filter(q=>q.component!==undefined&&(sizes.get(q.component)||0)>1);
+  if(fronts.length)(t.type==='busdepot'?depots:stops).push({x,y,fronts});
+ }
+ const used=new Set(),routes=[];
+ for(const depot of depots){
+  let best=null;
+  for(const front of depot.fronts){
+   const reachable=stops.filter(s=>!used.has(key(s.x,s.y))&&s.fronts.some(q=>q.component===front.component));
+   if(!best||reachable.length>best.reachable.length)best={front,reachable};
+  }
+  if(!best?.reachable.length)continue;
+  const chosen=[];let current=best.front;
+  while(chosen.length<5&&best.reachable.length){
+   best.reachable.sort((a,b)=>Math.abs(a.x-current.x)+Math.abs(a.y-current.y)-Math.abs(b.x-current.x)-Math.abs(b.y-current.y));
+   const stop=best.reachable.shift(),front=stop.fronts.find(q=>q.component===best.front.component);
+   chosen.push({x:stop.x,y:stop.y,front});used.add(key(stop.x,stop.y));current=front;
+  }
+  routes.push({id:key(depot.x,depot.y),depot:{x:depot.x,y:depot.y,front:best.front},stops:chosen});
+ }
+ return {routes,served:used.size,depots:depots.length,stops:stops.length};
 }
 function getDistricts(){
  const out=[],occupancy=housingOccupancy();for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){let homes=0,businessCount=0,industry=0,services=0,roads=0,occupied=0;
@@ -751,7 +788,7 @@ function getDistricts(){
 }
 function renderCityPanels(){
  const ep=document.getElementById('eventPanel');if(ep){const e=game.currentCityEvent;if(!e){ep.innerHTML='Жители пока не обращались в мэрию. Следи за ростом города: обращения появляются при новых проблемах.'}else{ep.innerHTML='<b style="color:#ffda8a">'+escapeProposalText(e.title)+'</b><div style="margin:6px 0">'+escapeProposalText(e.description)+'</div><div style="display:grid;gap:6px">'+e.choices.map((c,i)=>'<button data-city-choice="'+i+'" style="padding:8px;text-align:left">'+escapeProposalText(c.label)+'</button>').join('')+'</div><small style="display:block;margin-top:6px;color:#b9c7c4">'+(e.expiresDay?'Решение желательно принять до дня '+escapeProposalText(e.expiresDay):'')+'</small>';ep.querySelectorAll('[data-city-choice]').forEach(b=>b.onclick=()=>resolveCityEvent(Number(b.dataset.cityChoice)))}}
- const dp=document.getElementById('districtPanel');if(dp){const districts=cachedDistricts||(cachedDistricts=getDistricts());dp.innerHTML=districts.length?districts.slice(0,8).map(d=>'<div style="padding:6px 0;border-bottom:1px solid #40525d"><b>'+d.name+' · '+d.type+'</b><div style="font-size:11px;color:#bdc9ca">Жители: '+d.occupied+' · Комфорт: '+d.health+'% · дома '+d.homes+' · бизнес '+d.businessCount+' · промзона '+d.industry+' · услуги '+d.services+'</div></div>').join(''):'Пока нет сформированных районов.';const p=cityPressureStats();dp.innerHTML+='<div style="margin-top:8px;color:#ffda8a">Транспортная нагрузка: '+p.congestion+'/18 · Загрязнение: '+p.pollution+' · Остановки: '+p.busStops+' · Автобусные парки: '+p.busDepots+'</div>'}
+ const dp=document.getElementById('districtPanel');if(dp){const districts=cachedDistricts||(cachedDistricts=getDistricts());dp.innerHTML=districts.length?districts.slice(0,8).map(d=>'<div style="padding:6px 0;border-bottom:1px solid #40525d"><b>'+d.name+' · '+d.type+'</b><div style="font-size:11px;color:#bdc9ca">Жители: '+d.occupied+' · Комфорт: '+d.health+'% · дома '+d.homes+' · бизнес '+d.businessCount+' · промзона '+d.industry+' · услуги '+d.services+'</div></div>').join(''):'Пока нет сформированных районов.';const p=cityPressureStats();dp.innerHTML+='<div style="margin-top:8px;color:#ffda8a">Транспортная нагрузка: '+p.congestion+'/18 · Загрязнение: '+p.pollution+' · Остановки: '+p.busStops+' · Автобусные парки: '+p.busDepots+' · Активные маршруты: '+p.activeRoutes+' · Обслуживаемые остановки: '+p.transit+'</div>'}
 }
 // Each decision affects attraction for one week. Unanswered offers expire
 // only during active play, so an absence cannot drain reputation.
@@ -868,7 +905,8 @@ function missionAdvice(m){
  if(key==='variety')key=nextBusiness();
  if(key==='route'){
   key=s.busdepot?'busstop':'busdepot';
-  hint=s.busdepot?'Нужно две остановки. Сейчас '+(s.busstop||0)+'.':'Сначала построй автобусный парк у дороги.';
+  hint=s.busdepot?'Нужны две остановки на одной дорожной сети с автопарком. Подключено: '+(s.servedStops||0)+'.':'Сначала построй автобусный парк у дороги.';
+  if(s.busdepot&&s.busstop>=2&&s.route<3){key='road';hint='Соедини автобусный парк и остановки общей дорожной сетью.'}
  }
  if(key==='office'&&m.tool!=='office'&&game.money<defs.office[1]){
   key='proposals';hint='Городу нужны рабочие места. Пригласи инвестора.';
@@ -1029,7 +1067,7 @@ const guideTopics=[
  ['Жители','res','Почему пустуют дома и не растёт население?','Осмотри дома у дороги. Если они заполнены, подготовь новую жилую зону. При свободном жилье проверь работу и услуги. Новые жители приезжают по мере роста спроса, в паузе заселение не идёт.'],
  ['Жители','growth','Как вырастить высотку?','В первом доме 16 мест. Для первого улучшения нужно 32 жителя в городе. Застройщикам интересны районы с дорогой, спросом на жильё и заполнением от 75% по городу. Дома растут по очереди, до 900 мест.'],
  ['Жители','comfort','Как поднять счастье и комфорт?','Увеличивай число доступных рабочих мест и разнообразие магазинов и услуг. Следи за школами, медициной, налогами и пробками. Избегай промышленных площадок рядом с домами.'],
- ['Жители','busdepot','Как запустить автобусы и сократить пробки?','Поставь автобусный парк и остановки рядом с дорогой. Одно депо обслуживает до пяти остановок. Транспорт снимает нагрузку с улиц, но требует ежедневного содержания.'],
+ ['Жители','busdepot','Как запустить автобусы и сократить пробки?','Поставь автобусный парк и остановки рядом с одной связной дорожной сетью. Одно депо автоматически запускает автобус и обслуживает до пяти остановок. Автобус ездит по дороге и останавливается у каждой подключённой остановки. При разрыве дороги или закрытии депо маршрут прекращается.'],
  ['Жители','school','Зачем нужны школы и больницы?','Школа рассчитана на 330 жителей, университет на 1 100. Поликлиника обслуживает 360 жителей, городская аптека 100, районная больница 1 200. Обслуживание зданий оплачивается каждый день.'],
  ['Жители','events','Как вернуть доверие и репутацию?','Выполняй задания и выбирай решения в обращениях жителей. У каждого запроса есть срок ответа. Пропущенный срок снижает доверие. Смотри, во что обойдётся решение и как оно скажется на городе.'],
  ['Бизнес','work','Почему на предприятии мало работников?','Вакансия ещё не означает, что на неё найдётся сотрудник. Проверь число трудоспособных жителей, подъезды, покупателей и налоги. Магазины одной категории делят спрос. Офисы и промышленность меньше зависят от покупателей.'],
@@ -1223,18 +1261,41 @@ function migratePrivateSector(){
   if(!p.phase)p.phase='pending';
  }
 }
-function residentialFootprint(anchor,houseCount=6){
- const houseSpots=[[1,0],[3,0],[1,4],[3,4],[0,2],[4,2]];
- const selected=houseSpots.slice(0,Math.max(4,Math.min(6,houseCount)));
- const houseMap=new Map(selected.map((q,i)=>[q[0]+','+q[1],i]));
- const cells=[];
- for(let dy=0;dy<5;dy++)for(let dx=0;dx<5;dx++){
-  const x=anchor.x+dx-2,y=anchor.y+dy-2;
-  if(x<0||y<0||x>=N||y>=N)return null;
-  const key=dx+','+dy,index=houseMap.get(key),corner=(dx===0||dx===4)&&(dy===0||dy===4);
-  cells.push({x,y,kind:index!==undefined?'house':corner?'green':'road',houseIndex:index});
+const residentialHouseSpots=[[1,0],[3,0],[1,4],[3,4],[0,2],[4,2]];
+const residentialLayoutCache=new Map();
+function residentialLayout(houseCount=6){
+ const count=Math.floor(Math.max(4,Math.min(6,Number(houseCount)||6)));
+ if(!residentialLayoutCache.has(count)){
+  const houseMap=new Map(residentialHouseSpots.slice(0,count).map((q,i)=>[q[0]+','+q[1],i]));
+  const cells=[];
+  for(let dy=0;dy<5;dy++)for(let dx=0;dx<5;dx++){
+   const index=houseMap.get(dx+','+dy),corner=(dx===0||dx===4)&&(dy===0||dy===4);
+   cells.push({dx:dx-2,dy:dy-2,kind:index!==undefined?'house':corner?'green':'road',houseIndex:index});
+  }
+  residentialLayoutCache.set(count,cells);
  }
- return cells;
+ return residentialLayoutCache.get(count);
+}
+function residentialFootprint(anchor,houseCount=6){
+ if(!anchor||anchor.x<2||anchor.y<2||anchor.x>=N-2||anchor.y>=N-2)return null;
+ return residentialLayout(houseCount).map(cell=>({x:anchor.x+cell.dx,y:anchor.y+cell.dy,kind:cell.kind,houseIndex:cell.houseIndex}));
+}
+// All three paths (map highlights, choice of site, final contract) share this exact rule.
+function residentialSiteIssue(x,y,houseCount=6){
+ if(x<2||y<2||x>=N-2||y>=N-2)return 'bounds';
+ for(const cell of residentialLayout(houseCount)){
+  const t=tile(x+cell.dx,y+cell.dy);
+  if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad))))return 'occupied';
+ }
+ return null;
+}
+let residentialCentersCache=null;
+function residentialCenters(houseCount){
+ const key=[terrainRevision,N,houseCount].join('|');
+ if(residentialCentersCache?.key===key)return residentialCentersCache;
+ const mask=new Uint8Array(N*N);let total=0;
+ for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)if(!residentialSiteIssue(x,y,houseCount)){mask[y*N+x]=1;total++}
+ return residentialCentersCache={key,mask,total};
 }
 function proposalCompany(p){
  return p.proposalType==='residential'
@@ -1329,7 +1390,10 @@ function beginDeal(p){
  p.phase='location';p.selectedSite=null;p.priceError='';
  mode='inspect';moveSource=null;hover=null;activeDealId=p.id;
  closePanel();updateMapControls();
- notify(p.proposalType==='residential'?'Выбери центр площадки 5 × 5 для жилого комплекса.':'Выбери свободный участок у дороги.');
+ if(p.proposalType==='residential'){
+  const total=residentialCenters(p.houseCount).total;
+  notify(total?'Зелёные клетки — допустимые центры ЖК 5 × 5. Нажми на любую.':'Нет свободной территории 5 × 5. Освободи участок или расширь город.');
+ }else notify('Выбери свободный участок у дороги.');
  renderProposals();render();
 }
 function rejectProposal(id){
@@ -1341,12 +1405,9 @@ function rejectActiveDeal(){if(activeDealId)rejectProposal(activeDealId)}
 function chooseDealSite(x,y){
  const p=game.proposals.find(q=>q.id===activeDealId);if(!p||p.phase!=='location')return false;
  if(p.proposalType==='residential'){
-  const cells=residentialFootprint({x,y},p.houseCount);
-  if(!cells){notify('ЖК не помещается в границы карты. Выбери площадку ближе к центру города.');return true}
-  for(const cell of cells){
-   const t=tile(cell.x,cell.y);
-   if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК занята. Нужна свободная территория 5 × 5.');return true}
-  }
+  const problem=residentialSiteIssue(x,y,p.houseCount);
+  if(problem==='bounds'){notify('ЖК не помещается в границы карты. Выбери зелёную клетку.');return true}
+  if(problem){notify('Площадка ЖК занята. Нажми на зелёный центр свободной территории 5 × 5.');return true}
   p.selectedSite={x,y};
  }else{
   const t=tile(x,y);
@@ -1385,12 +1446,10 @@ function finalizeDeal(id=activeDealId){
  if(!Number.isFinite(price)||price<p.offer||price>p.maxPrice){p.priceError='Проверь цену сделки: она должна быть между предложением и максимальным бюджетом компании.';renderProposals();return}
  let cells=null,target=null,company=null,entry=null;
  if(p.proposalType==='residential'){
+  const problem=residentialSiteIssue(p.selectedSite.x,p.selectedSite.y,p.houseCount);
+  if(problem==='bounds'){notify('Не удалось разместить ЖК: площадка вышла за границы карты.');return}
+  if(problem){notify('Площадка ЖК уже занята. Выбери другое место.');return}
   cells=residentialFootprint(p.selectedSite,p.houseCount);
-  if(!cells){notify('Не удалось разместить ЖК: площадка вышла за границы карты.');return}
-  for(const cell of cells){
-   const t=tile(cell.x,cell.y);
-   if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК уже занята. Выбери другое место.');return}
-  }
   company=game.privateCompanies.developers.find(c=>c.id===p.companyId);
   if(!company){notify('Не найден застройщик. Обнови список предложений.');return}
  }else{
@@ -1543,8 +1602,8 @@ function effectData(key){
   clearTree:'Подготовь место для строительства. Дерево также можно убрать при застройке.',
   bulldoze:'Освобождает участок. Жильцы снесённого дома покинут город.',
   road:'Проложи улицу вплотную к зданиям. Без подъезда жильё пустует, службы и магазины не работают.',
-  busstop:'С автобусным парком снижает нагрузку на дороги на 160 пассажиров.',
-  busdepot:'Обслуживает до пяти остановок у дорог. Снижает пробки и улучшает комфорт.',
+  busstop:'При подключении к работающему автобусному парку по общей дорожной сети снимает нагрузку до 160 пассажиров.',
+  busdepot:'Запускает автобус, обслуживающий до пяти остановок на общей дорожной сети. Снижает пробки.',
   res:'Дом на 16 жителей. Если заполнено 75% жилья и есть спрос, дома по очереди растут до 900 мест. Для первого улучшения нужно 32 жителя.',
   com:'Участок у дороги развивается за пять дней при населении от 16 человек. Откроется один из наименее распространённых в районе бизнесов.',
   ind:'Производство даёт рабочие места даже в небольшой деревне. Строй не ближе трёх клеток от жилья, чтобы снизить загрязнение.',
@@ -1601,6 +1660,7 @@ function inspectLot(x,y,t){
    if(!publicJobs[k])lines.push('Налог с зарплат · '+fmtRub(payrollTax(staff,cityRate(k)))+'/день');
   }
   if(k==='com')lines.push('Развитие · '+t.age+' / 5 дней');
+  if(k==='busstop'||k==='busdepot'){const net=transportNetwork(),route=k==='busdepot'?net.routes.find(r=>r.depot.x===x&&r.depot.y===y):net.routes.find(r=>r.stops.some(s=>s.x===x&&s.y===y));lines.push(route?'Маршрут работает · '+route.stops.length+' остановок':t.closed?'Обслуживание приостановлено':!access?'Нет подъезда к дороге':'Нет связанного парка или остановок. Соедини их дорогами.');}
   if(defs[k])lines.push(effectData(k).extra);
  }
  if(!t.closed&&cityCosts[k]&&!t.privateComplexRoad)lines.push('Содержание · '+fmtRub(cityCosts[k])+'/день');
@@ -1612,7 +1672,7 @@ function inspectLot(x,y,t){
   
   action(t.closed?'Возобновить работу':'Приостановить и сэкономить '+fmtRub(cityCosts[k])+'/день',()=>{
    if(tile(x,y)!==t){closePanel();return}
-   pushUndo(nameOf(k));t.closed=!t.closed;daily(true);inspectLot(x,y,t);
+   pushUndo(nameOf(k));t.closed=!t.closed;rebuildRoadGraph();daily(true);inspectLot(x,y,t);
   });
  }
  if(!k||k==='tree')action('Выбрать постройку',()=>openPanel('nav-build'));
@@ -2035,6 +2095,21 @@ function drawCar(x,y,dir,color){
  panel(-1,side*2.6,3.8,-.4,side*2.6,6,color);
  for(const v of [-2.9,1.5])panel(end*7,v,2.1,end*7,v+1.4,3.45,end>0?'#fffbd9':'#f34030');
 }
+function drawBus(x,y,dir,bus){
+ const co=Math.cos(dir),si=Math.sin(dir),P=(u,v,z)=>[x+(co-si)*u-(si+co)*v,y+((si+co)*u+(co-si)*v)*.5-z];
+ const panel=(a,b,h,c,d,j,fill)=>poly([P(a,b,h),P(c,d,h),P(c,d,j),P(a,b,j)],fill);
+ const top=(l,w,z,fill)=>poly([P(-l,-w,z),P(l,-w,z),P(l,w,z),P(-l,w,z)],fill);
+ const side=co>si?1:-1,end=co+si>0?1:-1;
+ oval(ctx,x+.5,y+1,14,4.6,'#18303e48');
+ panel(-12,side*3.35,.8,12,side*3.35,7.9,'#f3f6e8');panel(end*12,-3.35,.8,end*12,3.35,7.9,'#e7ebdf');
+ panel(-12,side*3.4,1.3,12,side*3.4,3.3,bus.color);panel(end*12,-3.4,1.3,end*12,3.4,3.3,bus.color);
+ for(const u of [-9,-5,-1,3,7])panel(u,side*3.42,4.1,u+2.9,side*3.42,7,'#28495b');
+ panel(end*12,-2.8,4,end*12,2.8,7.1,'#42677c');top(12,3.35,8,'#e9eee4');
+ poly([P(-4,-2,8.05),P(4,-2,8.05),P(4,2,8.05),P(-4,2,8.05)],'#c4d6d3');
+ for(const u of [-8,8]){const p=P(u,side*3.6,1.3);oval(ctx,...p,1.6,1.8,'#29323a');oval(ctx,...p,.73,.85,'#91a6a8')}
+ for(const v of [-2.7,1.5])panel(end*12,v,1.8,end*12,v+1.25,3,end>0?'#fffbd9':'#f34030');
+ if(bus.dwell>0)panel(-.15,side*3.45,3.4,2.6,side*3.45,7.15,'#102d3a');
+}
 function drawPerson(x,y,p){
  const gait=Math.sin(p.gait||0),dir=Math.cos(p.dir||0)>=0?1:-1,step=p.state==='walking'?gait*1.35:0;
  ctx.save();ctx.globalAlpha=.23;ctx.fillStyle='#17282b';ctx.beginPath();ctx.ellipse(x+.4,y+.6,2.8,1.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -2157,7 +2232,20 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
    poly(pts,color+'39',color);
   }
  }
- const branch=game.proposals.find(p=>p.id===activeDealId&&p.proposalType!=='residential');
+ const deal=game.proposals.find(p=>p.id===activeDealId&&p.phase==='location');
+ const residential=deal?.proposalType==='residential'?deal:null;
+ const branch=deal&&!residential?deal:null;
+ if(residential){
+  const {mask}=residentialCenters(residential.houseCount);
+  // Cached terrain layer: highlight centers only, not overlapping whole 5×5 plots.
+  // The hover overlay below previews the complete chosen footprint.
+  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)if(mask[y*N+x]){
+   const p=iso(x,y);if(!dirty(p.x,p.y))continue;
+   const cx=p.x,cy=p.y+TH/2,hw=TW*.43,hh=TH*.43;
+   poly([[cx,cy-hh],[cx+hw,cy],[cx,cy+hh],[cx-hw,cy]],'#51e4a866','#166047');
+   poly([[cx,cy-5],[cx+9,cy],[cx,cy+5],[cx-9,cy]],'#d5ffe2','#266849');
+  }
+ }
  if(mode!=='inspect'||branch){
   ctx.beginPath();const remove=mode==='bulldoze'||mode==='clearTree';
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -2244,7 +2332,7 @@ function render(){
  }
  const ox=tx-sceneCache.tx-margin,oy=ty-sceneCache.ty-margin;
  const actors=[];
- for(const a of trafficCars){const p=iso(a.x,a.y);if(visible(p.x,p.y,15))actors.push({...p,a,depth:a.x+a.y,car:true})}
+ for(const a of trafficCars){const p=iso(a.x,a.y);if(visible(p.x,p.y,a.isBus?30:15))actors.push({...p,a,depth:a.x+a.y,car:true})}
  for(const a of people){const p=iso(a.x,a.y);if(visible(p.x,p.y,15))actors.push({...p,a,depth:a.x+a.y})}
  // A still camera only invalidates old and new actor footprints. Clip on
  // integer device pixels to avoid seams. Repaint all overlapping sprites
@@ -2259,8 +2347,9 @@ function render(){
  {
   ctx.beginPath();
   for(const a of (full?actors:[...previous,...actors])){
-   const l=Math.floor((a.x-14)*unit+tx-1),r=Math.ceil((a.x+14)*unit+tx+1);
-   const t=Math.floor((a.y-15)*unit+ty-1),b=Math.ceil((a.y+9)*unit+ty+1);
+   const w=a.a.isBus?24:14,h=a.a.isBus?22:15,below=a.a.isBus?14:9;
+   const l=Math.floor((a.x-w)*unit+tx-1),r=Math.ceil((a.x+w)*unit+tx+1);
+   const t=Math.floor((a.y-h)*unit+ty-1),b=Math.ceil((a.y+below)*unit+ty+1);
    ctx.rect(l,t,r-l,b-t);
    regions.push({left:(l-tx)/unit,right:(r-tx)/unit,top:(t-ty)/unit,bottom:(b-ty)/unit});
   }
@@ -2270,7 +2359,7 @@ function render(){
  ctx.drawImage(ground,ox,oy);ctx.setTransform(unit,0,0,unit,tx,ty);
  actors.sort((a,b)=>a.depth-b.depth);
  let i=0;
- const drawActor=({x,y,a,car})=>car?drawCar(x,y,a.dir,a.color):drawPerson(x,y,a);
+ const drawActor=({x,y,a,car})=>car?(a.isBus?drawBus(x,y,a.dir,a):drawCar(x,y,a.dir,a.color)):drawPerson(x,y,a);
  for(const s of sceneCache.sprites){
   while(i<actors.length&&actors[i].depth<s.depth)drawActor(actors[i++]);
   {
@@ -2303,8 +2392,13 @@ function render(){
  if(activeDealId){
   const deal=game.proposals.find(q=>q.id===activeDealId),site=deal?.selectedSite||hover;
   if(deal&&site){
-   const cells=deal.proposalType==='residential'?residentialFootprint(site,deal.houseCount):[site];
-   if(cells)for(const q of cells)mark(q.x,q.y,q.kind==='road'?'#6ba9d1':q.kind==='green'?'#72bf76':'#f5c66d');
+   if(deal.proposalType==='residential'){
+    const problem=residentialSiteIssue(site.x,site.y,deal.houseCount);
+    const cells=residentialFootprint(site,deal.houseCount)||residentialLayout(deal.houseCount).map(q=>({x:site.x+q.dx,y:site.y+q.dy,kind:q.kind}));
+    for(const q of cells)if(tile(q.x,q.y))mark(q.x,q.y,problem?'#ef5d41':q.kind==='road'?'#6ba9d1':q.kind==='green'?'#72bf76':'#f5c66d');
+    const p=iso(site.x,site.y),cy=p.y+TH/2;
+    poly([[p.x,cy-8],[p.x+14,cy],[p.x,cy+8],[p.x-14,cy]],problem?'#d6493a':'#166a4a','#fffce9');
+   }else mark(site.x,site.y,'#f5c66d');
   }
  }else if(hover){
   const remove=mode==='clearTree'||mode==='bulldoze';
@@ -2476,7 +2570,7 @@ function rebuildRoadGraph(){
  const same=roadGraph.owner===game;
  const cells=[],surfaceCells=[],neighbors=new Map(),components=new Map(),componentRoads=[],key=(x,y)=>x+','+y;
  updateResidentialComplexRoadAccess();
- const signature=N+':'+game.tiles.map(t=>t.type==='road'?(t.privateComplexRoad&&!t.complexRoadOpen?'R':'r'):(t.type&&!t.underConstruction&&t.type!=='tree'?'b':'.')).join('');
+ const signature=N+':'+game.tiles.map(t=>t.type==='road'?(t.privateComplexRoad&&!t.complexRoadOpen?'R':'r'):(t.type==='busdepot'&&!t.closed?'D':t.type==='busstop'&&!t.closed?'S':t.type&&!t.underConstruction&&t.type!=='tree'?'b':'.')).join('');
  if(same&&roadGraph.signature===signature)return;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(t?.type==='road'){surfaceCells.push({x,y});if(!t.privateComplexRoad||t.complexRoadOpen)cells.push({x,y})}}
  for(const r of cells)neighbors.set(key(r.x,r.y),[]);
@@ -2497,8 +2591,9 @@ function rebuildRoadGraph(){
   for(const [fx,fy] of fronts){const id=components.get(key(fx,fy));if(id===undefined||found.has(id))continue;found.add(id);placesByComponent[id].push({x,y,type:t.type,front:{x:fx,y:fy}})}
  }
  const driveCells=componentRoads.filter(group=>group.length>1).flat();
- roadGraph={turns:new Map(),owner:game,signature,cells,surfaceCells,driveCells,neighbors,components,componentRoads,placesByComponent};rebuildWalkGraph();cachedDistricts=null;terrainRevision++;
- trafficCars=same?trafficCars.filter(validTurn):[];
+ roadGraph={turns:new Map(),owner:game,signature,cells,surfaceCells,driveCells,neighbors,components,componentRoads,placesByComponent};
+ roadGraph.busPlans=makeBusPlans(transportNetwork(components));rebuildWalkGraph();cachedDistricts=null;terrainRevision++;
+ trafficCars=same?trafficCars.filter(a=>!a.isBus&&validTurn(a)):[];
  people=same?people.filter(p=>{
   const n=walkGraph.nodes.get(p.node);
   if(!n||n.group<0)return false;
@@ -2536,10 +2631,24 @@ function roadPath(from,to){
  if(!prev.has(target))return[];const path=[];let k=target;while(k){const [x,y]=k.split(',').map(Number);path.push({x,y});k=prev.get(k)}return path.reverse();
 }
 function destinations(){return roadGraph.placesByComponent?.flat()||[]}
+function makeBusPlans(network){
+ const plans=[];
+ for(const route of network.routes){
+  const start=route.depot.front,waypoints=[start,...route.stops.map(s=>s.front),start];
+  const loop=[start];let valid=true;
+  for(let i=1;i<waypoints.length;i++){const path=roadPath(waypoints[i-1],waypoints[i]);if(!path.length){valid=false;break}loop.push(...path.slice(1))}
+  if(!valid)continue;
+  if(loop.length===1){const next=roadNeighbors(start.x,start.y)[0];if(!next)continue;loop.push(next,start)}
+  loop.pop(); // last point is the depot again; wrap naturally to start.
+  if(loop.length<2)continue;
+  plans.push({id:route.id,loop,stops:new Set(route.stops.map(s=>s.front.x+','+s.front.y))});
+ }
+ return plans;
+}
 // Curves start and end on the seam of adjacent road cells. The perpendicular
 // offset is the right lane in world coordinates, before isometric projection.
-function carRoute(cell,from){
- const paths=roadGraph.turns,key=from.x+','+from.y+'>'+cell.x+','+cell.y;
+function carRoute(cell,from,desired=null){
+ const paths=roadGraph.turns,key=from.x+','+from.y+'>'+cell.x+','+cell.y+(desired?'>'+desired.x+','+desired.y:'');
  if(paths.has(key)){
   const routes=paths.get(key);
   return routes[Math.floor(Math.random()*routes.length)];
@@ -2550,7 +2659,8 @@ function carRoute(cell,from){
  const cx=cell.x+.5,cy=cell.y+.5;
  for(const next of options){
   const bx=next.x-cell.x,by=next.y-cell.y;
-  if(options.length>1&&ax===-bx&&ay===-by)continue;
+  if(desired&&(next.x!==desired.x||next.y!==desired.y))continue;
+  if(!desired&&options.length>1&&ax===-bx&&ay===-by)continue;
   const start=[cx-.5*ax-ay*LANE,cy-.5*ay+ax*LANE],end=[cx+.5*bx-by*LANE,cy+.5*by+bx*LANE];
   const points=[start],turn=ax*by-ay*bx;
   if(turn){
@@ -2572,8 +2682,10 @@ function carRoute(cell,from){
  paths.set(key,routes);return routes.length?routes[Math.floor(Math.random()*routes.length)]:null;
 }
 function beginCarTurn(car,cell,from){
- const route=carRoute(cell,from);if(!route)return false;
+ const desired=car.isBus?car.plan.loop[(car.pathIndex+1)%car.plan.loop.length]:null;
+ const route=carRoute(cell,from,desired);if(!route)return false;
  car.cell=cell;car.from=from;car.route=route;car.leg=1;
+ if(car.isBus){car.servedThisCell=false;car.stopHere=car.plan.stops.has(cell.x+','+cell.y)}
  return true;
 }
 function validTurn(car){
@@ -2583,18 +2695,29 @@ function validTurn(car){
 function tickTraffic(dt){
  const roads=roadGraph.driveCells||[];
  const count=Math.max(0,Math.min(28,roads.length?Math.max(1,Math.floor(roads.length/5)):0,Math.ceil(game.pop/10)));
- if(trafficCars.length>count)trafficCars.length=count;
- for(let attempts=0;trafficCars.length<count&&attempts<roads.length;attempts++){
+ let normal=trafficCars.filter(a=>!a.isBus).length;
+ if(normal>count){let seen=0;trafficCars=trafficCars.filter(a=>a.isBus||seen++<count);normal=count}
+ // One visible bus per active depot, before ordinary vehicles. Cap visual
+ // actors on huge maps; the economic service remains modeled for all routes.
+ for(const plan of (roadGraph.busPlans||[]).slice(0,12)){
+  if(trafficCars.some(a=>a.isBus&&a.plan.id===plan.id))continue;
+  const r=plan.loop[0],from=plan.loop.at(-1),bus={isBus:true,plan,pathIndex:0,color:'#42a68c',dwell:0};
+  if(!beginCarTurn(bus,r,from))continue;[bus.x,bus.y]=bus.route.points[0];
+  if(trafficCars.some(a=>Math.hypot(a.x-bus.x,a.y-bus.y)<.8))continue;
+  bus.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(bus);
+ }
+ for(let attempts=0;normal<count&&attempts<roads.length;attempts++){
   const r=roads[Math.floor(Math.random()*roads.length)],neighbors=roadNeighbors(r.x,r.y);
   const from=neighbors[Math.floor(Math.random()*neighbors.length)];
   const car={color:['#f9f6ec','#f2ae45','#5d91ac','#cf5344','#61a891','#35506b'][trafficCars.length%6]};
   if(trafficCars.some(existing=>existing.cell.x===r.x&&existing.cell.y===r.y)||!beginCarTurn(car,r,from))continue;
   [car.x,car.y]=car.route.points[0];
   if(trafficCars.some(other=>Math.hypot(car.x-other.x,car.y-other.y)<.8))continue;
-  car.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(car);
+  car.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(car);normal++;
  }
  for(const car of trafficCars){
-  let budget=.91*Math.min(120,dt)/1000;
+  if(car.isBus&&car.dwell>0){car.dwell=Math.max(0,car.dwell-dt);continue}
+  let budget=(car.isBus?.66:.91)*Math.min(120,dt)/1000;
   if(car.route.uturn)budget*=.65;
   // Leave following distance in each lane. Only one car enters a junction.
   let blocked=false;
@@ -2619,9 +2742,14 @@ function tickTraffic(dt){
   while(budget>0){
    const q=car.route.points[car.leg],dx=q[0]-car.x,dy=q[1]-car.y,d=Math.hypot(dx,dy);
    if(d>.0001)car.dir=Math.atan2(dy,dx);
+   // Stop close to the middle of the stop's road cell, not at a tile seam.
+   if(car.isBus&&car.stopHere&&!car.servedThisCell&&Math.hypot(car.x-car.cell.x-.5,car.y-car.cell.y-.5)<.29){car.servedThisCell=true;car.dwell=1050;car.stopCount=(car.stopCount||0)+1;break}
    if(d>budget){car.x+=budget*dx/d;car.y+=budget*dy/d;break}
    car.x=q[0];car.y=q[1];budget-=d;
-   if(++car.leg>=car.route.points.length&&!beginCarTurn(car,car.route.next,car.cell))break;
+   if(++car.leg>=car.route.points.length){
+    if(car.isBus)car.pathIndex=(car.pathIndex+1)%car.plan.loop.length;
+    if(!beginCarTurn(car,car.route.next,car.cell))break;
+   }
   }
  }
 }
