@@ -258,3 +258,27 @@ header small{display:block;font-weight:550;font-size:11px;letter-spacing:.1px;ma
 .catalog button.active b,.catalog button.active .catalogQuota{color:#fff}
 @media (max-width:390px){.side .limitsShortcut{font-size:12px;padding:8px 10px}.limitRow{padding:9px}.limitFoot{font-size:10px}.limitHead{font-size:12px}.limitHead strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.limitTrack>div{transition:none}}
+
+/* The city pulse: authoritative status and reasons; one column of service
+   coverage keeps the labels and per-district advice readable even at 320px. */
+#cityPulsePanel{display:grid;gap:8px;min-width:0;margin:3px 0 16px}
+.pulseIntro{padding:10px 12px 9px;background:#e4f2ee;border-radius:13px;border:1px solid #d5e8e1}
+.pulseKicker{font-size:9px;letter-spacing:.7px;font-weight:850;color:#08776e}
+.side .pulseIntro h3{margin:2px 0 4px;color:#23475a!important;font-size:19px;line-height:1.2;letter-spacing:-.3px}
+.side .pulseIntro p{font-size:11px;line-height:1.4;margin:0;color:#526b77}
+.pulseServices{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+.pulseMeter{display:grid;gap:5px;border:1px solid #dde7eb;background:#f3f8fa;border-radius:11px;padding:8px 10px;min-width:0;--pulseFill:#2a9c7d;--pulseText:#087564}
+.pulseMeter.warn{--pulseFill:#c89949;--pulseText:#926321}.pulseMeter.bad{--pulseFill:#d56d58;--pulseText:#aa4738}.pulseMeter.unknown{--pulseFill:#c6d4da;--pulseText:#6b8795}
+.pulseMeterHead{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:1.2;font-size:12px;color:#345567}.pulseMeterHead strong{color:var(--pulseText);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pulseTrack{height:6px;border-radius:20px;background:#dde6e9;overflow:hidden}.pulseTrack span{display:block;height:100%;border-radius:20px;background:var(--pulseFill);transition:width .2s ease-out}
+.side .pulseMeter p{margin:0;color:#537080;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.side .pulseTraffic{margin:0;padding:7px 9px;border-radius:8px;background:#ecf0f3;font-size:11px;color:#516c7a}
+.pulseMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pulseMetric{min-width:0;display:grid;gap:4px;padding:9px 10px;border:1px solid #dce8e7;border-radius:12px;background:#f3f8fa;align-content:start;color:#1b5261}
+.pulseMetric>span{font-size:10px;color:#526d7d;font-weight:750}.pulseMetric strong{font-size:15px;line-height:1.25;color:#087564;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pulseMetric.bad strong{color:#aa4738}.pulseMetric.warn strong{color:#926321}.pulseMetric small{font-size:10px;color:#5f7783}
+.side .pulseMetric p{margin:0;font-size:11px;color:#537080;line-height:1.4;overflow-wrap:anywhere}.pulseWide{grid-column:1/-1}
+@media (max-width:350px){.pulseMetrics{grid-template-columns:minmax(0,1fr)}.pulseMeter{padding:7px 8px}.pulseMetric{padding:8px}}
+@media (prefers-reduced-motion:reduce){.pulseTrack span{transition:none}}
+
+.pulsePolicy{border:1px solid #d5e6e5;background:#eef7f5;border-radius:14px;padding:12px;margin:12px 0;color:#173b40}.pulsePolicy p,.pulsePolicy small{display:block;color:#416369;line-height:1.45;margin:7px 0}.pulsePolicy button{width:100%;padding:10px;border-radius:10px;background:#08776e;color:white;font-weight:700}

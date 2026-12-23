@@ -52,7 +52,9 @@ assert.equal(JSON.stringify(g),after,'redraw cannot award a second grant');
 place('bakery');
 g.happy=80;g.pop=50;g.tax=1000;g.upkeep=500;
 update();
-assert.equal(g.storyStage,6,'resolve milestones already met in one pass');
+assert.equal(g.storyStage,5,'single profitable forecast is not completion');
+g.budgetHistory=[{net:600},{net:-1},{net:600},{net:600}];update();assert.equal(g.storyStage,5,'loss resets surplus streak');
+g.budgetHistory.push({net:600});update();assert.equal(g.storyStage,6,'three actual profitable days');
 const starts=[...e.storyMissions];
 for(const m of starts){
  const info=e.missionAdvice(m);
@@ -61,7 +63,7 @@ for(const m of starts){
 for(const [kind,count] of Object.entries({school:2,res:5,clinic:1,hospital:1,citypharmacy:1,road:0,busdepot:1,busstop:5,university:1,office:4,flowers:2,barber:1,clothes:1,pizzeria:2,grocery:2,coffee:2,bakery:1,ozon:1,wildberries:1,yandexmarket:1,cafe:2,minimarket:2,supermarket:1,hypermarket:1})){
  for(let i=0;i<count;i++)place(kind);
 }
-Object.assign(g,{dealsClosed:8,jobs:1000,tax:1100000,happy:96,pop:3400,reputation:93});
+Object.assign(g,{dealsClosed:8,jobs:2000,tax:1100000,happy:96,pop:3400,reputation:93,market:{workers:2100,service:{education:95,health:95,shops:95,transport:95}},budgetHistory:Array.from({length:10},()=>({net:100000,quality:90,employment:95,growth:1}))});
 // Empty rows near the existing road are explicitly connected.
 for(let x=3;x<=9;x++)g.tiles[12*24+x].type='road';
 for(const x of [3,4,6,8])g.tiles[11*24+x]={type:'busstop',level:1,age:0};
@@ -73,7 +75,9 @@ assert.equal(e.measureStory().publicRoads,beforeRoads);
 assert.equal(e.storyMissions[29].metric,'publicRoads');
 assert.ok(e.storyMissions.every(m=>m.metric!=='size'));
 for(let y=14;y<=20;y++)for(let x=2;x<=12;x++)g.tiles[y*24+x]={type:'road',level:1,age:0};
-g.tiles[13*24+5]={type:'road',level:1};update();
+g.tiles[13*24+5]={type:'road',level:1};g.budgetHistory[2].net=-1;update();
+assert.equal(g.storyStage,e.storyMissions.length-1,'cannot finish with a loss inside ten-day streak');
+g.budgetHistory=Array.from({length:10},()=>({net:100000,quality:90,employment:95,growth:1}));update();
 assert.equal(g.storyStage,e.storyMissions.length);
 assert.equal(g.achievements.length,e.medals.length);
 // A city saved on the obsolete map-expansion mission resumes at the same
@@ -88,6 +92,7 @@ placeOld('wildberries');migrated.updateStory();assert.equal(old.storyStage,31,'W
 placeOld('ozon',{closed:true});migrated.updateStory();assert.equal(old.storyStage,31,'closed PВЗ does not count');
 placeOld('ozon');migrated.updateStory();assert.equal(old.storyStage,33,'specific existing open PВЗs count exactly once');
 assert.ok(old.achievements.includes('modern'));
+old.storyStage=migrated.storyMissions.length;migrated.updateStory();assert.equal(old.storyStage,migrated.storyMissions.length);
 const end=JSON.stringify(g);
 update();assert.equal(JSON.stringify(g),end,'end screen remains stable');
 console.log('Campaign passed · '+e.storyMissions.length+' missions, '+e.medals.length+' medals');

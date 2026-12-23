@@ -62,3 +62,13 @@ const make=new Function(`
  const e=make();const old={type:'fair',title:'Старое обращение',choices:[{label:'Ответить',money:0,happy:2,rep:1}],expiresDay:10};e.game.currentCityEvent=old;e.createCityEvent();assert.strictEqual(e.game.currentCityEvent,old,'legacy pending event preserved');e.resolveCityEvent(0);assert.equal(e.game.cityEventHistory[0].type,'fair');
 }
 console.log('PASS realistic localized city events, shortage/no fake bus, affordability, expiry, no duplicate reward and legacy pending event');
+
+{
+ const e=make();e.game.pop=500;e.residents.set(25,500);
+ e.game.tiles[26]={type:'hospital'};e.game.tiles[27]={type:'university'};
+ e.game.market.service={health:45,education:100,shops:100,transport:100};
+ e.game.market.servicePriority={healthcare:{x:16,y:8}};
+ e.createCityEvent();assert.equal(e.game.currentCityEvent.type,'health');
+ assert.match(e.game.currentCityEvent.location,/Сектор 2-3/);
+ assert.match(e.game.currentCityEvent.description,/45%/);
+}

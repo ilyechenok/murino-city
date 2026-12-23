@@ -56,7 +56,7 @@ e.act('res',10,11);assert.equal(g.money,cash-10000,'sold land produces no additi
 set(11,11,'tree');const before=g.money;
 e.act('grocery',11,11);assert.equal(g.money,before+190000,'investor also pays to clear trees');
 e.act('bulldoze',11,11);const b=g.money;e.act('grocery',11,11);assert.equal(g.money,b);
-set(14,11,'');const base=g.money;e.act('road',14,11);assert.equal(g.money,base-120000);
+set(14,11,'');const base=g.money;e.act('road',14,11);assert.equal(g.money,base-80000);
 const first=e.developmentQuota('office');assert.ok(first.remaining>0);
 for(let i=0;i<first.remaining;i++)set(i,0,'office',{closed:true});
 assert.equal(e.developmentQuota('office').remaining,0);

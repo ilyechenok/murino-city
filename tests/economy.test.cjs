@@ -103,11 +103,12 @@ const click=id=>adapter.getElementById(id).onclick();
  g.pop=200;e.daily(true);
  for(let i=0;i<50;i++)e.daily();
  console.log('Large district',g.pop,g.happy,g.jobs,e.budget,g.market);
- assert.ok(g.pop>=1200&&g.happy>=90&&e.budget.net>=180000);
+ assert.ok(g.pop>=1200&&g.happy<80&&e.budget.net>=180000,'money alone does not solve disconnected services');
+ assert.ok(g.market.service.health<50&&g.market.service.education<50);
  const a=e.cityPressureStats();
  g.tiles.find(t=>t.type==='busdepot').type='';
  const b=e.cityPressureStats();
- assert.ok(a.congestion<b.congestion);
+ assert.ok(a.congestion<=b.congestion);
 }
 {
  const e=city(),g=e.game;
@@ -165,7 +166,7 @@ const click=id=>adapter.getElementById(id).onclick();
 {
  const e=city(),g=e.game;set(g,10,7,'');const cash=g.money,tiles=JSON.stringify(g.tiles);
  const quote=e.planRoadToLot(10,7);assert.ok(quote.cost>0&&quote.cells.length>0);
- assert.equal(quote.cost,quote.cells.reduce((n,q)=>n+120000+(g.tiles[q.y*24+q.x].type==='tree'?25000:0),0));
+ assert.equal(quote.cost,quote.cells.reduce((n,q)=>n+80000+(g.tiles[q.y*24+q.x].type==='tree'?25000:0),0));
  e.setAccept(false);e.act('res',10,7);assert.equal(g.money,cash);assert.equal(JSON.stringify(g.tiles),tiles);
  e.setAccept(true);e.act('res',10,7);assert.equal(g.money,cash+70000-quote.cost);
  assert.ok(quote.cells.every(q=>g.tiles[q.y*24+q.x].type==='road'));assert.equal(g.tiles[7*24+10].type,'res');

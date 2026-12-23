@@ -10,7 +10,7 @@ const make=new Function(`
  const defs={busstop:['Остановка',450000],busdepot:['Автопарк',6500000]};
  const tile=(x,y)=>x>=0&&y>=0&&x<N&&y<N?game.tiles[y*N+x]:null;
  const notify=s=>notices.push(s),pushUndo=()=>undos++,fmtRub=String,nameOf=String;
- const updateMapControls=()=>{},connected=()=>true,daily=()=>{},refreshPedestrianRoutes=()=>{},selectTool=k=>mode=k,confirm=()=>true,isPrivateDevelopment=()=>false;
+ const privateBuildAllowed=()=>true,privateDemandError=()=>'',updateMapControls=()=>{},connected=()=>true,daily=()=>{},refreshPedestrianRoutes=()=>{},selectTool=k=>mode=k,confirm=()=>true,isPrivateDevelopment=()=>false;
  const capacity=()=>0;
  ${range('function busStopCapacity(){','function getDistricts()')}
  ${range('function developmentCategory(key)','function developPlots()')}
