@@ -15,7 +15,7 @@ const createHarness=new Function(`
  const setTelegramCloudStatus=msg=>messages.push(msg),authMessage=msg=>messages.push(msg),telegramSavedRevision=()=>storage.get('city_cloud_revision')||null;
  const telegramSyncMark=rev=>{telegramRevision=rev;storage.set('city_cloud_revision',rev)};
  const telegramCitySnapshot=()=>JSON.parse(JSON.stringify(game));
- const dismissIntro=()=>el('intro').classList.add('hidden'),applyOfflineProgress=()=>{},scheduleTelegramSave=()=>{},save=()=>storage.set(KEY,JSON.stringify(game));
+ const dismissIntro=()=>el('intro').classList.add('hidden'),showIntro=()=>el('intro').classList.remove('hidden'),applyOfflineProgress=()=>{},scheduleTelegramSave=()=>{},save=()=>storage.set(KEY,JSON.stringify(game));
  let throwRefresh=false,refreshAttempts=0;
  function refreshAfterCloudLoad(){refreshAttempts++;migratePrivateSector();if(throwRefresh&&refreshAttempts===1)throw Error('migration fixture error')}
  ${migrations}
