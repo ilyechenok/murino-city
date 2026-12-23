@@ -75,6 +75,8 @@ header small{display:block;font-weight:550;font-size:11px;letter-spacing:.1px;ma
 #toolBar button{min-height:42px}
 #turnAlley{font-size:20px}
 #activeToolLabel{overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#activeToolLabel.confirmSite{background:var(--teal);color:white;font-weight:750;padding-inline:14px}
+#activeToolLabel.invalidSite{color:#ae3b2d!important;opacity:1}
 #inspectQuick{background:#e8f0f3;padding:6px 10px;flex-shrink:0}
 #message{position:absolute;z-index:8;display:none;background:#163447f5;pointer-events:none;color:white;width:max-content;padding:10px 16px;text-align:center;border-radius:14px;font-size:13px;box-shadow:var(--shadow);max-width:min(420px,95vw)}
 #message.visible{display:block}

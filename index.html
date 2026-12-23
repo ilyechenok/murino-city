@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.4</title>
-<link rel="stylesheet" href="city.css?v=8">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.5</title>
+<link rel="stylesheet" href="city.css?v=8.0.5">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
 <header>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.4<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.5<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -1392,7 +1392,7 @@ function beginDeal(p){
  closePanel();updateMapControls();
  if(p.proposalType==='residential'){
   const total=residentialCenters(p.houseCount).total;
-  notify(total?'Зелёные клетки — допустимые центры ЖК 5 × 5. Нажми на любую.':'Нет свободной территории 5 × 5. Освободи участок или расширь город.');
+  notify(total?'Веди пальцем по карте для предпросмотра 5 × 5. Затем нажми «Выбрать участок». Два пальца двигают карту.':'Нет свободной территории 5 × 5. Освободи участок или расширь город.');
  }else notify('Выбери свободный участок у дороги.');
  renderProposals();render();
 }
@@ -2466,6 +2466,16 @@ if(mode==='alley'){
 c.addEventListener('contextmenu',e=>e.preventDefault());
 const touchPointers=new Map();let touchGesture=null;
 function touchPoint(e){return{x:e.clientX,y:e.clientY}}
+function activeResidentialDeal(){return game.proposals.find(p=>p.id===activeDealId&&p.proposalType==='residential'&&p.phase==='location')||null}
+function updateResidentialPreview(e){
+ if(!activeResidentialDeal())return false;
+ const rect=c.getBoundingClientRect();hover=pick((e.clientX-rect.left)*pixelRatio,(e.clientY-rect.top)*pixelRatio);updateMapControls();return true;
+}
+function confirmResidentialPreview(){
+ const deal=activeResidentialDeal();if(!deal||!hover)return false;
+ const selected={...hover};if(residentialSiteIssue(selected.x,selected.y,deal.houseCount))return false;
+ return chooseDealSite(selected.x,selected.y);
+}
 function startPinchGesture(){
  const pts=Array.from(touchPointers.values()).slice(0,2);
  if(pts.length<2)return;
@@ -2482,7 +2492,11 @@ function startPinchGesture(){
 function finishTouchPointer(e,cancelled=false){
  if(!touchPointers.has(e.pointerId))return;
  const wasLast=touchPointers.size===1;
- const canTap=wasLast&&!cancelled&&touchGesture?.mode==='pan'&&!touchGesture.moved;
+ const preview=wasLast&&touchGesture?.mode==='deal-preview';
+ // A touch release never commits a residential plot. Keep the 5×5 preview
+ // visible until the separate confirmation button is pressed.
+ if(preview&&!cancelled)updateResidentialPreview(e);
+ const canTap=wasLast&&!cancelled&&touchGesture?.mode==='pan'&&!touchGesture.moved&&!activeResidentialDeal();
  if(canTap){
   const rect=c.getBoundingClientRect(),pos=pick((e.clientX-rect.left)*pixelRatio,(e.clientY-rect.top)*pixelRatio);
   if(pos){hover=null;if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
@@ -2491,8 +2505,10 @@ function finishTouchPointer(e,cancelled=false){
  if(touchPointers.size===0){touchGesture=null;return}
  if(touchPointers.size===1){
   const p=Array.from(touchPointers.values())[0];
-  touchGesture={mode:'pan',lastX:p.x,lastY:p.y,moved:true};
-  c.dataset.moved='1';
+  // After pinching, one remaining finger may keep panning until release.
+  // Start a new single-finger gesture to preview a plot again.
+  touchGesture={mode:'pan',startX:p.x,startY:p.y,lastX:p.x,lastY:p.y,moved:true};
+  c.dataset.moved='1';updateMapControls();
  }else startPinchGesture();
 }
 c.addEventListener('pointerdown',e=>{
@@ -2500,7 +2516,10 @@ c.addEventListener('pointerdown',e=>{
  c.setPointerCapture(e.pointerId);
  if(e.pointerType==='touch'){
   e.preventDefault();touchPointers.set(e.pointerId,touchPoint(e));
-  if(touchPointers.size===1){touchGesture={mode:'pan',startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};c.dataset.moved='0'}
+  if(touchPointers.size===1){
+   const placement=!!activeResidentialDeal();touchGesture={mode:placement?'deal-preview':'pan',startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};c.dataset.moved='0';
+   if(placement)updateResidentialPreview(e);
+  }
   else if(touchPointers.size===2)startPinchGesture();
   else if(touchGesture)touchGesture.moved=true;
   return;
@@ -2514,6 +2533,7 @@ c.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touchPointers.has(e.pointerId)){
   touchPointers.set(e.pointerId,touchPoint(e));
   const pts=Array.from(touchPointers.values()),rect=c.getBoundingClientRect();
+  if(pts.length===1&&touchGesture?.mode==='deal-preview'){updateResidentialPreview(e);touchGesture.moved=true;c.dataset.moved='1';return}
   hover=null;
   if(pts.length>=2&&touchGesture?.mode==='pinch'){
    const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
@@ -2541,6 +2561,7 @@ c.addEventListener('pointermove',e=>{
  }
  lastX=e.clientX;lastY=e.clientY;let r=c.getBoundingClientRect();
  hover=drag||mode==='inspect'&&!activeDealId?null:pick((e.clientX-r.left)*pixelRatio,(e.clientY-r.top)*pixelRatio);
+ if(activeResidentialDeal())updateMapControls();
 });
 c.addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){finishTouchPointer(e,false);return}
@@ -2548,7 +2569,7 @@ c.addEventListener('pointerup',e=>{
  if(mouseClick&&!drag&&c.dataset.moved!=='1'&&pos){if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
  mousePressed=false;mouseClick=false;drag=false;
 });
-c.addEventListener('pointerleave',()=>{if(!mousePressed&&!touchPointers.size)hover=null});
+c.addEventListener('pointerleave',()=>{if(!mousePressed&&!touchPointers.size&&!activeResidentialDeal())hover=null});
 c.addEventListener('pointercancel',e=>{
  if(e.pointerType==='touch')finishTouchPointer(e,true);
  else{mousePressed=false;mouseClick=false;drag=false}
@@ -2906,14 +2927,23 @@ function openPanel(id){
 function updateMapControls(){
  const scale=Math.round(zoom*100)+'%';
  if(el('mapZoomLabel').textContent!==scale)el('mapZoomLabel').textContent=scale;
- const state=[mode,!!moveSource,activeDealId].join('|');
+ const deal=activeResidentialDeal(),problem=deal&&hover?residentialSiteIssue(hover.x,hover.y,deal.houseCount):null;
+ const state=[mode,!!moveSource,activeDealId,deal?hover?.x:'',deal?hover?.y:'',problem].join('|');
  if(el('toolBar').dataset.current===state)return;
  el('toolBar').dataset.current=state;
  const bar=el('toolBar');bar.hidden=mode==='inspect'&&!activeDealId;
  el('turnAlley').hidden=mode!=='alley';
- el('activeToolLabel').textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':nameOf(mode)+' · '+(mode==='alley'?'от ':'')+fmtRub(defs[mode]?.[1]||0);
- el('activeToolLabel').disabled=!!activeDealId;
- el('activeToolLabel').title=activeDealId?'Место для инвестора':effectData(mode).extra;
+ const label=el('activeToolLabel');
+ label.classList.toggle('confirmSite',!!deal&&!!hover&&!problem);
+ label.classList.toggle('invalidSite',!!deal&&!!hover&&!!problem);
+ if(deal){
+  label.textContent=!hover?'Веди по карте · ЖК 5×5':problem==='bounds'?'ЖК вне границ карты':problem?'Участок занят':'Выбрать участок 5×5';
+  label.disabled=!hover||!!problem;
+  label.title=!hover?'Веди пальцем для предпросмотра, двумя пальцами двигай карту':problem?'Выбери зелёный центр':'Подтвердить выбранную площадку, затем проверить сделку';
+ }else{
+  label.textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':nameOf(mode)+' · '+(mode==='alley'?'от ':'')+fmtRub(defs[mode]?.[1]||0);
+  label.disabled=!!activeDealId;label.title=activeDealId?'Место для инвестора':effectData(mode).extra;
+ }
 }
 function initializeUI(){
  document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=iconFor(n.dataset.icon));
@@ -2928,7 +2958,7 @@ function initializeUI(){
  };
  el('settingsHelp').onclick=()=>openMayorGuide();
  el('turnAlley').onclick=()=>{alleyRotation^=1;notify('Направление изменено')};
- el('activeToolLabel').onclick=()=>{showEffects(mode);openPanel('nav-effect');el('panelTitle').textContent='Перед строительством'};
+ el('activeToolLabel').onclick=()=>{if(activeResidentialDeal()){confirmResidentialPreview();return}if(activeDealId)return;showEffects(mode);openPanel('nav-effect');el('panelTitle').textContent='Перед строительством'};
  el('inspectQuick').onclick=()=>selectTool('inspect');
  el('recoverSnapshot').onclick=()=>{
   try{
