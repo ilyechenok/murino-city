@@ -49,6 +49,14 @@ const city=()=>makeEngine(adapter);
 const set=(g,x,y,type,level=1)=>{g.tiles[24*y+x]={type,level,age:0}};
 const click=id=>adapter.getElementById(id).onclick();
 {
+ const e=city(),g=e.game;const oldNet=e.budget.net,oldHappy=g.happy;
+ set(g,10,11,'park');e.daily(true);
+ assert.equal(e.budget.net,oldNet,'legacy green plot no longer charges upkeep');
+ assert.equal(g.happy,oldHappy,'legacy green plot no longer changes happiness');
+ const before=g.money;e.act('park',10,13);assert.equal(g.money,before,'removed square cannot be built');assert.equal(g.tiles[13*24+10].type,'');
+}
+
+{
  const e=city(),g=e.game;
  const start=JSON.stringify(g);
  e.daily(true);assert.equal(JSON.stringify(g),start,'preview is idempotent');

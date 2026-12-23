@@ -32,11 +32,11 @@ const update=()=>{e.updateStory();e.updateGoalCard()};
 const place=(k,options={})=>Object.assign(g.tiles.find(t=>!t.type),{type:k,level:1,age:0,...options});
 update();
 assert.equal(g.storyStage,0);
-assert.equal(view.getElementById('goalAction').textContent,'Сквер');
-place('park');update();
+assert.equal(view.getElementById('goalAction').textContent,'Жильё');
+place('res');update();
 assert.equal(g.storyStage,1);
 assert.deepEqual(g.achievements,['street']);
-place('res');const built=place('res',{underConstruction:true});update();
+const built=place('res',{underConstruction:true});update();
 assert.equal(g.storyStage,1,'an unfinished building must not count');
 built.underConstruction=false;
 const cash=g.money;
@@ -55,7 +55,7 @@ for(const m of starts){
  const info=e.missionAdvice(m);
  assert.ok(info.label&&info.hint,'coaching for '+m.title);
 }
-for(const [kind,count] of Object.entries({park:10,school:2,res:5,clinic:1,hospital:1,citypharmacy:1,road:30,busdepot:1,busstop:5,university:1,office:4,flowers:2,barber:1,clothes:1,pizzeria:2})){
+for(const [kind,count] of Object.entries({school:2,res:5,clinic:1,hospital:1,citypharmacy:1,road:30,busdepot:1,busstop:5,university:1,office:4,flowers:2,barber:1,clothes:1,pizzeria:2,grocery:2,coffee:2})){
  for(let i=0;i<count;i++)place(kind);
 }
 Object.assign(g,{dealsClosed:8,jobs:1000,tax:1100000,happy:96,pop:3400,reputation:93});

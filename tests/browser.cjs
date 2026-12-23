@@ -28,10 +28,10 @@ async function run(){
   check(telegramReady&&!hadCityAtBoot&&!el('intro').classList.contains('hidden'),'First launch');
   click('start');
   const start=game.money;
-  check(mode==='park','Park selected');
-  act(10,11);check(game.storyStage===1&&game.money===start-280000,'Park and reward');
+  check(mode==='res','Housing selected');
+  act(10,11);check(game.storyStage===1&&game.money===start-350000,'First home and reward');
   click('undo');check(game.storyStage===0&&game.money===start,'Undo');
-  selectTool('park');act(10,11);
+  selectTool('res');act(10,11);
   selectTool('res');act(11,11);act(14,11);click('nextDay');
   check(!game.undoStack.length&&game.day===2,'Close day');
   const before=game.money;
@@ -52,9 +52,9 @@ async function run(){
   selectTool('bulldoze');act(10,11);check(!tile(10,11).type,'Demolition');
   const transfer=new DataTransfer();transfer.items.add(new File([blob],'city.json'));
   const input=el('importFile');input.files=transfer.files;await input.onchange({target:input});
-  check(tile(10,11).type==='park'&&game.money===before,'Import via File');
+  check(tile(10,11).type==='res'&&game.money===before,'Import via File');
   const bad=new DataTransfer();bad.items.add(new File(['{"game":{"tiles":[]}}'],'bad.json'));input.files=bad.files;await input.onchange({target:input});
-  check(game.money===before&&tile(10,11).type==='park','Reject broken import');
+  check(game.money===before&&tile(10,11).type==='res','Reject broken import');
   click('pause');const oldDay=game.day;game.lastActiveAt=Date.now()-3*OFFLINE_DAY_MS;applyOfflineProgress();check(game.day===oldDay,'Pause stops offline days');click('pause');
   game.lastActiveAt=Date.now()-3*OFFLINE_DAY_MS;applyOfflineProgress();check(game.day===oldDay+3,'Offline time');
   await paint();
