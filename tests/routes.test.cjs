@@ -67,6 +67,24 @@ assert(visited.has('9,12')&&visited.has('18,12'),'Bus should dwell at both stops
 game.tiles[11*N+3].closed=true;rebuildRoadGraph();tickTraffic(100);assert.equal(transportNetwork().served,0);assert(!trafficCars.some(x=>x.isBus),'Closed depot removes buses');
 game.tiles[11*N+3].closed=false;game.tiles[12*N+13].type='';rebuildRoadGraph();assert.equal(transportNetwork().served,1,'Disconnected stop not served');
 console.log('PASS active bus route, stopping at two stations, disconnected/closed service, continuous motion');
+// A real 5x5 courtyard connected to the public street. Only its own one car
+// and at most two residents are allowed inside, even with high population.
+game=newGame();game.pop=1500;const project={id:'court-1',status:'built',roadCells:[],houseCells:[]};
+for(let y=6;y<=10;y++)for(let x=3;x<=7;x++){
+ const edgeHouse=(y===6||y===10)&&(x===4||x===6),corner=(x===3||x===7)&&(y===6||y===10);
+ const t=game.tiles[y*N+x];t.type=edgeHouse?'res':corner?'tree':'road';t.level=1;t.complexId=project.id;
+ if(edgeHouse)project.houseCells.push({x,y});else if(!corner){t.privateComplexRoad=true;project.roadCells.push({x,y})}
+}
+game.tiles[11*N+5]={type:'road',level:1};game.residentialComplexes=[project];rebuildRoadGraph();assert(project.cityConnected);assert.equal(roadGraph.courtPlans.length,1);
+let courtSteps=0,privatePedSteps=0;const zone=a=>tile(Math.floor(a.x+1e-8),Math.floor(a.y+1e-8))?.privateComplexRoad;
+for(let f=0;f<2400;f++){
+ tickTraffic(100);tickPeople(100);const courtCars=trafficCars.filter(a=>a.isCourtyard);assert(courtCars.length<=1);
+ for(const a of trafficCars){if(zone(a)){assert(a.isCourtyard,'Public cars must not use courtyard shortcuts');courtSteps++}}
+ for(const p of people){if(zone(p)){assert(p.courtyardId==='court-1','Public pedestrians must not cross courtyard');privatePedSteps++}}
+ assert(people.filter(p=>p.courtyardId==='court-1').length<=2);
+}
+assert(courtSteps>0&&privatePedSteps>0,'Courtyard should remain visibly alive');console.log('PASS calm courtyard: one local car, two residents, no through traffic');
+
 
 N=64;game.pop=1500;game.tiles=blank();
 for(let i=0;i<64;i++){for(let j=0;j<64;j++){const t=tile(i,j);t.type=i%3===0||j%3===0?'road':'res';t.level=6}}

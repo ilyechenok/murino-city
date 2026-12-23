@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.3</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.4</title>
 <link rel="stylesheet" href="city.css?v=8">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.3<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.4<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -745,9 +745,9 @@ function transportNetwork(components=null){
  if(!components){
   components=new Map();let id=0;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-   const t=tile(x,y);if(t?.type!=='road'||(t.privateComplexRoad&&!t.complexRoadOpen)||components.has(key(x,y)))continue;
+   const t=tile(x,y);if(t?.type!=='road'||t.privateComplexRoad||components.has(key(x,y)))continue;
    const q=[{x,y}];components.set(key(x,y),id);
-   for(let i=0;i<q.length;i++)for(const [dx,dy] of dirs){const u=q[i].x+dx,v=q[i].y+dy,n=tile(u,v),k=key(u,v);if(n?.type==='road'&&(!n.privateComplexRoad||n.complexRoadOpen)&&!components.has(k)){components.set(k,id);q.push({x:u,y:v})}}
+   for(let i=0;i<q.length;i++)for(const [dx,dy] of dirs){const u=q[i].x+dx,v=q[i].y+dy,n=tile(u,v),k=key(u,v);if(n?.type==='road'&&!n.privateComplexRoad&&!components.has(k)){components.set(k,id);q.push({x:u,y:v})}}
    id++;
   }
  }
@@ -2570,7 +2570,7 @@ function rebuildRoadGraph(){
  const same=roadGraph.owner===game;
  const cells=[],surfaceCells=[],neighbors=new Map(),components=new Map(),componentRoads=[],key=(x,y)=>x+','+y;
  updateResidentialComplexRoadAccess();
- const signature=N+':'+game.tiles.map(t=>t.type==='road'?(t.privateComplexRoad&&!t.complexRoadOpen?'R':'r'):(t.type==='busdepot'&&!t.closed?'D':t.type==='busstop'&&!t.closed?'S':t.type&&!t.underConstruction&&t.type!=='tree'?'b':'.')).join('');
+ const signature=N+':'+game.tiles.map(t=>t.type==='road'?(t.privateComplexRoad?(t.complexRoadOpen?'p':'R'):'r'):(t.type==='busdepot'&&!t.closed?'D':t.type==='busstop'&&!t.closed?'S':t.type&&!t.underConstruction&&t.type!=='tree'?'b':'.')).join('');
  if(same&&roadGraph.signature===signature)return;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(t?.type==='road'){surfaceCells.push({x,y});if(!t.privateComplexRoad||t.complexRoadOpen)cells.push({x,y})}}
  for(const r of cells)neighbors.set(key(r.x,r.y),[]);
@@ -2592,11 +2592,13 @@ function rebuildRoadGraph(){
  }
  const driveCells=componentRoads.filter(group=>group.length>1).flat();
  roadGraph={turns:new Map(),owner:game,signature,cells,surfaceCells,driveCells,neighbors,components,componentRoads,placesByComponent};
- roadGraph.busPlans=makeBusPlans(transportNetwork(components));rebuildWalkGraph();cachedDistricts=null;terrainRevision++;
- trafficCars=same?trafficCars.filter(a=>!a.isBus&&validTurn(a)):[];
+ roadGraph.busPlans=makeBusPlans(transportNetwork());
+ roadGraph.publicDriveCells=driveCells.filter(q=>!tile(q.x,q.y)?.privateComplexRoad&&roadNeighbors(q.x,q.y).some(n=>!tile(n.x,n.y)?.privateComplexRoad));
+ roadGraph.courtPlans=makeCourtPlans();rebuildWalkGraph();cachedDistricts=null;terrainRevision++;
+ trafficCars=same?trafficCars.filter(a=>!a.isBus&&!a.isCourtyard&&validTurn(a)&&![a.cell,a.from,a.route.next].some(q=>tile(q.x,q.y)?.privateComplexRoad)):[];
  people=same?people.filter(p=>{
   const n=walkGraph.nodes.get(p.node);
-  if(!n||n.group<0)return false;
+  if(!n||n.group<0||(n.zone||null)!==(p.courtyardId||null))return false;
   let last=n;
   for(const q of p.path){if(!last.edges.has(q.key))return false;last=walkGraph.nodes.get(q.key)}
   p.path=p.path.map(q=>walkGraph.nodes.get(q.key));
@@ -2623,11 +2625,11 @@ function updateResidentialComplexRoadAccess(){
 }
 function roadCells(){return roadGraph.cells}
 function roadNeighbors(x,y){return roadGraph.neighbors.get(x+','+y)||[]}
-function roadPath(from,to){
+function roadPath(from,to,allowPrivate=true){
  const key=q=>q.x+','+q.y,source=key(from),target=key(to);
  if(!roadGraph.neighbors.has(source)||roadGraph.components.get(source)!==roadGraph.components.get(target))return[];
  const queue=[from],prev=new Map([[source,null]]);
- for(let i=0;i<queue.length;i++){const q=queue[i];if(q.x===to.x&&q.y===to.y)break;for(const n of roadNeighbors(q.x,q.y)){const k=key(n);if(!prev.has(k)){prev.set(k,key(q));queue.push(n)}}}
+ for(let i=0;i<queue.length;i++){const q=queue[i];if(q.x===to.x&&q.y===to.y)break;for(const n of roadNeighbors(q.x,q.y)){if(!allowPrivate&&tile(n.x,n.y)?.privateComplexRoad)continue;const k=key(n);if(!prev.has(k)){prev.set(k,key(q));queue.push(n)}}}
  if(!prev.has(target))return[];const path=[];let k=target;while(k){const [x,y]=k.split(',').map(Number);path.push({x,y});k=prev.get(k)}return path.reverse();
 }
 function destinations(){return roadGraph.placesByComponent?.flat()||[]}
@@ -2636,12 +2638,31 @@ function makeBusPlans(network){
  for(const route of network.routes){
   const start=route.depot.front,waypoints=[start,...route.stops.map(s=>s.front),start];
   const loop=[start];let valid=true;
-  for(let i=1;i<waypoints.length;i++){const path=roadPath(waypoints[i-1],waypoints[i]);if(!path.length){valid=false;break}loop.push(...path.slice(1))}
+  for(let i=1;i<waypoints.length;i++){const path=roadPath(waypoints[i-1],waypoints[i],false);if(!path.length){valid=false;break}loop.push(...path.slice(1))}
   if(!valid)continue;
-  if(loop.length===1){const next=roadNeighbors(start.x,start.y)[0];if(!next)continue;loop.push(next,start)}
+  if(loop.length===1){const next=roadNeighbors(start.x,start.y).find(q=>!tile(q.x,q.y)?.privateComplexRoad);if(!next)continue;loop.push(next,start)}
   loop.pop(); // last point is the depot again; wrap naturally to start.
   if(loop.length<2)continue;
   plans.push({id:route.id,loop,stops:new Set(route.stops.map(s=>s.front.x+','+s.front.y))});
+ }
+ return plans;
+}
+function makeCourtPlans(){
+ const plans=[];
+ for(const project of game.residentialComplexes||[]){
+  if(!project.cityConnected||project.status==='construction')continue;
+  const zone=project.id,inside=q=>{const t=tile(q.x,q.y);return t?.type==='road'&&t.privateComplexRoad&&t.complexId===zone};
+  const roads=(project.roadCells||[]).filter(inside),entry=roads.find(q=>roadNeighbors(q.x,q.y).some(n=>!tile(n.x,n.y)?.privateComplexRoad));
+  if(!entry)continue;const street=roadNeighbors(entry.x,entry.y).find(n=>!tile(n.x,n.y)?.privateComplexRoad);
+  const houses=(project.houseCells||[]).filter(q=>!tile(q.x,q.y)?.underConstruction);
+  const fronts=roads.filter(r=>houses.some(h=>Math.abs(h.x-r.x)+Math.abs(h.y-r.y)===1));
+  const startKey=entry.x+','+entry.y,queue=[entry],prev=new Map([[startKey,null]]),key=q=>q.x+','+q.y;
+  for(let i=0;i<queue.length;i++)for(const n of roadNeighbors(queue[i].x,queue[i].y)){const k=key(n);if(inside(n)&&!prev.has(k)){prev.set(k,key(queue[i]));queue.push(n)}}
+  const candidates=fronts.filter(q=>prev.has(key(q))).sort((a,b)=>Math.abs(b.x-entry.x)+Math.abs(b.y-entry.y)-Math.abs(a.x-entry.x)-Math.abs(a.y-entry.y));
+  const destination=candidates[0];if(!destination)continue;
+  const inward=[];for(let k=key(destination);k;k=prev.get(k)){const [x,y]=k.split(',').map(Number);inward.push({x,y})}inward.reverse();
+  const loop=[street,...inward,...inward.slice(0,-1).reverse()];if(loop.length<2)continue;
+  plans.push({id:zone,loop,stops:new Set([key(destination)])});
  }
  return plans;
 }
@@ -2653,7 +2674,7 @@ function carRoute(cell,from,desired=null){
   const routes=paths.get(key);
   return routes[Math.floor(Math.random()*routes.length)];
  }
- const options=roadNeighbors(cell.x,cell.y);
+ const options=roadNeighbors(cell.x,cell.y).filter(q=>desired||!tile(q.x,q.y)?.privateComplexRoad);
  const routes=[];
  const ax=cell.x-from.x,ay=cell.y-from.y;
  const cx=cell.x+.5,cy=cell.y+.5;
@@ -2682,10 +2703,10 @@ function carRoute(cell,from,desired=null){
  paths.set(key,routes);return routes.length?routes[Math.floor(Math.random()*routes.length)]:null;
 }
 function beginCarTurn(car,cell,from){
- const desired=car.isBus?car.plan.loop[(car.pathIndex+1)%car.plan.loop.length]:null;
+ const desired=(car.isBus||car.isCourtyard)?car.plan.loop[(car.pathIndex+1)%car.plan.loop.length]:null;
  const route=carRoute(cell,from,desired);if(!route)return false;
  car.cell=cell;car.from=from;car.route=route;car.leg=1;
- if(car.isBus){car.servedThisCell=false;car.stopHere=car.plan.stops.has(cell.x+','+cell.y)}
+ if(car.isBus||car.isCourtyard){car.servedThisCell=false;car.stopHere=car.plan.stops.has(cell.x+','+cell.y)}
  return true;
 }
 function validTurn(car){
@@ -2693,10 +2714,10 @@ function validTurn(car){
  return roadGraph.neighbors.has(from.x+','+from.y)&&roadGraph.neighbors.has(cell.x+','+cell.y)&&roadGraph.neighbors.has(next.x+','+next.y);
 }
 function tickTraffic(dt){
- const roads=roadGraph.driveCells||[];
+ const roads=roadGraph.publicDriveCells||[];
  const count=Math.max(0,Math.min(28,roads.length?Math.max(1,Math.floor(roads.length/5)):0,Math.ceil(game.pop/10)));
- let normal=trafficCars.filter(a=>!a.isBus).length;
- if(normal>count){let seen=0;trafficCars=trafficCars.filter(a=>a.isBus||seen++<count);normal=count}
+ let normal=trafficCars.filter(a=>!a.isBus&&!a.isCourtyard).length;
+ if(normal>count){let seen=0;trafficCars=trafficCars.filter(a=>a.isBus||a.isCourtyard||seen++<count);normal=count}
  // One visible bus per active depot, before ordinary vehicles. Cap visual
  // actors on huge maps; the economic service remains modeled for all routes.
  for(const plan of (roadGraph.busPlans||[]).slice(0,12)){
@@ -2706,8 +2727,15 @@ function tickTraffic(dt){
   if(trafficCars.some(a=>Math.hypot(a.x-bus.x,a.y-bus.y)<.8))continue;
   bus.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(bus);
  }
+ for(const plan of (roadGraph.courtPlans||[]).slice(0,8)){
+  if(trafficCars.some(a=>a.isCourtyard&&a.plan.id===plan.id))continue;
+  const r=plan.loop[0],from=plan.loop.at(-1),car={isCourtyard:true,plan,pathIndex:0,color:'#91a3ae',dwell:0};
+  if(!beginCarTurn(car,r,from))continue;[car.x,car.y]=car.route.points[0];
+  if(trafficCars.some(a=>Math.hypot(a.x-car.x,a.y-car.y)<.8))continue;
+  car.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(car);
+ }
  for(let attempts=0;normal<count&&attempts<roads.length;attempts++){
-  const r=roads[Math.floor(Math.random()*roads.length)],neighbors=roadNeighbors(r.x,r.y);
+  const r=roads[Math.floor(Math.random()*roads.length)],neighbors=roadNeighbors(r.x,r.y).filter(q=>!tile(q.x,q.y)?.privateComplexRoad);
   const from=neighbors[Math.floor(Math.random()*neighbors.length)];
   const car={color:['#f9f6ec','#f2ae45','#5d91ac','#cf5344','#61a891','#35506b'][trafficCars.length%6]};
   if(trafficCars.some(existing=>existing.cell.x===r.x&&existing.cell.y===r.y)||!beginCarTurn(car,r,from))continue;
@@ -2716,8 +2744,8 @@ function tickTraffic(dt){
   car.dir=Math.atan2(r.y-from.y,r.x-from.x);trafficCars.push(car);normal++;
  }
  for(const car of trafficCars){
-  if(car.isBus&&car.dwell>0){car.dwell=Math.max(0,car.dwell-dt);continue}
-  let budget=(car.isBus?.66:.91)*Math.min(120,dt)/1000;
+  if((car.isBus||car.isCourtyard)&&car.dwell>0){car.dwell=Math.max(0,car.dwell-dt);continue}
+  let budget=(car.isCourtyard?.32:car.isBus?.66:.91)*Math.min(120,dt)/1000;
   if(car.route.uturn)budget*=.65;
   // Leave following distance in each lane. Only one car enters a junction.
   let blocked=false;
@@ -2743,11 +2771,11 @@ function tickTraffic(dt){
    const q=car.route.points[car.leg],dx=q[0]-car.x,dy=q[1]-car.y,d=Math.hypot(dx,dy);
    if(d>.0001)car.dir=Math.atan2(dy,dx);
    // Stop close to the middle of the stop's road cell, not at a tile seam.
-   if(car.isBus&&car.stopHere&&!car.servedThisCell&&Math.hypot(car.x-car.cell.x-.5,car.y-car.cell.y-.5)<.29){car.servedThisCell=true;car.dwell=1050;car.stopCount=(car.stopCount||0)+1;break}
+   if((car.isBus||car.isCourtyard)&&car.stopHere&&!car.servedThisCell&&Math.hypot(car.x-car.cell.x-.5,car.y-car.cell.y-.5)<.29){car.servedThisCell=true;car.dwell=car.isCourtyard?2800:1050;car.stopCount=(car.stopCount||0)+1;break}
    if(d>budget){car.x+=budget*dx/d;car.y+=budget*dy/d;break}
    car.x=q[0];car.y=q[1];budget-=d;
    if(++car.leg>=car.route.points.length){
-    if(car.isBus)car.pathIndex=(car.pathIndex+1)%car.plan.loop.length;
+    if(car.isBus||car.isCourtyard)car.pathIndex=(car.pathIndex+1)%car.plan.loop.length;
     if(!beginCarTurn(car,car.route.next,car.cell))break;
    }
   }
@@ -2772,7 +2800,12 @@ function rebuildWalkGraph(){
   }
  }
  for(const n of nodes.values()){if(n.group>=0||!n.edges.size)continue;const group=groups.length,q=[n];n.group=group;for(let i=0;i<q.length;i++)for(const k of q[i].edges){const next=nodes.get(k);if(next.group<0){next.group=group;q.push(next)}}groups.push(q)}
- walkGraph={nodes,groups,fronts:groups.map(g=>g.filter(n=>n.front)),routes:new Map(),active:[...nodes.values()].filter(n=>n.group>=0)};
+ const active=[...nodes.values()].filter(n=>n.group>=0),publicNodes=[],zones=new Map(),localGroups=[];
+ for(const n of active){const t=tile(Math.floor(n.x),Math.floor(n.y));n.zone=t?.privateComplexRoad&&t.complexId?t.complexId:null;n.localGroup=-1;if(n.zone){if(!zones.has(n.zone))zones.set(n.zone,[]);zones.get(n.zone).push(n)}else publicNodes.push(n)}
+ // Crossing between a public street and an interior courtyard is deliberately
+ // not used as a pedestrian shortcut. Residents stay on their local sidewalks.
+ for(const n of active){if(n.localGroup>=0)continue;const id=localGroups.length,q=[n];n.localGroup=id;for(let i=0;i<q.length;i++)for(const k of q[i].edges){const next=nodes.get(k);if(next.localGroup<0&&next.zone===n.zone){next.localGroup=id;q.push(next)}}localGroups.push(q)}
+ walkGraph={nodes,groups,fronts:groups.map(g=>g.filter(n=>n.front)),localGroups,localFronts:localGroups.map(g=>g.filter(n=>n.front)),publicNodes,zones,routes:new Map(),active};
 }
 function walkPath(from,to){
  const key=from.key+'>'+to.key;
@@ -2783,24 +2816,38 @@ function walkPath(from,to){
  return walkGraph.routes.get(key).slice();
 }
 function findWalkPath(from,to){
- if(!from||!to||from.group!==to.group)return[];const queue=[from],prev=new Map([[from.key,null]]);
- for(let i=0;i<queue.length;i++){const n=queue[i];if(n.key===to.key)break;for(const k of n.edges){if(!prev.has(k)){prev.set(k,n.key);queue.push(walkGraph.nodes.get(k))}}}
+ if(!from||!to||from.localGroup!==to.localGroup)return[];const queue=[from],prev=new Map([[from.key,null]]);
+ for(let i=0;i<queue.length;i++){const n=queue[i];if(n.key===to.key)break;for(const k of n.edges){if(!prev.has(k)&&walkGraph.nodes.get(k).localGroup===from.localGroup){prev.set(k,n.key);queue.push(walkGraph.nodes.get(k))}}}
  if(!prev.has(to.key))return[];const path=[];for(let k=to.key;k;k=prev.get(k))path.push(walkGraph.nodes.get(k));return path.reverse().slice(1);
 }
 function sendPerson(p){
  const current=walkGraph.nodes.get(p.node);if(!current||current.group<0){p.path=[];p.state='waiting';return}
- const group=walkGraph.groups[current.group]||[],fronts=walkGraph.fronts[current.group].filter(n=>n.key!==current.key&&n.key!==p.lastNode),options=fronts.length?fronts:group.filter(n=>n.key!==current.key&&n.key!==p.lastNode),choices=options.length?options:group.filter(n=>n.key!==current.key);
- const dest=choices[(p.id*11+p.tripCount*7+Math.floor(Math.random()*choices.length))%choices.length];
+ const group=walkGraph.localGroups[current.localGroup]||[],fronts=(walkGraph.localFronts[current.localGroup]||[]).filter(n=>n.key!==current.key&&n.key!==p.lastNode),options=fronts.length?fronts:group.filter(n=>n.key!==current.key&&n.key!==p.lastNode),choices=options.length?options:group.filter(n=>n.key!==current.key);
+ let dest;
+ if(p.courtyardId){
+  // Walk between a fixed home entrance and a nearby destination instead of
+  // picking a new random junction every few seconds.
+  const home=walkGraph.nodes.get(p.homeKey),other=walkGraph.nodes.get(p.otherKey);
+  if(home?.localGroup===current.localGroup&&other?.localGroup===current.localGroup)dest=current.key===home.key?other:home;
+  else{p.homeKey=current.key;dest=choices.slice().sort((a,b)=>Math.hypot(b.x-current.x,b.y-current.y)-Math.hypot(a.x-current.x,a.y-current.y))[0];p.otherKey=dest?.key}
+ }else dest=choices[(p.id*11+p.tripCount*7+Math.floor(Math.random()*choices.length))%choices.length];
  if(!dest){p.state='waiting';p.wait=1500;return}
  p.destination=dest;p.path=walkPath(current,dest);p.state='walking';p.tripCount++;p.lastNode=current.key;
 }
 function refreshPedestrianRoutes(){rebuildRoadGraph();initPeople()}
 function initPeople(){
  const nodes=walkGraph.active||[],count=Math.min(32,Math.max(0,Math.floor(game.pop/2)),nodes.length);
- if(people.length>count)people.length=count;
- if(!count)return;
+ if(!count){people.length=0;return}
+ const zones=[...(walkGraph.zones||new Map()).entries()].filter(([,v])=>v.length>2).slice(0,8),desired=new Map();
+ let courts=0;for(const [zone,v] of zones){const n=Math.min(2,v.length,Math.max(0,count-courts));desired.set(zone,n);courts+=n}
+ desired.set(null,count-courts);
+ const retained=new Map();people=people.filter(p=>{const z=p.courtyardId||null,num=retained.get(z)||0;if(num>=(desired.get(z)||0))return false;retained.set(z,num+1);return true});
  const colors=['#d9b56b','#bd6d61','#8ab6ca','#e0dfd0','#486b69','#b794b3','#6983a9'];
- while(people.length<count){const i=people.length;const idx=Math.floor((i+.5)*nodes.length/count),n=nodes[Math.min(nodes.length-1,idx)],p={id:i,x:n.x,y:n.y,node:n.key,color:colors[i%colors.length],skin:['#ddb093','#b88e71','#e8c2a4'][i%3],hair:['#514139','#ac8752','#30363b'][i%3],path:[],state:'waiting',wait:0,gait:i*.9,dir:0,speed:.28+(i%5)*.021,tripCount:0,lastNode:null};people.push(p);sendPerson(p)}
+ for(const [zone,goal] of desired){
+  const choices=zone?walkGraph.zones.get(zone):walkGraph.publicNodes||[];if(!choices?.length)continue;
+  const fronts=zone?choices.filter(n=>n.front):[],pool=fronts.length?fronts:choices;
+  while((retained.get(zone)||0)<goal){const j=retained.get(zone)||0,i=people.length,idx=Math.floor((j+.5)*pool.length/goal),n=pool[Math.min(pool.length-1,idx)],p={id:i,x:n.x,y:n.y,node:n.key,courtyardId:zone,color:colors[i%colors.length],skin:['#ddb093','#b88e71','#e8c2a4'][i%3],hair:['#514139','#ac8752','#30363b'][i%3],path:[],state:'waiting',wait:0,gait:i*.9,dir:0,speed:zone?.18+(j%2)*.012:.28+(i%5)*.021,tripCount:0,lastNode:null};people.push(p);retained.set(zone,j+1);sendPerson(p)}
+ }
 }
 function tickPeople(dt){
  for(const p of people){
@@ -2809,7 +2856,7 @@ function tickPeople(dt){
   while(budget>0&&p.path.length){const next=p.path[0],dx=next.x-p.x,dy=next.y-p.y,d=Math.hypot(dx,dy);if(d>.001)p.dir=Math.atan2((dx+dy)*TH/2,(dx-dy)*TW/2);const travel=Math.min(d,budget);if(d>.001){p.x+=dx/d*travel;p.y+=dy/d*travel;p.gait+=travel*39}budget-=travel;
    if(d<=travel+.001){p.x=next.x;p.y=next.y;p.node=next.key;p.path.shift()}else break;
   }
-  if(!p.path.length){p.state='waiting';p.wait=p.destination?.front?3000+(p.id%7)*550:450+(p.id%4)*120}
+  if(!p.path.length){p.state='waiting';p.wait=p.courtyardId?2500+(p.id%4)*700:p.destination?.front?3000+(p.id%7)*550:450+(p.id%4)*120}
  }
 }
 
