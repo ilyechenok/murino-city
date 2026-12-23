@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.1</title>
 <link rel="stylesheet" href="city.css?v=8">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
@@ -535,31 +535,39 @@ async function loadTelegramCity(initial=false){
  if(telegramLoading||telegramSaving)return;
  telegramLoading=true;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=false;document.documentElement.classList.add('telegram-loading');clearTimeout(telegramTimer);telegramTimer=null;
  setTelegramCloudStatus('Проверяю облако Telegram…');
- const initialLocal=tgLocalHadSave?telegramCitySnapshot():null;
+ const localBefore=telegramCitySnapshot(),initialLocal=tgLocalHadSave?localBefore:null;
+ const oldRevision=telegramSavedRevision(),oldSyncedSnapshot=telegramLastSyncedSnapshot,oldHadSave=tgLocalHadSave,oldInvalid=localSaveWasInvalid;
+ const introWasHidden=el('intro').classList.contains('hidden');let switchedCity=false;
  try{
   const result=await telegramStore.load();
   if(result.snapshot&&!isValidGameSave(result.snapshot))throw Error('Некорректное облачное сохранение. Оно не перезаписано.');
-  const oldRevision=telegramSavedRevision();
   if(result.snapshot){
    const preferLocal=initial&&initialLocal&&oldRevision===result.revision&&Number(initialLocal.lastActiveAt)>Number(result.snapshot.lastActiveAt);
    if(!preferLocal){
     // Retain a local recovery copy before replacing state from another device.
     if(initialLocal)try{localStorage.setItem(KEY+'_before_cloud',JSON.stringify(initialLocal));document.getElementById('tgRecoverLocal').hidden=false}catch{}
-    game=normalizeTiles(result.snapshot);N=Math.sqrt(game.tiles.length);game.mapSize=N;localSaveWasInvalid=false;tgLocalHadSave=true;
+    switchedCity=true;game=normalizeTiles(result.snapshot);N=Math.sqrt(game.tiles.length);game.mapSize=N;localSaveWasInvalid=false;tgLocalHadSave=true;
     telegramLastSyncedSnapshot=JSON.stringify(telegramCitySnapshot());
    }
-   telegramSyncMark(result.revision);
   }else if(!initial&&initialLocal){game=initialLocal}
   else if(localSaveWasInvalid){throw Error('Локальная копия повреждена, облачная копия не найдена. Импортируй резервный JSON.')}
   if(result.snapshot)dismissIntro();
   refreshAfterCloudLoad();applyOfflineProgress();
+  if(result.snapshot)telegramSyncMark(result.revision);
   telegramReady=true;telegramLoading=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');
   save();
   if(result.snapshot){setTelegramCloudStatus(result.recovered?'Восстановлена резервная версия Telegram.':'☁Город загружен из Telegram')}
   else setTelegramCloudStatus('Telegram подключён. Первый город будет сохранён автоматически.');
   authMessage('Аккаунт Telegram подключён. Отдельный пароль не нужен.');
   scheduleTelegramSave();
- }catch(e){telegramLoading=false;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');setTelegramCloudStatus('Облако недоступно: '+e.message+' Локальная игра сохранена.');authMessage('Можно продолжить локально. Нажми «Загрузить из облака», чтобы проверить соединение снова.')}
+ }catch(e){
+  // If a valid cloud file failed during UI/legacy migration, restore the
+  // original local city before re-enabling interaction. Don't publish the
+  // failed cloud revision or overwrite the stored local copy.
+  if(switchedCity){game=localBefore;N=Math.sqrt(game.tiles.length);game.mapSize=N;tgLocalHadSave=oldHadSave;localSaveWasInvalid=oldInvalid;telegramLastSyncedSnapshot=oldSyncedSnapshot;el('intro').classList.toggle('hidden',introWasHidden);try{refreshAfterCloudLoad()}catch(restoreError){console.error('Murino local city recovery failed',restoreError)}}
+  telegramLoading=false;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');
+  setTelegramCloudStatus('Не удалось загрузить город из Telegram: '+e.message+' Существующая локальная копия не перезаписана.');authMessage('Можно продолжить локально. Нажми «Загрузить из облака», чтобы проверить соединение снова.')
+ }
 }
 async function initTelegramAccount(){
  const accountBtn=document.getElementById('accountBtn');
@@ -1117,11 +1125,15 @@ function createBusinessCompany(){
  game.privateCompanies.businesses.push(company);
  return company;
 }
+function isBusinessType(type){return typeof type==='string'&&Object.hasOwn(business,type)}
 function portfolioEntry(company,type){
+ // Legacy saves may contain an unfinished offer with no buildType. Never
+ // create an undefined portfolio direction (and never call .replace on it).
+ if(!isBusinessType(type))throw Error('Неизвестный тип бизнеса в предложении');
  company.portfolio=Array.isArray(company.portfolio)?company.portfolio:[];
  let entry=company.portfolio.find(q=>q.type===type);
  if(!entry){
-  const brands=businessBrands[type]||[(business[type]?.[0]||type).replace(/^[^ ]+ /,'')];
+  const brands=businessBrands[type]||[String(business[type]?.[0]||type).replace(/^[^А-ЯЁA-Za-z]+/u,'')];
   entry={type,brand:pickRandom(brands),branches:0};
   company.portfolio.push(entry);
  }
@@ -1136,6 +1148,27 @@ function syncBusinessCompanyStats(company){
 }
 function migratePrivateSector(){
  ensurePrivateCompanyStore();
+ // Retain obsolete directions in the save for recovery, but not in the pool
+ // used to generate new deals. Existing buildings and money are untouched.
+ for(const c of game.privateCompanies.businesses){
+  const portfolio=Array.isArray(c.portfolio)?c.portfolio:[];
+  const obsolete=portfolio.filter(e=>!isBusinessType(e?.type));
+  if(obsolete.length){c.legacyPortfolio=[...(Array.isArray(c.legacyPortfolio)?c.legacyPortfolio:[]),...obsolete];c.portfolio=portfolio.filter(e=>isBusinessType(e?.type))}
+ }
+ // An unrecognized pending deal has not paid out nor built anything. Resolve
+ // its type only from explicitly recorded legacy fields; otherwise retain it
+ // in an archive and let normal gameplay generate a replacement.
+ const obsoleteOffers=[];
+ game.proposals=game.proposals.filter(p=>{
+  if(p.proposalType==='residential'||p.isBuilder||p.buildType==='res')return true;
+  const type=[p.buildType,p.businessType,p.objectType,p.type,p.owner?.type].find(isBusinessType);
+  if(type){p.buildType=type;return true}
+  obsoleteOffers.push(p);return false;
+ });
+ if(obsoleteOffers.length){
+  game.legacyOffers=[...(Array.isArray(game.legacyOffers)?game.legacyOffers:[]),...obsoleteOffers];
+  if(activeDealId&&obsoleteOffers.some(p=>p.id===activeDealId))activeDealId=null;
+ }
  const unassigned=[];
  for(let i=0;i<game.tiles.length;i++){
   const t=game.tiles[i];
@@ -1237,8 +1270,8 @@ function makePrivateProposal(){
   portfolioEntry(fresh,'grocery');
   companies.push(fresh);
  }
- const company=pickRandom(companies),activeEntries=company.portfolio.filter(e=>e.branches>0);
- let entry=pickRandom(activeEntries)||company.portfolio[0];
+ const company=pickRandom(companies),activeEntries=company.portfolio.filter(e=>isBusinessType(e?.type)&&e.branches>0);
+ let entry=pickRandom(activeEntries)||company.portfolio.find(e=>isBusinessType(e?.type))||portfolioEntry(company,'grocery');
  if(needsJobs&&Math.random()<.5)entry=portfolioEntry(company,'office');
  else if(company.portfolio.length<4&&Math.random()<.46){
   const existingTypes=new Set(company.portfolio.map(e=>e.type));
