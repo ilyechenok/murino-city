@@ -37,4 +37,8 @@ assert.equal(e.residentialFootprint({x:2,y:2},4).filter(q=>q.kind==='house').len
 assert.equal(e.residentialFootprint({x:2,y:2},5).filter(q=>q.kind==='house').length,5);
 assert.ok(src.includes('residentialSiteIssue(x,y,p.houseCount)'));
 assert.ok(src.includes('residentialSiteIssue(p.selectedSite.x,p.selectedSite.y,p.houseCount)'));
+// The terrain layer must no longer render markers for every possible center.
+const terrain=src.slice(src.indexOf('function layoutTerritory('),src.indexOf('function paintSprite('));
+assert.ok(!terrain.includes('residentialCenters('),'no map-wide residential center overlay');
+assert.ok(src.includes("for(const q of cells)if(tile(q.x,q.y))mark(q.x,q.y,problem?"),'selected footprint still rendered');
 console.log('Residential placement passed · 5×5, bounds, occupied, sold land, public/private roads, no sites; 64×64 cached scan '+scanMs.toFixed(2)+' ms');

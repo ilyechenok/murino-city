@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.6</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.7</title>
 <link rel="stylesheet" href="city.css?v=8.0.5">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.6<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.7<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -1411,8 +1411,8 @@ function chooseDealSite(x,y){
  const p=game.proposals.find(q=>q.id===activeDealId);if(!p||p.phase!=='location')return false;
  if(p.proposalType==='residential'){
   const problem=residentialSiteIssue(x,y,p.houseCount);
-  if(problem==='bounds'){notify('ЖК не помещается в границы карты. Выбери зелёную клетку.');return true}
-  if(problem){notify('Площадка ЖК занята. Нажми на зелёный центр свободной территории 5 × 5.');return true}
+  if(problem==='bounds'){notify('ЖК не помещается в границы карты. Передвинь участок внутрь карты.');return true}
+  if(problem){notify('Площадка ЖК занята. Передвинь участок на свободную территорию 5 × 5.');return true}
   p.selectedSite={x,y};
  }else{
   const t=tile(x,y);
@@ -2246,17 +2246,7 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
  const deal=game.proposals.find(p=>p.id===activeDealId&&p.phase==='location');
  const residential=deal?.proposalType==='residential'?deal:null;
  const branch=deal&&!residential?deal:null;
- if(residential){
-  const {mask}=residentialCenters(residential.houseCount);
-  // Cached terrain layer: highlight centers only, not overlapping whole 5×5 plots.
-  // The hover overlay below previews the complete chosen footprint.
-  for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++)if(mask[y*N+x]){
-   const p=iso(x,y);if(!dirty(p.x,p.y))continue;
-   const cx=p.x,cy=p.y+TH/2,hw=TW*.43,hh=TH*.43;
-   poly([[cx,cy-hh],[cx+hw,cy],[cx,cy+hh],[cx-hw,cy]],'#51e4a866','#166047');
-   poly([[cx,cy-5],[cx+9,cy],[cx,cy+5],[cx-9,cy]],'#d5ffe2','#266849');
-  }
- }
+ // For residential deals draw only the active 5×5 footprint in render(), not a map-wide grid.
  if(mode!=='inspect'||branch){
   ctx.beginPath();const remove=mode==='bulldoze'||mode==='clearTree';
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -2407,8 +2397,6 @@ function render(){
     const problem=residentialSiteIssue(site.x,site.y,deal.houseCount);
     const cells=residentialFootprint(site,deal.houseCount)||residentialLayout(deal.houseCount).map(q=>({x:site.x+q.dx,y:site.y+q.dy,kind:q.kind}));
     for(const q of cells)if(tile(q.x,q.y))mark(q.x,q.y,problem?'#ef5d41':q.kind==='road'?'#6ba9d1':q.kind==='green'?'#72bf76':'#f5c66d');
-    const p=iso(site.x,site.y),cy=p.y+TH/2;
-    poly([[p.x,cy-8],[p.x+14,cy],[p.x,cy+8],[p.x-14,cy]],problem?'#d6493a':'#166a4a','#fffce9');
    }else mark(site.x,site.y,'#f5c66d');
   }
  }else if(hover){
@@ -2950,7 +2938,7 @@ function updateMapControls(){
  if(deal){
   label.textContent=!hover?'Веди по карте · ЖК 5×5':problem==='bounds'?'ЖК вне границ карты':problem?'Участок занят':'Выбрать участок 5×5';
   label.disabled=!hover||!!problem;
-  label.title=!hover?'Веди пальцем для предпросмотра, двумя пальцами двигай карту':problem?'Выбери зелёный центр':'Подтвердить выбранную площадку, затем проверить сделку';
+  label.title=!hover?'Веди пальцем для предпросмотра, двумя пальцами двигай карту':problem?'Передвинь участок на свободную территорию':'Подтвердить выбранную площадку, затем проверить сделку';
  }else{
   label.textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':nameOf(mode)+' · '+(mode==='alley'?'от ':'')+fmtRub(defs[mode]?.[1]||0);
   label.disabled=!!activeDealId;label.title=activeDealId?'Место для инвестора':effectData(mode).extra;
