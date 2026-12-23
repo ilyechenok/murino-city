@@ -134,46 +134,37 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
 <link rel="stylesheet" href="ui-v7.css?v=7.1.1">
 <div id="authOverlay" class="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="authCard">
-  <h2 id="authTitle">👤 Аккаунт Мурино</h2>
-  <p id="legacyAuthCaption">В браузере можно восстановить прежнюю учётную запись по почте. Для нового облачного города открой игру из Telegram.</p>
-  <div id="authSignedOut">
-   <label for="authEmail">Электронная почта</label>
-   <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
-   <label for="authPassword">Пароль</label>
-   <input id="authPassword" type="password" autocomplete="current-password" placeholder="Не менее 8 символов">
-   <div id="authNewPasswordWrap" style="display:none">
-    <label for="authNewPassword">Новый пароль</label>
-    <input id="authNewPassword" type="password" autocomplete="new-password" placeholder="Не менее 8 символов">
-   </div>
-   <div class="authActions" id="authMainActions">
-    <button id="authLogin">Войти</button>
-    <button id="authRegister">Создать аккаунт</button>
-   </div>
-   <div class="authActions" id="authRecoveryActions" style="display:none">
-    <button id="authUpdatePassword">Сохранить новый пароль</button>
-    <button id="authCancelRecovery">Назад</button>
-   </div>
-   <div class="authMinor"><button id="authReset">Забыл пароль</button><button id="authClose">Закрыть</button></div>
-  </div>
+  <h2 id="authTitle">Сохранения</h2>
+  <p id="legacyAuthCaption">Город хранится на этом устройстве. Для переноса используй файл города. В Telegram доступна синхронизация между устройствами.</p>
+  <div id="authSignedOut"><button id="authClose">Закрыть</button></div>
   <div id="authTelegram" style="display:none">
   <div id="tgAccountName" class="tgAccountName"></div>
   <p>Город привязан к твоему аккаунту Telegram. Пароль не нужен. Резервная копия остаётся на устройстве.</p>
   <div class="authActions"><button id="tgSyncNow" type="button">Сохранить город</button><button id="tgLoadNow" type="button">Загрузить из облака</button></div>
   <div class="authMinor"><button id="tgLegacyImport" type="button" hidden>Перенести старый город с устройства</button><button id="tgRecoverLocal" type="button" hidden>Восстановить локальную резервную копию</button><button id="tgClose" type="button">Закрыть</button></div>
- </div><div id="authSignedIn" style="display:none">
-   <div style="margin:10px 0">Вошёл как <b id="authUserEmail"></b></div>
-   <div class="authActions"><button id="authSyncNow">Сохранить сейчас</button><button id="authLogout">Выйти</button></div>
-   <div class="authMinor"><button id="authCloseSigned">Закрыть</button></div>
-  </div>
+ </div>
   <div id="authFeedback" role="status" aria-live="polite">Гость: сохранение пока хранится только в этом браузере.</div>
   <div class="authStatus" id="cloudStatus">Облачное сохранение не подключено.</div>
  </div>
 </div>
-<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+<script>
+if(!window.Telegram && /tgWebApp(Data|Version|Platform)=/.test(location.hash+location.search)){
+ document.write('<script src="https://telegram.org/js/telegram-web-app.js?65"><\/script>');
+}
+</script>
 <script>
 (function(){
  const tg=window.Telegram&&window.Telegram.WebApp;
  if(!tg)return;
+ window.MURINO_TELEGRAM_APP=tg;
+ const fit=()=>{
+  const root=document.documentElement.style;
+  const height=Math.min(tg.viewportHeight||innerHeight,window.visualViewport?.height||innerHeight);
+  root.setProperty('--app-height',Math.round(height)+'px');
+  for(const side of ['top','right','bottom','left'])root.setProperty('--tg-'+side,((tg.safeAreaInset?.[side]||0)+(tg.contentSafeAreaInset?.[side]||0))+'px');
+ };
+ for(const event of ['viewportChanged','safeAreaChanged','contentSafeAreaChanged'])tg.onEvent?.(event,fit);
+ window.visualViewport?.addEventListener('resize',fit);fit();
  try{
   tg.ready();
   tg.expand();
@@ -187,10 +178,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
 </script>
 <script src="telegram-cloud.js?v=7.1.0"></script>
 <script>
-(()=>{'use strict';const graphicsSafePreview=(new URLSearchParams(location.search).get('graphicsPreview')==='1')||location.hostname==='localhost'||location.hostname==='127.0.0.1'||location.hostname.endsWith('.replit.dev')||location.hostname.endsWith('.repl.co');let N=24;const TW=80,TH=40;
+(()=>{'use strict';const graphicsSafePreview=(new URLSearchParams(location.search).get('graphicsPreview')==='1');let N=24;const TW=80,TH=40;
 const tgApp=window.MURINO_TELEGRAM_APP,tgUser=!graphicsSafePreview&&tgApp?.initData&&Number.isSafeInteger(tgApp.initDataUnsafe?.user?.id)?tgApp.initDataUnsafe.user:null;
 const LEGACY_KEY='murino_pixel_v46',LEGACY_BACKUP='murino_pixel_v46_last_good',KEY=tgUser?LEGACY_KEY+'_tg_'+tgUser.id:LEGACY_KEY,BACKUP_KEY=tgUser?KEY+'_last_good':LEGACY_BACKUP;
-let tgLocalHadSave=false,telegramStore=null,telegramReady=false,telegramLoading=false,telegramSaving=false,telegramPending=false,telegramTimer=null,sessionInitialized=false,telegramRevision=null,telegramLastSyncedSnapshot=null;
+let hadCityAtBoot=false,tgLocalHadSave=false,telegramStore=null,telegramReady=false,telegramLoading=false,telegramSaving=false,telegramPending=false,telegramTimer=null,sessionInitialized=false,telegramRevision=null,telegramLastSyncedSnapshot=null;
 const defsMarker=0;const defs={inspect:['🔎 Осмотр',0],road:['🛣 Дорога',120000],busstop:['🚏 Автобусная остановка',450000],busdepot:['🚌 Автобусный парк',6500000],res:['Жилая зона',350000],com:['🏬 Коммерческая зона',450000],ind:['🏭 Промзона',650000],park:['🌳 Сквер',280000],school:['🏫 Школа',12000000],citypharmacy:['💊 Городская аптека',2000000,8,2],hospital:['🏥 Районная больница',18000000,90,5],university:['🎓 Университет',50000000],clinic:['🏥 Поликлиника',8000000],clearTree:['🪓 Вырубить дерево',25000],bulldoze:['🧨 Снести',80000],move:['↔️ Перенести объект',150000]};
 const business={
  grocery:['🛒 Продуктовый магазин',950000,12,1], minimarket:['🏪 Мини-маркет',1250000,14,1], supermarket:['🛍 Супермаркет',4200000,42,3], hypermarket:['🏬 Гипермаркет',9500000,85,5],
@@ -210,9 +201,34 @@ const businessGroups={
  if(!candidate||typeof candidate!=='object'||!Array.isArray(candidate.tiles)||candidate.tiles.length===0)return false;
  const size=Math.sqrt(candidate.tiles.length);
  if(!Number.isInteger(size)||size<1||size>128)return false;
+ for(const k of ['proposals','loans','residentialComplexes']){
+  if(candidate[k]!=null&&(!Array.isArray(candidate[k])||candidate[k].some(x=>!x||typeof x!=='object')))return false;
+ }
+ if(candidate.proposals?.some(p=>typeof p.id!=='string'||!/^[\w.-]+$/.test(p.id)))return false;
+ if(candidate.currentCityEvent&&!Array.isArray(candidate.currentCityEvent.choices))return false;
+ if(candidate.loans?.some(l=>!Number.isFinite(l.balance)||l.balance<0))return false;
  return candidate.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell)&&(cell.type==null||typeof cell.type==='string'&&cell.type.length<=80)&&(cell.level==null||Number.isFinite(cell.level))&&(cell.age==null||Number.isFinite(cell.age)))&&Number.isFinite(candidate.money)&&Number.isFinite(candidate.pop);
 }
-function normalizeTiles(g){for(const t of g.tiles){if(t.type==null)t.type='';if(!Number.isFinite(t.level))t.level=t.type?1:0;if(!Number.isFinite(t.age))t.age=0}return g}
+function normalizeTiles(g){
+ for(const t of g.tiles){
+  t.type??='';t.level=Math.min(6,Math.max(t.type?1:0,Math.floor(t.level??0)));t.age=Math.max(0,t.age||0);
+ }
+ g.mapSize=Math.sqrt(g.tiles.length);
+ if(!g.economyVersion){for(const k of ['money','tax','upkeep'])g[k]=Math.round((g[k]||0)*1000);g.economyVersion=2}
+ g.day=Number.isFinite(g.day)?Math.max(1,Math.floor(g.day)):1;
+ if(Number.isFinite(g.year)){g.day+=(Math.max(1998,g.year)-1998)*30;delete g.year}
+ if(!Number.isFinite(g.lastActiveAt))g.lastActiveAt=Date.now();
+ for(const [k,v] of Object.entries({reputation:25,storyStage:0,nextProposalDay:g.day+2,grantYear:0,parkways:0,dealsClosed:0,happy:72,jobs:0,tax:0,upkeep:0})){
+  if(!Number.isFinite(g[k]))g[k]=v;
+ }
+ g.storyStage=Math.max(0,Math.floor(g.storyStage));
+ g.taxRates=g.taxRates&&typeof g.taxRates==='object'&&!Array.isArray(g.taxRates)?g.taxRates:{};
+ for(const k of Object.keys(g.taxRates))g.taxRates[k]=Math.min(150,Math.max(50,Number(g.taxRates[k])||100));
+ g.speed=[1,3,8].includes(g.speed)?g.speed:1;g.paused=g.paused===true;
+ for(const k of ['proposals','loans','residentialComplexes'])if(!Array.isArray(g[k]))g[k]=[];
+ g.undoStack=[]; // Previous builds captured partial transactions that can duplicate rewards.
+ return g;
+}
 function loadLocalGame(){
  const keys=tgUser?[KEY,BACKUP_KEY]:[KEY,BACKUP_KEY,'murino_pixel_v45','murino_pixel_v44','murino_pixel_v43','murino_pixel_v42','murino_pixel_v41','murino_pixel_v40','murino_pixel_v35','murino_pixel_v32','murino_pixel_v31','murino_pixel_v30','murino_pixel_v29','murino_pixel_v28','murino_pixel_v27','murino_pixel_v26','murino_pixel_v25','murino_pixel_v24','murino_pixel_v21','murino_pixel_v20','murino_pixel_v19','murino_pixel_v18','murino_pixel_v03'];
  let foundInvalid=false;
@@ -223,7 +239,7 @@ function loadLocalGame(){
   let candidate=null;
   try{candidate=JSON.parse(raw)}catch(error){foundInvalid=true;continue}
   if(isValidGameSave(candidate)){
-   if(tgUser)tgLocalHadSave=true;
+   hadCityAtBoot=true;if(tgUser)tgLocalHadSave=true;
    localSaveWasInvalid=false;
    return normalizeTiles(candidate);
   }
@@ -233,18 +249,7 @@ function loadLocalGame(){
  return newGame();
 }
 game=loadLocalGame();
-N=Math.sqrt(game.tiles.length);game.mapSize=N;game.reputation=Number.isFinite(game.reputation)?game.reputation:25;game.storyStage=Math.max(0,game.storyStage||0);game.proposals=Array.isArray(game.proposals)?game.proposals:[];game.nextProposalDay=Math.min(game.day+2,Math.max(game.day+1,Math.floor(Number(game.nextProposalDay)||game.day+2)));game.loans=Array.isArray(game.loans)?game.loans:[];game.grantYear=game.grantYear||0;game.parkways=Number.isFinite(game.parkways)?game.parkways:0;game.dealsClosed=Number.isFinite(game.dealsClosed)?game.dealsClosed:0;game.nextProposalDay=Number.isFinite(game.nextProposalDay)?game.nextProposalDay:game.day+3;
-if(!game.economyVersion){
- game.money=Math.round((game.money||0)*1000);
- game.tax=Math.round((game.tax||0)*1000);
- game.upkeep=Math.round((game.upkeep||0)*1000);
- if(Array.isArray(game.undoStack))for(const item of game.undoStack){item.money=Math.round((item.money||0)*1000);item.tax=Math.round((item.tax||0)*1000);item.upkeep=Math.round((item.upkeep||0)*1000)}
- game.economyVersion=2;
-}
-if(!Number.isFinite(game.day)||game.day<1)game.day=1;if(Number.isFinite(game.year)){game.day=Math.max(1,(Math.max(1998,game.year)-1998)*30+game.day);delete game.year}game.paused=false;if(!Number.isFinite(game.lastActiveAt))game.lastActiveAt=Date.now();
-if(!localSaveWasInvalid&&!graphicsSafePreview&&!tgUser){
- try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}catch(error){console.warn('Не удалось обновить резервную копию сохранения',error)}
-}
+N=Math.sqrt(game.tiles.length);
 const taxObjects={
  village:'Деревенский дом',res:'Жилые кварталы',grocery:'Продуктовый магазин',minimarket:'Мини-маркет',supermarket:'Супермаркет',hypermarket:'Гипермаркет',
  ozon:'ПВЗ Ozon',wildberries:'ПВЗ Wildberries',yandexmarket:'ПВЗ Яндекс Маркета',post:'Почта России',
@@ -390,138 +395,33 @@ function applyOfflineProgress(){
  }
  return report;
 }
-function markLastActive(){if(!game||graphicsSafePreview)return;game.lastActiveAt=Date.now();save();if(tgUser&&telegramReady){clearTimeout(telegramTimer);flushTelegramSave().catch(()=>{})}else if(authUser&&cloudSyncReady)flushCloudSave().catch(error=>console.warn('Murino final cloud save failed',error))}
+function markLastActive(){if(!game||graphicsSafePreview||telegramLoading)return;game.lastActiveAt=Date.now();save();if(tgUser&&telegramReady){clearTimeout(telegramTimer);flushTelegramSave().catch(()=>{})}else if(authUser&&cloudSyncReady)flushCloudSave().catch(error=>console.warn('Murino final cloud save failed',error))}
 window.addEventListener('pagehide',markLastActive);
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden')markLastActive();
- else if(typeof applyOfflineProgress==='function'){prev=performance.now();applyOfflineProgress();render()}
+ else if(!telegramLoading&&typeof applyOfflineProgress==='function'){prev=performance.now();applyOfflineProgress();render()}
 });
 
-const SUPABASE_URL='https://agximdxiokrncogevbjn.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_TpCcXy4j8aYDzx0bi1S9LA_V3PIcPEu';
-let supabaseClient=null,authUser=null,cloudSyncReady=false,cloudInitUserId=null,cloudSaveTimer=null,cloudSaveBusy=false,cloudSavePending=false,authRecoveryMode=false;
 const authOverlay=document.getElementById('authOverlay');
 const authFeedback=document.getElementById('authFeedback');
 const cloudStatus=document.getElementById('cloudStatus');
 function authMessage(message){authFeedback.textContent=message}
 function cloudMessage(message){cloudStatus.textContent=message}
 function openAuth(){authOverlay.classList.add('show')}
-function closeAuth(){if(!authRecoveryMode)authOverlay.classList.remove('show')}
-function setAuthUser(user){
- authUser=user||null;
- const signed=!!authUser;
- document.getElementById('authSignedOut').style.display=signed?'none':'block';
- document.getElementById('authSignedIn').style.display=signed?'block':'none';
- document.getElementById('authUserEmail').textContent=authUser?.email||'';
- const btn=document.getElementById('accountBtn');
- btn.querySelector('.ctrlIcon').textContent=signed?'☁️':'👤';
- btn.querySelector('.ctrlLabel').textContent=signed?'Аккаунт':'Войти';
- btn.title=signed?'Аккаунт и облачное сохранение':'Вход и облачное сохранение';
- if(!signed)cloudMessage('Гостевой режим: сохранение хранится только в этом браузере.');
-}
+function closeAuth(){authOverlay.classList.remove('show')}
 function refreshAfterCloudLoad(){
- people.length=0;
- const safeStep=(name,fn)=>{try{fn()}catch(error){console.error('Murino restore step failed: '+name,error)}};
- safeStep('statistics before migration',stats);
- safeStep('private sector migration',migratePrivateSector);
- safeStep('road graph',rebuildRoadGraph);
- safeStep('pedestrian routes',refreshPedestrianRoutes);
- safeStep('people',initPeople);
- safeStep('proposals',renderProposals);
- safeStep('statistics',stats);
- safeStep('undo button',updateUndoButton);
- safeStep('tax UI',refreshTaxUI);
- safeStep('map expansion',refreshExpansion);
- safeStep('finance',updateFinance);
- safeStep('local save',save);
-}
-async function uploadCloudSave(userId){
- if(!supabaseClient||!userId)return;
- const snapshot=JSON.parse(JSON.stringify(game));
- const {error}=await supabaseClient.from('player_saves').upsert({
-  user_id:userId,
-  save_data:snapshot,
-  updated_at:new Date().toISOString()
- },{onConflict:'user_id'});
- if(error)throw error;
-}
-function scheduleCloudSave(){
- if(cloudSaveTimer)clearTimeout(cloudSaveTimer);
- cloudMessage('Есть изменения. Сохраняю в облако…');
- cloudSaveTimer=setTimeout(()=>{flushCloudSave()},1100);
-}
-async function flushCloudSave(){
- if(!supabaseClient||!authUser||!cloudSyncReady)return;
- if(cloudSaveBusy){cloudSavePending=true;return}
- cloudSaveBusy=true;
- const userId=authUser.id;
- try{
-  await uploadCloudSave(userId);
-  if(authUser?.id===userId)cloudMessage('☁️ Город сохранён в облаке · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
- }catch(error){
-  console.error('Cloud save error',error);
-  if(authUser?.id===userId)cloudMessage('Ошибка облачного сохранения: '+(error.message||'неизвестная ошибка')+'. Локальная копия сохранена.');
- }finally{
-  cloudSaveBusy=false;
-  if(cloudSavePending){cloudSavePending=false;setTimeout(flushCloudSave,250)}
- }
-}
-async function handleAuthSession(session){
- const user=session?.user||null;
- if(!user){cloudSyncReady=false;cloudInitUserId=null;setAuthUser(null);return}
- if(authUser?.id===user.id&&cloudSyncReady){setAuthUser(user);return}
- if(cloudInitUserId===user.id)return;
- cloudInitUserId=user.id;
- cloudSyncReady=false;
- setAuthUser(user);
- cloudMessage('Подключаю облачный город…');
- try{
-  const {data,error}=await supabaseClient.from('player_saves').select('save_data,updated_at').eq('user_id',user.id).maybeSingle();
-  if(authUser?.id!==user.id)return;
-  if(error)throw error;
-  const lastOwner=localStorage.getItem('murino_last_cloud_user');
-  if(data?.save_data){
-   const cloudGame=data.save_data;
-   if(!isValidGameSave(cloudGame))throw new Error('Облачное сохранение имеет неверный формат');
-   // Existing cloud data is authoritative after every page reload.
-   game=normalizeTiles(cloudGame);N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;applyOfflineProgress();
-   const cloudSnapshot=JSON.stringify(game);
-   localStorage.setItem(KEY,cloudSnapshot);
-   localStorage.setItem(BACKUP_KEY,cloudSnapshot);
-   localStorage.setItem('murino_last_cloud_user',user.id);
-   refreshAfterCloudLoad();
-   cloudMessage('☁️ Облачный город загружен · '+(data.updated_at?new Date(data.updated_at).toLocaleString('ru-RU'):'сохранение найдено'));
-   authMessage('Готово! Ты вошёл, город загружен из облака.');
-  }else{
-   if(lastOwner&&lastOwner!==user.id){
-    game=newGame();game.proposals=[];game.parkways=0;game.nextProposalDay=4;N=24;localSaveWasInvalid=false;refreshAfterCloudLoad();
-    await uploadCloudSave(user.id);
-    authMessage('Для нового аккаунта создан отдельный город. Чужое локальное сохранение не переносилось.');
-   }else{
-    if(localSaveWasInvalid){game=newGame();N=24;game.mapSize=N;game.proposals=[];game.parkways=0;game.nextProposalDay=4;localSaveWasInvalid=false;refreshAfterCloudLoad()}
-    await uploadCloudSave(user.id);
-    authMessage('Аккаунт подключён. Текущий город сохранён в облаке.');
-   }
-   if(authUser?.id!==user.id)return;
-   localStorage.setItem('murino_last_cloud_user',user.id);
-   cloudMessage('☁️ Облачное сохранение включено.');
-  }
-  cloudSyncReady=true;
- }catch(error){
-  console.error('Cloud load error',error);
-  cloudMessage('Не удалось подключить облачное сохранение: '+(error.message||'ошибка'));
-  authMessage('Вход выполнен, но облачная синхронизация пока не работает. Локальная игра не потеряна.');
-  cloudSyncReady=false;
- }finally{if(cloudInitUserId===user.id)cloudInitUserId=null}
+ moveSource=hover=activeDealId=null;mode='inspect';clock=0;people.length=0;trafficCars.length=0;
+ N=Math.sqrt(game.tiles.length);game.mapSize=N;game.taxRates??={};game.undoStack??=[];
+ terrainRevision++;migratePrivateSector();rebuildRoadGraph();daily(true);initPeople();
+ renderProposals();stats();updateUndoButton();refreshTaxUI();refreshExpansion();updateFinance();
 }
 function legacyLocalCity(){
  for(const key of [LEGACY_KEY,LEGACY_BACKUP])try{const v=JSON.parse(localStorage.getItem(key)||'null');if(isValidGameSave(v))return v}catch{}
  return null;
 }
 function telegramCitySnapshot(){
- const snapshot=JSON.parse(JSON.stringify(game));
- // Undo contains full historic maps; keeping it locally avoids unnecessary transfers and quota use.
- delete snapshot.undoStack;
+ const {undoStack,...data}=game;
+ const snapshot=JSON.parse(JSON.stringify(data));
  return snapshot;
 }
 function telegramSyncMark(revision){telegramRevision=revision;try{localStorage.setItem(KEY+'_cloud_revision',revision||'')}catch{}}
@@ -565,7 +465,7 @@ async function loadTelegramCity(initial=false){
   }else if(!initial&&initialLocal){game=initialLocal}
   else if(localSaveWasInvalid){throw Error('Локальная копия повреждена, облачная копия не найдена. Импортируй резервный JSON.')}
   telegramReady=true;telegramLoading=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');
-  applyOfflineProgress();refreshAfterCloudLoad();tgLocalHadSave=true;
+  refreshAfterCloudLoad();applyOfflineProgress();tgLocalHadSave=true;save();
   if(result.snapshot){document.getElementById('intro').classList.add('hidden');setTelegramCloudStatus(result.recovered?'Восстановлена резервная версия Telegram.':'☁️ Город загружен из Telegram')}
   else setTelegramCloudStatus('Telegram подключён. Первый город будет сохранён автоматически.');
   authMessage('Аккаунт Telegram подключён. Отдельный пароль не нужен.');
@@ -576,7 +476,7 @@ async function initTelegramAccount(){
  const accountBtn=document.getElementById('accountBtn');
  accountBtn.onclick=openAuth;accountBtn.querySelector('.ctrlLabel').textContent='Telegram';accountBtn.querySelector('.ctrlIcon').textContent='☁';
  document.getElementById('authTitle').textContent='Аккаунт Telegram';document.getElementById('legacyAuthCaption').hidden=true;
- document.getElementById('authSignedOut').style.display='none';document.getElementById('authSignedIn').style.display='none';document.getElementById('authTelegram').style.display='block';
+ document.getElementById('authSignedOut').style.display='none';document.getElementById('authTelegram').style.display='block';
  document.getElementById('tgAccountName').textContent=[tgUser.first_name,tgUser.last_name].filter(Boolean).join(' ')+(tgUser.username?' · @'+tgUser.username:'');
  document.getElementById('tgClose').onclick=closeAuth;authOverlay.addEventListener('click',e=>{if(e.target===authOverlay)closeAuth()});
  document.getElementById('tgSyncNow').onclick=()=>{if(!telegramReady){authMessage('Сначала проверь соединение кнопкой «Загрузить из облака».');return}save();flushTelegramSave().catch(()=>{})};
@@ -593,129 +493,47 @@ async function initTelegramAccount(){
 async function initMurinoAuth(){
  document.getElementById('accountBtn').onclick=openAuth;
  if(tgUser){await initTelegramAccount();return}
- if(!window.supabase?.createClient){try{await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}catch{}}
- const accountBtn=document.getElementById('accountBtn');
- accountBtn.onclick=openAuth;
  document.getElementById('authClose').onclick=closeAuth;
- document.getElementById('authCloseSigned').onclick=()=>authOverlay.classList.remove('show');
  authOverlay.addEventListener('click',e=>{if(e.target===authOverlay)closeAuth()});
- document.getElementById('authLogin').onclick=async()=>{
-  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
-  if(!email||!password){authMessage('Введи почту и пароль.');return}
-  if(!supabaseClient){authMessage('Сервис авторизации ещё не подключился. Обнови страницу через минуту.');return}
-  const button=document.getElementById('authLogin');
-  button.disabled=true;authMessage('Выполняю вход…');
-  try{
-   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-   if(error){authMessage('Не удалось войти: '+error.message);return}
-   if(data?.session) {
-    authMessage('Вход выполнен. Подключаю город…');
-    setTimeout(()=>handleAuthSession(data.session),0);
-   }else authMessage('Сервер не вернул сессию. Проверь почту и пароль и попробуй ещё раз.');
-  }catch(error){console.error('Murino login error',error);authMessage('Ошибка соединения при входе: '+(error?.message||'проверь интернет и попробуй ещё раз'))}
-  finally{button.disabled=false}
- };
- document.getElementById('authRegister').onclick=async()=>{
-  const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
-  if(!email||!password){authMessage('Введи почту и пароль.');return}
-  if(password.length<8){authMessage('Пароль должен содержать не менее 8 символов.');return}
-  if(!supabaseClient){authMessage('Сервис авторизации ещё не подключился.');return}
-  authMessage('Создаю аккаунт…');
-  try{
-   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-   if(error){authMessage('Не удалось создать аккаунт: '+error.message);return}
-   if(data.session){authMessage('Аккаунт создан. Подключаю облачный город…');setTimeout(()=>handleAuthSession(data.session),0)}
-   else{authMessage('Письмо для подтверждения отправлено на '+email+'. Перейди по ссылке из письма, затем вернись в игру и войди.')}
-  }catch(error){console.error('Murino signup error',error);authMessage('Не удалось связаться с сервером: '+(error?.message||'проверь интернет'))}
- };
- document.getElementById('authReset').onclick=async()=>{
-  const email=document.getElementById('authEmail').value.trim();
-  if(!email){authMessage('Сначала укажи адрес электронной почты.');return}
-  if(!supabaseClient){authMessage('Сервис авторизации ещё не подключился.');return}
-  authMessage('Отправляю ссылку для сброса пароля…');
-  try{
-   const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-   authMessage(error?'Не удалось отправить письмо: '+error.message:'Письмо для сброса пароля отправлено на '+email+'.');
-  }catch(error){console.error('Murino reset error',error);authMessage('Ошибка отправки письма: '+(error?.message||'проверь подключение'))}
- };
- document.getElementById('authUpdatePassword').onclick=async()=>{
-  const password=document.getElementById('authNewPassword').value;
-  if(password.length<8){authMessage('Новый пароль должен содержать не менее 8 символов.');return}
-  const {error}=await supabaseClient.auth.updateUser({password});
-  if(error){authMessage('Не удалось изменить пароль: '+error.message);return}
-  authRecoveryMode=false;
-  document.getElementById('authNewPasswordWrap').style.display='none';
-  document.getElementById('authMainActions').style.display='grid';
-  document.getElementById('authRecoveryActions').style.display='none';
-  authOverlay.classList.remove('show');
-  authMessage('Пароль изменён.');
- };
- document.getElementById('authCancelRecovery').onclick=()=>{authRecoveryMode=false;document.getElementById('authNewPasswordWrap').style.display='none';document.getElementById('authMainActions').style.display='grid';document.getElementById('authRecoveryActions').style.display='none';authOverlay.classList.remove('show')};
- document.getElementById('authSyncNow').onclick=async()=>{cloudMessage('Сохраняю…');await flushCloudSave()};
- document.getElementById('authLogout').onclick=async()=>{
-  if(cloudSaveTimer){clearTimeout(cloudSaveTimer);cloudSaveTimer=null}
-  if(authUser&&cloudSyncReady)await flushCloudSave();
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){authMessage('Не удалось выйти: '+error.message);return}
-  authMessage('Ты вышел. Город остался сохранён локально и в аккаунте.');
- };
- if(!window.supabase?.createClient){cloudMessage('Не загрузилась библиотека Supabase. Проверь подключение к интернету.');authMessage('Вход временно недоступен.');return}
- supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- let authEventSequence=0;
- supabaseClient.auth.onAuthStateChange((event,session)=>{
-  authEventSequence++;
-  if(event==='PASSWORD_RECOVERY'){
-   authRecoveryMode=true;
-   document.getElementById('authNewPasswordWrap').style.display='block';
-   document.getElementById('authMainActions').style.display='none';
-   document.getElementById('authRecoveryActions').style.display='grid';
-   authMessage('Введи новый пароль для аккаунта.');
-   openAuth();
-  }
-  // Always defer work that touches the database until outside the auth callback.
-  setTimeout(()=>{handleAuthSession(session)},0);
- });
-
- // Explicit bootstrap fallback: the listener may be delayed by a browser restore.
- // If any auth event arrived while getSession was pending, that event wins.
- const bootstrapSequence=authEventSequence;
- try{
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(bootstrapSequence===authEventSequence){
-   if(error){
-    console.warn('Murino initial session restore',error);
-    cloudSyncReady=false;setAuthUser(null);
-    authMessage('Не удалось восстановить вход автоматически. Войди через форму, сохранение города не затронуто.');
-    cloudMessage('Не удалось восстановить сессию. Можно войти повторно.');
-   }else{
-    await handleAuthSession(data?.session||null);
-   }
-  }
- }catch(error){
-  console.error('Murino session bootstrap error',error);
-  if(bootstrapSequence===authEventSequence){
-   setAuthUser(null);cloudSyncReady=false;
-   authMessage('Не удалось восстановить сессию. Войди через форму, локальный город сохранён.');
-  }
- }
+ authMessage('Локальное сохранение');cloudMessage('Автосохранение после действий и раз в минуту.');
 }
-
 function save(){
- if(graphicsSafePreview||offlineProcessing)return;
- if(tgUser&&telegramLoading)return;
+ if(graphicsSafePreview||offlineProcessing||telegramLoading||!isValidGameSave(game))return false;
+ if(!hadCityAtBoot&&!tgLocalHadSave&&!document.getElementById('intro').classList.contains('hidden'))return false;
+ if(localSaveWasInvalid&&!telegramReady){notify('Не удалось прочитать город. Импортируй копию или сохрани текущий город в файл.');return false}
  if(sessionInitialized&&!document.hidden)game.lastActiveAt=Date.now();
- if(!isValidGameSave(game)){console.warn('Сохранение пропущено: карта имеет неверный размер. Последняя рабочая копия защищена.');return}
- if(localSaveWasInvalid&&!cloudSyncReady&&!telegramReady){console.warn('Сохранение отложено до восстановления последней рабочей карты.');return}
- try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}
- catch(e){if(game.undoStack?.length){game.undoStack.shift();try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}catch(e2){console.warn('Не удалось сохранить игру: недостаточно места в хранилище')}}else console.warn('Не удалось сохранить игру: недостаточно места в хранилище')}
- if(tgUser&&telegramReady)scheduleTelegramSave();else if(authUser&&cloudSyncReady)scheduleCloudSave();
+ let saved=false;
+ try{
+  const {undoStack,...data}=game;
+  const snapshot=JSON.stringify(data),previous=localStorage.getItem(KEY);
+  localStorage.setItem(KEY,snapshot);saved=true;
+  if(tgUser)tgLocalHadSave=true;
+  if(previous!==snapshot){
+   let valid=false;
+   try{valid=previous&&isValidGameSave(JSON.parse(previous))}catch{}
+   if(valid||!localStorage.getItem(BACKUP_KEY))localStorage.setItem(BACKUP_KEY,valid?previous:snapshot);
+  }
+ }catch(e){notify(saved?'Не хватает места для резервной копии':'Не удалось сохранить город. Экспортируй файл.')}
+ if(tgUser&&telegramReady)scheduleTelegramSave();
+ return saved;
 }
 setInterval(()=>{
  try{save()}catch(error){console.error('Murino minute autosave failed',error)}
 },60000);
-function pushUndo(label){game.undoStack=game.undoStack||[];game.undoStack.push({label,tiles:JSON.parse(JSON.stringify(game.tiles)),money:game.money,pop:game.pop,happy:game.happy,reputation:game.reputation,storyStage:game.storyStage,dealsClosed:game.dealsClosed,parkways:game.parkways,jobs:game.jobs,tax:game.tax,upkeep:game.upkeep,taxRates:{...(game.taxRates||{})},mapSize:N,privateCompanies:JSON.parse(JSON.stringify(game.privateCompanies||{developers:[],businesses:[]})),residentialComplexes:JSON.parse(JSON.stringify(game.residentialComplexes||[])),proposals:JSON.parse(JSON.stringify(game.proposals||[]))});if(game.undoStack.length>8)game.undoStack.shift();save();updateUndoButton()}
+function pushUndo(label){
+ const {undoStack=[],...data}=game;
+ undoStack.push({label,state:JSON.parse(JSON.stringify(data))});
+ if(undoStack.length>8)undoStack.shift();
+ game.undoStack=undoStack;updateUndoButton();
+}
 function updateUndoButton(){let b=document.getElementById('undo');if(b){let n=game.undoStack?.length||0;b.disabled=!n;b.querySelector('.ctrlLabel').textContent=n?'Отмена '+n:'Отмена';b.title=n?'Последнее действие: '+game.undoStack[n-1].label:'История действий пуста'}}
-function undoLast(){let h=game.undoStack||[];if(!h.length){notify('Нечего отменять');return}let s=h.pop();game.tiles=s.tiles;N=s.mapSize||Math.sqrt(s.tiles.length);game.mapSize=N;people.length=0;game.money=s.money;game.pop=s.pop;game.happy=s.happy;game.reputation=s.reputation??game.reputation;game.storyStage=s.storyStage??game.storyStage;game.dealsClosed=s.dealsClosed??game.dealsClosed;game.parkways=s.parkways??game.parkways;game.jobs=s.jobs;game.tax=s.tax;game.upkeep=s.upkeep;game.taxRates=s.taxRates||game.taxRates;game.privateCompanies=s.privateCompanies||game.privateCompanies;game.residentialComplexes=s.residentialComplexes||[];game.proposals=s.proposals||[];activeDealId=null;game.undoStack=h;rebuildRoadGraph();initPeople();save();stats();refreshTaxUI();refreshExpansion();updateFinance();renderProposals();renderCityPanels();updateUndoButton();notify('↶ Отменено: '+s.label)}
+function undoLast(){
+ const stack=game.undoStack,entry=stack?.at(-1);
+ if(!entry||entry.state.day!==game.day||telegramLoading)return;
+ stack.pop();
+ game={...entry.state,paused:game.paused,speed:game.speed,undoStack:stack};
+ refreshAfterCloudLoad();save();notify('Отменено · '+entry.label);
+}
 document.getElementById('undo').onclick=undoLast;
 const expansionPrices={24:25000000,32:60000000,40:125000000,48:240000000,56:420000000};
 function refreshExpansion(){let cost=expansionPrices[N]??(Math.round(420000000*Math.pow(1.7,(N-56)/8)/1000)*1000);document.getElementById('mapSizeLabel').textContent=N+' × '+N;document.getElementById('expandCost').textContent=N>=64?'Достигнут максимальный размер карты':('Следующее расширение: '+cost.toLocaleString('ru-RU')+' ₽');let b=document.getElementById('expandMap');b.disabled=N>=64||game.money<cost;b.textContent=N>=64?'Максимальный размер':'🗺️ Купить новые земли · '+cost.toLocaleString('ru-RU')+' ₽'}
@@ -1365,10 +1183,37 @@ function showEffects(key){
 function addTool(key){let [name,cost]=defs[key];let b=document.createElement('button');let price=isPrivateDevelopment(key)?landPrice(key):cost;b.textContent=name+(price?' · '+price.toLocaleString('ru-RU')+'₽':'');b.dataset.key=key;b.onclick=()=>{mode=key;moveSource=null;if(key==='park')alleyRotation=0;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));notify(isPrivateDevelopment(key)?'Выбрано: '+name+' · продажа участка '+price.toLocaleString('ru-RU')+' ₽ в бюджет':'Выбрано: '+name+' · строительство '+cost.toLocaleString('ru-RU')+' ₽');showEffects(key);updateMapControls();if(window.matchMedia('(max-width:820px)').matches)document.querySelector('.side')?.classList.remove('open')};tools.appendChild(b)}
 for(const key of ['inspect','road','busstop','busdepot','res','com','ind','park','school','university','clinic','hospital','citypharmacy','clearTree','bulldoze','move'])addTool(key);
 for(const [heading,keys] of Object.entries(businessGroups)){let h=document.createElement('h4');h.textContent='▸ '+heading;h.style.cssText='grid-column:1/-1;margin:12px 0 2px;color:#ffda8a;font-size:12px;letter-spacing:.2px';tools.appendChild(h);for(const key of keys)addTool(key)}
-document.querySelector('[data-key="inspect"]').classList.add('active');showEffects('inspect');document.getElementById('inspectQuick').onclick=()=>{mode='inspect';moveSource=null;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));showEffects('inspect');notify('🔎 Режим осмотра включён');updateMapControls()};document.getElementById('pause').onclick=()=>{game.paused=!game.paused;notify(game.paused?'⏸ Игра остановлена':'▶ Игра продолжается');stats()};document.getElementById('speed').onclick=()=>{game.speed=game.speed===1?3:game.speed===3?8:1;stats()};document.getElementById('save').onclick=()=>{save();notify('💾 Город сохранён в браузере')};
-document.getElementById('exportSave').onclick=()=>{save();const blob=new Blob([JSON.stringify({format:'murino-save',version:5,game},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='murino-city-save.json';a.click();URL.revokeObjectURL(a.href);notify('⬇️ Сохранение города выгружено в файл')};
+document.querySelector('[data-key="inspect"]').classList.add('active');showEffects('inspect');document.getElementById('inspectQuick').onclick=()=>{mode='inspect';moveSource=null;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));showEffects('inspect');notify('🔎 Режим осмотра включён');updateMapControls()};document.getElementById('pause').onclick=()=>{game.paused=!game.paused;notify(game.paused?'⏸ Игра остановлена':'▶ Игра продолжается');stats()};document.getElementById('speed').onclick=()=>{game.speed=game.speed===1?3:game.speed===3?8:1;stats()};document.getElementById('save').onclick=()=>{if(save())notify('Город сохранён на устройстве')};
+document.getElementById('exportSave').onclick=()=>{save();const blob=new Blob([JSON.stringify({format:'murino-save',version:8,game:telegramCitySnapshot()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='murino-city-save.json';a.click();URL.revokeObjectURL(a.href);notify('⬇️ Сохранение города выгружено в файл')};
 document.getElementById('importSave').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());const candidate=raw.game||raw;if(!isValidGameSave(candidate))throw new Error('Неверный формат сохранения или повреждённая карта');if(!confirm('Заменить текущий город импортированным сохранением?'))return;game=normalizeTiles(candidate);localSaveWasInvalid=false;N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;activeDealId=null;people.length=0;migratePrivateSector();rebuildRoadGraph();initPeople();game.reputation=Number.isFinite(game.reputation)?game.reputation:25;game.storyStage=Math.max(0,game.storyStage||0);game.proposals=Array.isArray(game.proposals)?game.proposals:[];game.loans=Array.isArray(game.loans)?game.loans:[];game.grantYear=game.grantYear||0;game.parkways=Number.isFinite(game.parkways)?game.parkways:0;game.dealsClosed=Number.isFinite(game.dealsClosed)?game.dealsClosed:0;game.nextProposalDay=Number.isFinite(game.nextProposalDay)?game.nextProposalDay:game.day+3;save();renderProposals();stats();refreshExpansion();notify('✅ Город успешно импортирован')}catch(err){notify('❌ Не удалось импортировать: '+err.message)}finally{e.target.value=''}};document.getElementById('reset').onclick=()=>{if(confirm('Начать новую историю Мурино? Старое сохранение исчезнет.')){localSaveWasInvalid=false;game=newGame();game.proposals=[];game.parkways=0;game.nextProposalDay=4;N=24;activeDealId=null;people.length=0;rebuildRoadGraph();initPeople();save();renderProposals();stats();refreshExpansion();notify('Новая деревня готова')}};document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');save();notify('Добро пожаловать! Начни с зелёного задания вверху карты.')};try{if(localStorage.getItem(KEY))document.getElementById('intro').classList.add('hidden')}catch{};
+function installCity(candidate,message){
+ if(telegramLoading||telegramSaving){notify('Дождись завершения синхронизации');return}
+ const old=game,invalid=localSaveWasInvalid;
+ try{
+  if(!graphicsSafePreview)localStorage.setItem(KEY+'_before_replace',JSON.stringify(telegramCitySnapshot()));
+  game=normalizeTiles(candidate);game.lastActiveAt=Date.now();localSaveWasInvalid=false;
+  refreshAfterCloudLoad();shiftX=shiftY=0;closePanel();save();notify(message);
+ }catch(e){
+  game=old;localSaveWasInvalid=invalid;refreshAfterCloudLoad();
+  notify('Текущий город сохранён. Проверь файл и свободное место.');
+ }
+}
+document.getElementById('importFile').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>32000000)throw Error();
+  const raw=JSON.parse(await file.text()),candidate=raw.game||raw;
+  if(!isValidGameSave(candidate))throw Error();
+  if(confirm('Заменить текущий город копией из файла?'))installCity(candidate,'Город загружен из файла');
+ }catch{notify('Не удалось открыть файл города. Проверь формат JSON.')}
+ finally{e.target.value=''}
+};
+document.getElementById('reset').onclick=()=>{
+ if(!confirm('Начать заново? Текущий город останется в резервной копии на устройстве.'))return;
+ const prevN=N;N=24;const fresh=newGame();N=prevN;
+ installCity(fresh,'Новая деревня готова');
+};
+document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');save();notify('Добро пожаловать! Начни с зелёного задания вверху карты.')};try{if(hadCityAtBoot)document.getElementById('intro').classList.add('hidden')}catch{};
 function size(){let r=c.getBoundingClientRect();pixelRatio=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*pixelRatio)),h=Math.max(1,Math.round(r.height*pixelRatio));if(c.width!==w||c.height!==h){c.width=w;c.height=h;ctx.imageSmoothingEnabled=true}}window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(c);size();function iso(x,y){return {x:(x-y)*TW/2,y:(x+y)*TH/2}}function poly(pts,color,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}function diamond(x,y,color){poly([[x,y],[x+TW/2,y+TH/2],[x,y+TH],[x-TW/2,y+TH/2]],color,'#819d76')}
 function building(x,y,w,h,z,wall,roof,style=0){
  const top=y-z,s=style%6;ctx.save();
@@ -1969,7 +1814,7 @@ document.querySelectorAll('.navrail button').forEach(button=>button.addEventList
 document.getElementById('sideClose')?.addEventListener('click',()=>document.querySelector('.side')?.classList.remove('open'));
 if(graphicsSafePreview){const account=document.getElementById('accountBtn');if(account){account.disabled=true;account.title='Облачная авторизация отключена в тестовом предпросмотре';const label=account.querySelector('.ctrlLabel');if(label)label.textContent='Тест';}notify('Тестовый графический режим: облачные сохранения отключены');}
 else initMurinoAuth().catch(error=>console.error('Murino auth startup failed',error));
-try{migratePrivateSector();save();rebuildRoadGraph();initPeople();renderProposals()}
+try{migratePrivateSector();rebuildRoadGraph();initPeople();renderProposals()}
 catch(startupError){console.error('Murino startup preparation failed',startupError);try{rebuildRoadGraph()}catch(graphError){console.error('Murino road graph startup failed',graphError)}}
 
 function frame(now){
