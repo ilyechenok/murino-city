@@ -2033,8 +2033,8 @@ function pickObject(mx,my){
  return null;
 }
 function paintMeadow(){
- const shore=ctx.createLinearGradient(0,0,0,c.height);
- shore.addColorStop(0,'#c7e4dc');shore.addColorStop(1,'#93c4be');ctx.fillStyle=shore;ctx.fillRect(0,0,c.width,c.height);
+ const shore=ctx.createLinearGradient(0,0,0,ctx.canvas.height);
+ shore.addColorStop(0,'#c7e4dc');shore.addColorStop(1,'#93c4be');ctx.fillStyle=shore;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
 }
 // A seamless, deterministic meadow layer replaces per-tile grass geometry.
 // Build once, including copies of every mark that straddles a texture seam.
@@ -2135,24 +2135,49 @@ function layoutTerritory(unit,tx,ty,visible){
  }
  sceneCache.sprites=sprites;
 }
+function paintSprite(s){
+  if(s.lamp)streetLamp(s.left,s.top);
+  else if(s.closed){
+   ctx.globalAlpha=.5;ctx.drawImage(s.canvas,s.left,s.top,80,s.h);ctx.globalAlpha=1;
+   const x=s.left+40,y=s.top+s.h-30;
+   ctx.fillStyle='#153046';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.fillRect(x-3,y-3,2,6);ctx.fillRect(x+1,y-3,2,6);
+  }else ctx.drawImage(s.canvas,s.left,s.top,80,s.h);
+}
+// Draw a margin around the visible area. Most camera movement can then
+// reuse the same pixels. Keep the terrain separate so moving actors can
+// be interleaved with the buildings that occlude them.
 function render(){
- const unit=pixelRatio*zoom,tx=c.width/2+shiftX*pixelRatio,ty=c.height/2-(N*TH/2)*unit+shiftY*pixelRatio;
+ const unit=pixelRatio*zoom;
+ const tx=Math.round(c.width/2+shiftX*pixelRatio),ty=Math.round(c.height/2-(N*TH/2)*unit+shiftY*pixelRatio);
  const left=-tx/unit,right=(c.width-tx)/unit,top=-ty/unit,bottom=(c.height-ty)/unit;
  const visible=(x,y,upper=0)=>x+55>=left&&x-55<=right&&y+50>=top&&y-upper<=bottom;
- const key=[terrainRevision,N,c.width,c.height,unit,tx,ty,mode,!!moveSource,activeDealId,showDistrictOverlay].join('|');
+ const key=[terrainRevision,N,c.width,c.height,unit,mode,!!moveSource,activeDealId,showDistrictOverlay].join('|');
  const ground=sceneCache.ground;
- const hoverKey=[hover?.x,hover?.y,alleyRotation,activeDealId,game.proposals?.find(q=>q.id===activeDealId)?.selectedSite?.x,game.proposals?.find(q=>q.id===activeDealId)?.selectedSite?.y].join('|');
+ const hoverKey=[hover?.x,hover?.y,alleyRotation,activeDealId,tx,ty].join('|');
  const full=sceneCache.key!==key||sceneCache.hoverKey!==hoverKey;
  sceneCache.hoverKey=hoverKey;
- if(sceneCache.key!==key){
+ const margin=Math.min(220,Math.ceil(Math.min(c.width,c.height)*.24));
+ const still=sceneCache.still??=document.createElement('canvas');
+ if(sceneCache.key!==key||Math.abs(tx-sceneCache.tx)>margin||Math.abs(ty-sceneCache.ty)>margin){
   const output=ctx;
-  if(ground.width!==c.width||ground.height!==c.height){ground.width=c.width;ground.height=c.height}
-  ctx=ground.getContext('2d',{alpha:false});
+  for(const layer of [ground,still]){
+   if(layer.width!==c.width+margin*2)layer.width=c.width+margin*2;
+   if(layer.height!==c.height+margin*2)layer.height=c.height+margin*2;
+  }
+  const pad=margin/unit;
+  const extended=(x,y,upper=0)=>x+55>=left-pad&&x-55<=right+pad&&y+50>=top-pad&&y-upper<=bottom+pad;
   try{
-   ctx.setTransform(1,0,0,1,0,0);paintMeadow();layoutTerritory(unit,tx,ty,visible);sceneCache.key=key;
+   ctx=ground.getContext('2d',{alpha:false});
+   ctx.setTransform(1,0,0,1,0,0);paintMeadow();
+   layoutTerritory(unit,tx+margin,ty+margin,extended);
+   ctx=still.getContext('2d',{alpha:false});ctx.setTransform(1,0,0,1,0,0);
+   ctx.drawImage(ground,0,0);ctx.setTransform(unit,0,0,unit,tx+margin,ty+margin);
+   for(const sprite of sceneCache.sprites)paintSprite(sprite);
+   sceneCache.key=key;sceneCache.tx=tx;sceneCache.ty=ty;
   }finally{ctx=output}
  }
-
+ const ox=tx-sceneCache.tx-margin,oy=ty-sceneCache.ty-margin;
  const actors=[];
  for(const a of trafficCars){const p=iso(a.x,a.y);if(visible(p.x,p.y,15))actors.push({...p,a,depth:a.x+a.y,car:true})}
  for(const a of people){const p=iso(a.x,a.y);if(visible(p.x,p.y,15))actors.push({...p,a,depth:a.x+a.y})}
@@ -2163,10 +2188,12 @@ function render(){
  sceneCache.actors=actors;
  if(!full&&!actors.length&&!previous.length)return;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ if(full)ctx.drawImage(still,ox,oy);
  const regions=[];
- if(!full){
+ if(full)ctx.save();
+ {
   ctx.beginPath();
-  for(const a of [...previous,...actors]){
+  for(const a of (full?actors:[...previous,...actors])){
    const l=Math.floor((a.x-14)*unit+tx-1),r=Math.ceil((a.x+14)*unit+tx+1);
    const t=Math.floor((a.y-15)*unit+ty-1),b=Math.ceil((a.y+9)*unit+ty+1);
    ctx.rect(l,t,r-l,b-t);
@@ -2175,28 +2202,23 @@ function render(){
   ctx.clip();
  }
  try{
- ctx.drawImage(ground,0,0);ctx.setTransform(unit,0,0,unit,tx,ty);
+ ctx.drawImage(ground,ox,oy);ctx.setTransform(unit,0,0,unit,tx,ty);
  actors.sort((a,b)=>a.depth-b.depth);
  let i=0;
  const drawActor=({x,y,a,car})=>car?drawCar(x,y,a.dir,a.color):drawPerson(x,y,a);
  for(const s of sceneCache.sprites){
   while(i<actors.length&&actors[i].depth<s.depth)drawActor(actors[i++]);
-  if(!full){
+  {
    const l=s.lamp?s.left-6:s.left,t=s.lamp?s.top-21:s.top;
    const r=s.lamp?s.left+10:l+80,b=s.lamp?s.top+6:t+s.h;
    let overlaps=false;
    for(const a of regions)if(l<a.right&&r>a.left&&t<a.bottom&&b>a.top){overlaps=true;break}
    if(!overlaps)continue;
   }
-  if(s.lamp)streetLamp(s.left,s.top);
-  else if(s.closed){
-   ctx.globalAlpha=.5;ctx.drawImage(s.canvas,s.left,s.top,80,s.h);ctx.globalAlpha=1;
-   const x=s.left+40,y=s.top+s.h-30;
-   ctx.fillStyle='#153046';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.fillRect(x-3,y-3,2,6);ctx.fillRect(x+1,y-3,2,6);
-  }else ctx.drawImage(s.canvas,s.left,s.top,80,s.h);
+  paintSprite(s);
  }
  while(i<actors.length)drawActor(actors[i++]);
+ if(full){ctx.restore();ctx.setTransform(unit,0,0,unit,tx,ty)}
  if(showDistrictOverlay){
   for(const d of cachedDistricts||[]){
    const parts=d.name.match(/Сектор (\d+)-(\d+)/);if(!parts)continue;
