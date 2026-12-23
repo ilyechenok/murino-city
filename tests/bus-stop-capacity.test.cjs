@@ -13,6 +13,8 @@ const make=new Function(`
  const updateMapControls=()=>{},connected=()=>true,daily=()=>{},refreshPedestrianRoutes=()=>{},selectTool=k=>mode=k,confirm=()=>true,isPrivateDevelopment=()=>false;
  const capacity=()=>0;
  ${range('function busStopCapacity(){','function getDistricts()')}
+ ${range('function developmentCategory(key)','function developPlots()')}
+ ${range('function privateLandRevenue(key,t)','function landPrice(key)')}
  ${range('function act(x,y)',"c.addEventListener('contextmenu'")}
  return {game,tile,notices,busStopCapacity,busStopCapacityText,get undos(){return undos},place(k,x,y){mode=k;act(x,y)}}
 `);

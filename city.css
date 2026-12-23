@@ -234,3 +234,27 @@ header small{display:block;font-weight:550;font-size:11px;letter-spacing:.1px;ma
 .history small span{float:right}
 @media(max-width:590px){.stats.large button:not(.balance){display:none}.large .balance{font-size:11px}}
 @media(max-width:1150px){.stats.large button:nth-child(n+4){display:none}}
+
+/* Development capacity is a distinct, responsive construction dashboard. */
+.side .limitsShortcut{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;min-height:44px;background:#d9f1ea;color:#075e55;font-weight:780;padding:10px 12px}
+.limitsShortcut span:last-child{font-size:11px;white-space:nowrap;flex-shrink:0;color:#286e65}
+.buildMoneyLegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10px;font-weight:750;margin:7px 0 12px;color:#08705b}
+.buildMoneyLegend span:last-child{color:#a84936}
+.limitsIntro{margin:12px 0;padding:12px;background:#e4f2ef;border:1px solid #d5e7e2;border-radius:13px}
+.limitsKicker{font-size:10px;font-weight:850;letter-spacing:.8px;color:#08776e}
+.side .limitsIntro h3{margin:3px 0 5px;line-height:1.2;font-size:16px}
+.side .limitsIntro p{font-size:12px;line-height:1.4;margin:0;color:#496b73}
+#developmentLimitsPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:9px 0 12px}
+.limitRow{display:grid;gap:6px;min-width:0;padding:10px 11px;background:#f2f7f9;border:1px solid #dae6ec;border-radius:12px}
+.limitHead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:#244b60;line-height:1.25;font-size:13px}
+.limitHead b{min-width:0;overflow-wrap:anywhere}.limitHead strong{color:#126a5b;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+.limitTrack{height:8px;background:#dce7e9;overflow:hidden;border-radius:99px}
+.limitTrack>div{height:100%;background:#21aa8a;border-radius:99px;transition:width .2s ease-out}
+.limitFoot{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#567182;line-height:1.35;overflow-wrap:anywhere}
+.limitStatus{color:#087564;font-weight:780}.limitFull .limitStatus,.limitFull .limitHead strong{color:#9e4e32}.limitFull .limitTrack>div{background:#d59955}
+.catalog button .catalogQuota{color:#5d7180;font-size:10px;line-height:1.25;font-weight:650}
+.catalog button[data-quota-full=true]{border-color:#e4bd8c}.catalog button[data-quota-full=true] .catalogQuota{color:#a8582f}
+.catalog b.cashIncome,#effectCost.cashIncome{color:#087564;font-weight:800}.catalog b.cashExpense,#effectCost.cashExpense{color:#ae4939;font-weight:800}
+.catalog button.active b,.catalog button.active .catalogQuota{color:#fff}
+@media (max-width:390px){.side .limitsShortcut{font-size:12px;padding:8px 10px}.limitRow{padding:9px}.limitFoot{font-size:10px}.limitHead{font-size:12px}.limitHead strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.limitTrack>div{transition:none}}

@@ -39,11 +39,11 @@ const makeEngine=new Function('document',`
  'use strict';
  let N=24,game,offlineProcessing=false,terrainRevision=0,cachedDistricts=null;
  let mode='inspect',moveSource=null,alleyRotation=0,telegramLoading=false;
- const confirm=()=>true,updateMapControls=()=>{},selectTool=k=>{mode=k},refreshAfterCloudLoad=()=>daily(true);
+ let accept=true,lastConfirm='';const confirm=m=>{lastConfirm=m;return accept},updateMapControls=()=>{},selectTool=k=>{mode=k},refreshAfterCloudLoad=()=>daily(true);
  const refreshPedestrianRoutes=()=>{},notify=()=>{},save=()=>{},stats=()=>{},rebuildRoadGraph=()=>{},renderProposals=()=>{},updateUndoButton=()=>{},nameOf=k=>k;
  ${code}
  game=newGame();game.taxRates={};game.loans=[];migratePrivateSector();daily(true);
- return {get game(){return game},daily,act:(key,x,y)=>{mode=key;act(x,y)},undoLast,workersAt,finalizeDeal,resize(size){N=size;game.mapSize=size;game.tiles=blank()},resolveCityEvent,migratePrivateSector,cityPressureStats,makePrivateProposal,get budget(){return forecast}};
+ return {get game(){return game},get lastConfirm(){return lastConfirm},setAccept:v=>accept=v,planRoadToLot,planDealRoad,daily,act:(key,x,y)=>{mode=key;act(x,y)},undoLast,workersAt,finalizeDeal,resize(size){N=size;game.mapSize=size;game.tiles=blank()},resolveCityEvent,migratePrivateSector,cityPressureStats,makePrivateProposal,get budget(){return forecast}};
 `);
 const city=()=>makeEngine(adapter);
 const set=(g,x,y,type,level=1)=>{g.tiles[24*y+x]={type,level,age:0}};
@@ -131,8 +131,9 @@ const click=id=>adapter.getElementById(id).onclick();
  offer.mayorPrice=offer.offer;
  g.proposals=[offer];
  const cash=g.money,rep=g.reputation;
- e.finalizeDeal(offer.id);
- assert.equal(g.money,cash,'no sale away from roads');
+ const quote=e.planDealRoad(offer);assert.ok(quote.cost>0);e.setAccept(false);e.finalizeDeal(offer.id);
+ assert.equal(g.money,cash,'declining road leaves money and proposal intact');
+ assert.ok(e.lastConfirm.includes(String(quote.cells.length)));e.setAccept(true);
  offer.selectedSite={x:8,y:11};
  e.finalizeDeal(offer.id);
  assert.equal(g.money,cash+offer.offer);
@@ -146,7 +147,8 @@ const click=id=>adapter.getElementById(id).onclick();
  const offer={id:'legacy',proposalType:'residential',selectedSite:{x:4,y:4},houseCount:4,houseLevels:[3,3,2,2],offer:5000000,recommended:5200000,maxPrice:6000000,mayorPrice:6000000};
  g.proposals=[offer];e.migratePrivateSector();
  const rep=g.reputation;
- e.finalizeDeal(offer.id);
+ const quote=e.planDealRoad(offer);assert.ok(quote.cost>0);const cashBefore=g.money;e.finalizeDeal(offer.id);
+ assert.equal(g.money,cashBefore+offer.mayorPrice-quote.cost);assert.ok(quote.cells.every(q=>g.tiles[q.y*24+q.x].type==='road'));
  assert.equal(g.reputation,rep-1);
  assert.equal(g.residentialComplexes.length,1);
  const project=g.residentialComplexes[0];
@@ -161,15 +163,24 @@ const click=id=>adapter.getElementById(id).onclick();
 }
 
 {
+ const e=city(),g=e.game;set(g,10,7,'');const cash=g.money,tiles=JSON.stringify(g.tiles);
+ const quote=e.planRoadToLot(10,7);assert.ok(quote.cost>0&&quote.cells.length>0);
+ assert.equal(quote.cost,quote.cells.reduce((n,q)=>n+120000+(g.tiles[q.y*24+q.x].type==='tree'?25000:0),0));
+ e.setAccept(false);e.act('res',10,7);assert.equal(g.money,cash);assert.equal(JSON.stringify(g.tiles),tiles);
+ e.setAccept(true);e.act('res',10,7);assert.equal(g.money,cash+70000-quote.cost);
+ assert.ok(quote.cells.every(q=>g.tiles[q.y*24+q.x].type==='road'));assert.equal(g.tiles[7*24+10].type,'res');
+ e.undoLast();assert.equal(e.game.money,cash);assert.equal(JSON.stringify(e.game.tiles),tiles,'building and road share one undo');
+}
+{
  // The production placement and undo functions, with modal confirmations accepted.
  const e=city(),cash=e.game.money;
  set(e.game,10,11,'');set(e.game,11,11,'');
  e.act('res',10,11);
- assert.equal(e.game.money,cash-350000,'zoning consumes budget');
+ assert.equal(e.game.money,cash+70000,'zoning sells land');
  e.act('move',10,11);e.act('move',11,11);
- assert.equal(e.game.money,cash-500000);
+ assert.equal(e.game.money,cash-80000);
  e.act('bulldoze',11,11);
- assert.equal(e.game.money,cash-580000);
+ assert.equal(e.game.money,cash-160000);
  e.undoLast();assert.equal(e.game.tiles[11*24+11].type,'res');
  e.undoLast();assert.equal(e.game.tiles[11*24+10].type,'res');
  e.undoLast();assert.equal(e.game.money,cash);

@@ -24,6 +24,8 @@ const engine=new Function('document',`
  ${part('function tile(x,y)','function housingLevelName(')}
  ${part('const chapters=[','function cityPressureStats()')}
  ${part('function transportNetwork(', 'function getDistricts()')}
+ ${part('function developmentCategory(key)','function developPlots()')}
+ ${part('function isMunicipalObject(key)','function landPrice(key)')}
  ${part('let cachedDistricts=null','function stats()')}
  game=newGame();
  return {game,updateStory,updateGoalCard,storyMissions,missionAdvice,medals,measureStory,resize:n=>{N=n}};

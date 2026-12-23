@@ -29,7 +29,7 @@ async function run(){
   click('start');
   const start=game.money;
   check(mode==='res','Housing selected');
-  act(10,11);check(game.storyStage===1&&game.money===start-350000,'First home and reward');
+  act(10,11);check(game.storyStage===1&&game.money===start+70000,'First home and reward');
   click('undo');check(game.storyStage===0&&game.money===start,'Undo');
   selectTool('res');act(10,11);
   selectTool('res');act(11,11);act(14,11);click('nextDay');

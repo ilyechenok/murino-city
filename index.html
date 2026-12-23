@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.9</title>
-<link rel="stylesheet" href="city.css?v=8.0.5">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.10</title>
+<link rel="stylesheet" href="city.css?v=8.0.10">
 <link rel="stylesheet" href="guide.css?v=8.0.9">
 </head><body>
 <header>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.9<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.10<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -41,9 +41,15 @@
 <section id="nav-story" hidden><div id="storyPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55"></div></section>
 <section id="nav-proposals" hidden><div id="proposalPanel" class="note" style="padding:9px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px">Пока предложений нет. Частные владельцы будут обращаться по мере развития города.</div></section>
 <section id="nav-tax" hidden><button data-target="nav-credit">← К бюджету</button><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><label for="taxObject" style="display:block;margin-bottom:6px;color:#ffda8a">Объект налогообложения</label><select id="taxObject" style="width:100%;padding:7px;background:#3b5260;color:#fff;border:1px solid #718894;border-radius:3px"></select><div style="display:flex;justify-content:space-between;margin:9px 0 4px"><span>Ставка налога</span><b id="taxRateLabel" style="color:#ffd27c">100%</b></div><input id="taxRate" type="range" min="50" max="150" step="5" value="100" style="width:100%"><div style="display:flex;gap:5px;justify-content:space-between"><small>50% · льготная</small><small>150% · высокая</small></div><div id="taxEffect" style="margin-top:8px;line-height:1.5">100% — базовая ставка</div><div style="display:flex;gap:5px;margin-top:8px"><button id="taxDown" style="flex:1;padding:6px">− 5%</button><button id="taxUp" style="flex:1;padding:6px">+ 5%</button></div></div></section>
-<section id="nav-credit" hidden><button data-target="nav-tax">Управление налогами →</button><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div id="financeInfo">Государственные программы и банковское финансирование</div><button id="grantRequest" style="width:100%;margin-top:7px">Запросить субсидию</button><div style="display:flex;gap:5px;margin-top:7px"><input id="loanAmount" type="number" inputmode="numeric" aria-label="Сумма кредита в рублях" min="10000" step="10000" value="1000000" style="width:49%;min-width:0;padding:7px"><button id="loanRequest" style="flex:1">Взять кредит</button></div><div id="loanQuote" aria-live="polite" style="margin-top:8px;line-height:1.5"></div><button hidden id="repayLoan" style="width:100%;margin-top:8px">Погасить долг</button>
+<section id="nav-credit" hidden><button data-target="nav-tax">Управление налогами →</button><button class="limitsShortcut" data-target="nav-limits"><span>Лимиты застройки</span><span>График ›</span></button><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div id="financeInfo">Государственные программы и банковское финансирование</div><button id="grantRequest" style="width:100%;margin-top:7px">Запросить субсидию</button><div style="display:flex;gap:5px;margin-top:7px"><input id="loanAmount" type="number" inputmode="numeric" aria-label="Сумма кредита в рублях" min="10000" step="10000" value="1000000" style="width:49%;min-width:0;padding:7px"><button id="loanRequest" style="flex:1">Взять кредит</button></div><div id="loanQuote" aria-live="polite" style="margin-top:8px;line-height:1.5"></div><button hidden id="repayLoan" style="width:100%;margin-top:8px">Погасить долг</button>
 </div></section>
-<section id="nav-build" hidden><div class="tools" id="tools"></div>
+<section id="nav-build" hidden><button class="limitsShortcut" data-target="nav-limits"><span>Лимиты застройки</span><span>График ›</span></button><div class="buildMoneyLegend"><span>+ продажа земли</span><span>− расходы города</span></div><div class="tools" id="tools"></div>
+</section>
+<section id="nav-limits" hidden>
+ <button data-target="nav-build">← К строительству</button>
+ <div class="limitsIntro"><span class="limitsKicker">РАЗВИТИЕ ГОРОДА</span><h3>Сколько объектов можно построить?</h3><p>Доступный объём бизнеса зависит от дорожной сети, жилья и населения. Развивай инфраструктуру и заселяй новые дома, чтобы открыть места.</p></div>
+ <div id="developmentLimitsPanel" aria-label="График лимитов застройки"></div>
+ <button data-target="nav-credit">Открыть бюджет →</button>
 </section>
 </aside><main class="game"><canvas id="view" aria-label="Интерактивная карта Мурино"></canvas>
 <div id="telegramLoadingBanner" role="status" hidden>Загружаю твой город из Telegram…</div><section id="goalCard" aria-label="Текущая цель"><div class="goalKicker">ЗАДАНИЕ МЭРА</div><button type="button" id="goalTitle" title="Открыть задания и достижения">Первый рабочий день</button><div id="goalHint"></div><div class="goalTrack"><div id="goalBar"></div></div><div class="goalFooter"><span id="goalProgress"></span><button id="goalAction" type="button">Что делать?</button></div></section>
@@ -97,15 +103,15 @@
     </article>
     <article id="introStep2" class="tutorialLesson" data-title="Дороги и жильё" hidden>
      <h2>Построй первый квартал</h2><p>Здания без подъезда к дорожной сети не смогут нормально работать или заселяться.</p><ol class="tutorialNumbered"><li>Открой <b>Строить → Дорога</b> и продолжи улицу от существующей дороги.</li><li>Выбери <b>Жилая зона</b>. На карте подсветятся подходящие участки у дороги. Нажми на участок для строительства.</li><li>Дождись заселения и спроса на жильё. При развитии дом сможет вырасти в многоэтажку.</li></ol>
-     <p class="tutorialTip">После обучения мы сразу предложим выбрать место для первого дома. Не нужно строить дорогу, если рядом уже есть подходящий участок.</p>
+     <p class="tutorialTip">После обучения выбери место для первого дома. Если подходящий участок ещё без подъезда, игра предложит построить соединение с дорожной сетью и покажет стоимость. Прими или отмени.</p>
     </article>
     <article id="introStep3" class="tutorialLesson" data-title="Экономика города" hidden>
-     <h2>Пусть город зарабатывает</h2><dl><div><dt>Жители и рабочие места</dt><dd>Дома дают население. Магазины, офисы и предприятия создают работу. Для заселения нужны доступные услуги, подъезд и рабочие места.</dd></div><div><dt>Доходы и расходы</dt><dd>Налоги поступают каждый игровой день. Дороги, школы, больницы и другая городская инфраструктура требуют содержания. Смотри ежедневный баланс вверху.</dd></div><div><dt>Дни и налоги</dt><dd>Кнопка дня со стрелкой закрывает текущий день; можно ускорять и ставить игру на паузу. В разделе «Бюджет → Управление налогами» устанавливай ставки, учитывая последствия для экономики.</dd></div></dl>
-     <p class="tutorialTip">Строй постепенно: если расходов больше доходов, новые объекты могут привести к дефициту.</p>
+     <h2>Как зарабатывает город</h2><dl><div><dt>Частная стройка = доход в казну</dt><dd>Жильё, магазины, кафе, ПВЗ, офисы и производство строят собственники. За выделение непроданной земли город получает разовую плату: 20% от базовой стоимости объекта или согласованную цену сделки с инвестором. На уже проданном участке повторной выплаты не будет.</dd></div><div><dt>Муниципальная стройка = расходы</dt><dd>Дороги, автобусные парки, остановки, школы и другие городские службы оплачиваются из бюджета. Их содержание тоже стоит денег каждый игровой день.</dd></div><div><dt>Налоги каждый день</dt><dd>С жителей и работающих предприятий поступают налоги. Дневной баланс вверху показывает их за вычетом регулярных затрат. Продажа земли учитывается в разделе «Разовые операции сегодня» и не входит в ежедневный прогноз.</dd></div><div><dt>Дни и налоги</dt><dd>Кнопка дня со стрелкой закрывает текущий день; можно ускорять и ставить игру на паузу. В «Бюджет → Управление налогами» меняй ставки, учитывая последствия для экономики.</dd></div></dl>
+     <p class="tutorialTip">Зелёный «+» на карточке постройки — потенциальный доход за новую землю, красный «−» — расход города. Проверяй также регулярное содержание.</p>
     </article>
     <article id="introStep4" class="tutorialLesson" data-title="Бизнес и услуги" hidden>
-     <h2>Не жди инвесторов</h2><p>Ты сам можешь выбирать, какие заведения нужны городу.</p><dl><div><dt>Конкретный бизнес</dt><dd>В меню «Строить» выбери пекарню, магазин, ПВЗ, кафе, аптеку, спортзал, офис или другое заведение и поставь его рядом с дорогой.</dd></div><div><dt>Коммерческая зона</dt><dd>Если конкретный бизнес не важен, выдели коммерческую зону: при достаточном населении и спросе участок постепенно застроится.</dd></div><div><dt>Почему бизнес не всегда прибыльный</dt><dd>Заведениям нужны сотрудники и покупатели; конкуренты делят спрос. Выбирай разные услуги для района, а не только один тип магазина.</dd></div></dl>
-     <p class="tutorialTip">Перед покупкой посмотри описание объекта: стоимость, рабочие места и потенциальный налоговый доход.</p>
+     <h2>Развивай бизнес по мере роста</h2><p>Выбирай заведения сам: пекарню, кафе, магазин, ПВЗ, офис, аптеку и другие объекты.</p><dl><div><dt>Лимиты застройки</dt><dd>В меню «Строить» открой «Лимиты застройки». На графике видно, сколько торговых точек, кафе, ПВЗ, услуг, офисов и производств уже построено и сколько ещё можно разместить.</dd></div><div><dt>Как повысить лимит</dt><dd>Развивай дороги, строй и заселяй жильё, увеличивай население. У каждой категории есть своя подсказка. Коммерческая зона тоже занимает место в лимите.</dd></div><div><dt>Почему бизнес не всегда прибыльный</dt><dd>Заведениям нужны сотрудники и покупатели; конкуренты делят спрос. Выбирай разные услуги для района, а не только один тип магазина.</dd></div></dl>
+     <p class="tutorialTip">Перед строительством проверь оставшиеся места, разовый доход за землю, рабочие места и потенциальный ежедневный налог.</p>
     </article>
     <article id="introStep5" class="tutorialLesson" data-title="Инвесторы и ЖК" hidden>
      <h2>Строй большие кварталы</h2><p>В разделе «Сделки» частные компании предлагают купить землю: открыть филиал либо возвести целый жилой комплекс.</p><ol class="tutorialNumbered"><li>Выбери цену сделки и нажми <b>Выбрать место</b>.</li><li>Для ЖК ищи свободную площадку <b>5 × 5</b>. На телефоне веди одним пальцем по карте — цветной контур покажет участок, а два пальца двигают карту и меняют масштаб. На ПК наведи курсор на площадку.</li><li>Цветная подсветка показывает план ЖК, красная означает, что место занято или выходит за карту. На телефоне нажми <b>Выбрать участок</b>, на ПК кликни по подходящему месту, чтобы подтвердить участок.</li><li>Подтверди сделку. Застройщик заплатит за землю и построит корпуса; подведи общую дорогу к внутренним проездам ЖК для заселения.</li></ol>
@@ -418,6 +424,52 @@ function evaluateCity(){
  game.tax=rent+payroll;game.upkeep=roads+civic+interest+principal;
  return {rent,payroll,roads,civic,interest,principal,net:game.tax-game.upkeep};
 }
+// City planning capacity. Each extant facility counts once, including closed
+// and unfinished buildings; closing or transferring a site never creates slots.
+function developmentCategory(key){
+ if(['com','shop','grocery','minimarket','supermarket','hypermarket','pharmacy','flowers','clothes','electronics','household','petshop','bookshop'].includes(key))return 'trade';
+ if(['ozon','wildberries','yandexmarket','post'].includes(key))return 'delivery';
+ if(['coffee','bakery','cafe','restaurant','fastfood','pizzeria','bar'].includes(key))return 'food';
+ if(['beauty','barber','gym','cinema','hotel','bank','clinic_private'].includes(key))return 'services';
+ if(['office','gas','carwash','autoservice'].includes(key))return 'office';
+ if(['ind','farm'].includes(key))return 'industry';
+ return null;
+}
+function developmentLimits(){
+ const used={trade:0,delivery:0,food:0,services:0,office:0,industry:0};
+ let roads=0,homes=0;
+ for(const t of game.tiles){
+  if(t?.type==='road'&&!t.privateComplexRoad&&!t.closed)roads++;
+  if(['res','village'].includes(t?.type)&&!t.underConstruction&&!t.closed)homes++;
+  const category=developmentCategory(t?.type);
+  if(category)used[category]++;
+ }
+ const population=Math.max(0,Math.floor(game.pop||0));
+ const specs=[
+  ['trade','Магазины и коммерческие участки',3,4,2,40],
+  ['delivery','Пункты выдачи и почта',1,7,3,65],
+  ['food','Кафе, пекарни и рестораны',2,5,3,45],
+  ['services','Услуги и досуг',2,5,3,55],
+  ['office','Офисы и авто',2,5,3,65],
+  ['industry','Промышленность',1,8,4,90]
+ ];
+ return specs.map(([id,label,base,roadStep,homeStep,popStep])=>{
+  const limit=base+Math.floor(roads/roadStep)+Math.floor(homes/homeStep)+Math.floor(population/popStep);
+  return {id,label,used:used[id],limit,remaining:Math.max(0,limit-used[id]),hint:'База '+base+' + 1 за каждые '+roadStep+' клеток городских дорог + 1 за каждые '+homeStep+' готовых домов + 1 за каждые '+popStep+' жителей. Закрытые объекты занимают место.'};
+ });
+}
+function developmentQuota(key){
+ const category=developmentCategory(key);
+ return category?developmentLimits().find(q=>q.id===category):null;
+}
+function developmentAllowed(key){
+ const quota=developmentQuota(key);
+ return !quota||quota.remaining>0;
+}
+function developmentQuotaError(key){
+ const q=developmentQuota(key);
+ return q?q.label+': '+q.used+' / '+q.limit+'. Лимит исчерпан. Развивай дорожную сеть, строй жильё и заселяй город.':'';
+}
 function developPlots(){
  let changed=false,upgraded=false;
  for(let i=0;i<game.tiles.length;i++){
@@ -425,7 +477,11 @@ function developPlots(){
   if(t.underConstruction||!['res','com'].includes(t.type)||!connected(i%N,Math.floor(i/N)))continue;
   if(t.type==='com'&&game.pop>=16&&++t.age>=5){
    const basic=['grocery','coffee','bakery','pharmacy','petshop','barber','post'];
-   const options=game.pop<100?basic:[...basic,'supermarket','cafe','restaurant','gym','cinema','bank'];
+   const allOptions=game.pop<100?basic:[...basic,'supermarket','cafe','restaurant','gym','cinema','bank'];
+   // A commercial plot already reserves one trade slot. Changing categories
+   // consumes an additional slot only in the destination category.
+   const quota=developmentLimits();
+   const options=allOptions.filter(k=>developmentCategory(k)==='trade'||quota.some(q=>q.id===developmentCategory(k)&&q.remaining>0));
    // Prefer an underserved branch in this neighbourhood.
    const counts=Object.create(null);
    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
@@ -842,6 +898,52 @@ function busStopCapacityText(state=busStopCapacity()){
  const summary='Остановки: '+state.stops+' / '+state.limit+'.';
  return summary+(state.canBuild?' Свободных мест: '+state.remaining+'.':' Для новой остановки построй или открой автопарк. Один действующий автопарк даёт 5 мест.');
 }
+// Find the least expensive road connection, including tree-clearing costs.
+function planRoadConnection(fronts,excluded=fronts){
+ const key=(x,y)=>y*N+x,dirs=[[1,0],[-1,0],[0,1],[0,-1]],blocked=new Set(excluded.map(q=>key(q.x,q.y)));
+ const isPublic=t=>t?.type==='road'&&!t.privateComplexRoad&&!t.closed;
+ const existing=()=>({cells:[],cost:0});
+ if(fronts.some(q=>isPublic(tile(q.x,q.y))))return existing();
+ for(const q of fronts)if(dirs.some(([dx,dy])=>isPublic(tile(q.x+dx,q.y+dy))))return existing();
+ const costs=new Map(),predecessor=new Map(),open=[];
+ const add=(x,y,from,cost)=>{
+  const t=tile(x,y);if(!t||blocked.has(key(x,y))||t.landSold||t.complexId||t.underConstruction||!(t.type===''||t.type==='tree'))return;
+  if(typeof courtyardAmenityAt==='function'&&courtyardAmenityAt(x,y))return;
+  const k=key(x,y),price=cost+defs.road[1]+(t.type==='tree'?25000:0);
+  if(price>=(costs.get(k)??Infinity))return;
+  costs.set(k,price);predecessor.set(k,from);let i=open.length;open.push({x,y,k,price});
+  while(i>0){const parent=(i-1)>>1;if(open[parent].price<=price)break;open[i]=open[parent];i=parent}open[i]={x,y,k,price};
+ };
+ const take=()=>{
+  const first=open[0],last=open.pop();if(!open.length)return first;
+  let i=0;while(i*2+1<open.length){let j=i*2+1;if(j+1<open.length&&open[j+1].price<open[j].price)j++;if(open[j].price>=last.price)break;open[i]=open[j];i=j}open[i]=last;return first;
+ };
+ for(const q of fronts)for(const [dx,dy] of dirs)add(q.x+dx,q.y+dy,null,0);
+ while(open.length){
+  const q=take();if(q.price!==costs.get(q.k))continue;
+  if(dirs.some(([dx,dy])=>isPublic(tile(q.x+dx,q.y+dy)))){
+   const cells=[];for(let k=q.k;k!==null;k=predecessor.get(k))cells.push({x:k%N,y:Math.floor(k/N)});
+   return {cells:cells.reverse(),cost:q.price};
+  }
+  for(const [dx,dy] of dirs)add(q.x+dx,q.y+dy,q.k,q.price);
+ }
+ return null;
+}
+function planRoadToLot(x,y){
+ if(!tile(x,y))return null;
+ return connected(x,y)?{cells:[],cost:0}:planRoadConnection([{x,y}]);
+}
+function planDealRoad(p,site=p.selectedSite){
+ if(!site)return null;
+ if(p.proposalType!=='residential')return planRoadToLot(site.x,site.y);
+ const cells=residentialFootprint(site,p.houseCount);
+ if(!cells)return null;
+ return planRoadConnection(cells.filter(q=>q.kind==='road'),cells);
+}
+function applyRoadConnection(plan){
+ for(const q of plan.cells){const t=tile(q.x,q.y);game.tiles[q.y*N+q.x]={ground:t.ground,type:'road',level:1,age:0,landSold:false}}
+}
+function roadQuote(plan){return 'Подъездная дорога · '+plan.cells.length+' кл. · '+fmtRub(plan.cost)}
 function getDistricts(){
  const out=[],occupancy=housingOccupancy();for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){let homes=0,businessCount=0,industry=0,services=0,roads=0,occupied=0;
   for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const t=tile(x,y);if(!t||t.closed)continue;if(['village','res'].includes(t.type)){homes++;occupied+=(occupancy.get(y*N+x)||0)}if(business[t.type]||t.type==='shop'||t.type==='com')businessCount++;if(t.type==='ind'||t.type==='farm')industry++;if(['school','clinic','hospital','citypharmacy','university','busstop'].includes(t.type))services++;if(t.type==='road')roads++}
@@ -859,35 +961,94 @@ function renderCityPanels(){
 // Each decision affects attraction for one week. Unanswered offers expire
 // only during active play, so an absence cannot drain reputation.
 function createCityEvent(){
- if(game.currentCityEvent||game.day<(game.nextCityEventDay||5))return;
- const p=cityPressureStats(),pool=[];
- function offer(type,title,description,choices){
-  pool.push({type,title,description:description+' Эффект на комфорт действует 7 дней.',choices:choices.map(([label,money,happy,rep,requires])=>({
+ if(game.currentCityEvent||game.day<(game.nextCityEventDay||5)||game.pop<=0)return;
+ const p=cityPressureStats(),pool=[],homes=housingOccupancy(),districts=new Map();
+ const area=(x,y)=>'Сектор '+(Math.floor(y/8)+1)+'-'+(Math.floor(x/8)+1)+' (участок '+(x+1)+', '+(y+1)+')';
+ const address=i=>area(i%N,Math.floor(i/N));
+ const count={education:0,health:0,pickup:0,market:0};
+ let mainHome=null,busiestDistrict=null,unlinked=null,noise=null,polluted=null,closedTransit=null;
+ let weightedTax=0,popTax=0,delivery=0;
+ const connectedTypes=['res','village','school','university','hospital','clinic','citypharmacy','clinic_private','pharmacy','ozon','wildberries','yandexmarket','post','grocery','minimarket','supermarket','hypermarket','shop','busstop','busdepot','ind','farm','office'];
+ for(let i=0;i<game.tiles.length;i++){
+  const t=game.tiles[i],x=i%N,y=Math.floor(i/N);
+  if(!t?.type||t.underConstruction)continue;
+  const k=t.type,resident=homes.get(i)||0;
+  if(resident){
+   const district=Math.floor(y/8)*Math.ceil(N/8)+Math.floor(x/8);
+   const item=districts.get(district)||{pop:0,i};
+   item.pop+=resident;districts.set(district,item);
+   if(!busiestDistrict||item.pop>busiestDistrict.pop)busiestDistrict=item;
+   if(!mainHome||resident>mainHome.pop)mainHome={i,pop:resident};
+   weightedTax+=resident*cityRate(k);popTax+=resident;
+  }
+  if(t.closed)continue;
+  const linked=connected(x,y);
+  if(!linked&&k!=='busstop'&&connectedTypes.includes(k)&&unlinked===null)unlinked=i;
+  if(k==='busstop'&&!linked&&closedTransit===null)closedTransit=i;
+  if(linked){
+   count.education+=k==='school'?330:k==='university'?1100:0;
+   count.health+=k==='clinic'?360:k==='hospital'?1200:k==='citypharmacy'?100:k==='clinic_private'?100:k==='pharmacy'?40:0;
+   if(['ozon','wildberries','yandexmarket','post'].includes(k))delivery++;
+   if(['shop','grocery','minimarket','supermarket','hypermarket'].includes(k))count.market++;
+  }
+  if(['ind','farm','bar','carwash','gas','restaurant'].includes(k)){
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    if(Math.abs(dx)+Math.abs(dy)>2)continue;
+    const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N||!(homes.get(ny*N+nx)>0))continue;
+    if(['ind','farm'].includes(k)&&polluted===null)polluted=ny*N+nx;
+    else if(!['ind','farm'].includes(k)&&noise===null)noise=ny*N+nx;
+   }
+  }
+ }
+ const homeAddress=address(busiestDistrict?.i??mainHome?.i??Math.floor(N*N/2));
+ // Administrative and temporary measures fit a weekly horizon; none of these
+ // options secretly adds permanent infrastructure or bypasses its real cost.
+ const available=Math.max(0,game.money-Math.max(250000,Math.max(0,-(game.tax-game.upkeep))*3));
+ function offer(type,priority,title,location,description,choices){
+  const affordable=choices.filter(([,money])=>money>=0||-money<=available);
+  if(!affordable.length)return;
+  pool.push({type,priority,title,location,description:location+'. '+description+' Временные меры влияют на комфорт в течение 7 дней.',choices:affordable.map(([label,money,happy,rep,requires])=>({
    label:label+(money?' · '+amountLabel(money):'')+' · комфорт '+(happy>0?'+':'')+happy+' · репутация '+(rep>0?'+':'')+rep,
    money,happy,rep,requires
   }))});
  }
- if(p.congestion>=2)offer('traffic','Пробки на выезде в Девяткино','В утренний час пик жители не успевают к метро.',[
-  ...(p.transit?[['Пустить экспресс',-120000,7,3,'bus']]:[]),
-  ['Нанять перевозчика',-230000,6,2],['Развести смены по времени',-30000,2,1],['Отложить',0,-4,-1]]);
- if(p.pollution>=3)offer('pollution','Пыль с промзоны','Жители просят защитить дворы возле производств.',[
-  ['Установить фильтры',-260000,8,3],['Заказать проверку',-45000,3,1],['Оставить всё как есть',0,-5,-2]]);
- if(game.pop>=60&&!game.tiles.some(t=>['clinic','clinic_private','hospital'].includes(t.type)))
-  offer('health','Очереди на приём','Семьям приходится ездить к врачу в соседний район.',[
-   ['Привезти мобильную клинику',-150000,7,3],['Оплатить проезд',-30000,3,1],['Отложить',0,-3,-1]]);
- if(game.market?.shopNeed>0)offer('shops','За продуктами через весь город','На прилавках не хватает свежих продуктов.',[
-  ['Запустить автолавку',-80000,6,2],['Организовать самовывоз',-15000,3,1],['Отложить',0,-3,-1]]);
- if(game.tiles.some(t=>['grocery','minimarket','supermarket','hypermarket'].includes(t.type)))offer('fair','Районная ярмарка','Фермеры хотят провести выходные в Мурино.',[
-  ['Устроить семейный праздник',-70000,6,3],['Дать место волонтёрам',0,2,1],['Отменить ярмарку',0,0,0]]);
- offer('courtyard','Вечер во дворе','Соседи предложили открыть уличный кинозал.',[
-  ['Арендовать экран',-50000,5,2],['Попросить помощь соседей',0,1,1],['Сохранить тишину',0,0,0]]);
- offer('market','Ночные поставки','Торговцы просят разрешить разгрузку во дворах после полуночи.',[
-  ['Заказать тихие фургоны',-45000,5,2],['Оставить дневной график',0,1,1],['Ввести ночные смены',0,-2,-1]]);
+ if(p.congestion>=2)offer('traffic',9+p.congestion/3,'Опаздываем к метро',homeAddress,'Транспортная нагрузка '+p.congestion+' из 18. Жители просят сократить утренние задержки.',[
+  ...(p.transit?[['Согласовать дополнительные рейсы действующего перевозчика на неделю',-120000,7,3,'bus']]:[]),
+  ['Заказать временный микроавтобус до ближайшего транспорта',-90000,5,2],['Согласовать разные часы начала занятий и смен',0,2,1],['Сообщить, что пока мер не будет',0,-3,-1]]);
+ if(closedTransit!==null||p.busStops>p.transit)offer('transit',10,'Остановка без автобуса',closedTransit!==null?address(closedTransit):homeAddress,'Часть остановок не обслуживается. Нужны автобусный парк и связная дорожная сеть.',[
+  ['Организовать временный подвоз',-55000,5,2],['Опубликовать действующие маршруты и план подключения',0,2,1],['Оставить обращение без решения',0,-3,-1]]);
+ if(unlinked!==null)offer('roads',10,'К дому или организации нет подъезда',address(unlinked),'Один из объектов отключён от дороги. Жители и работники вынуждены идти пешком. Постоянное решение — строительство проезда.',[
+  ['Заказать временное обустройство подхода',-40000,4,2],['Обследовать участок и сообщить срок проектирования',0,2,1],['Отложить',0,-3,-1]]);
+ if(polluted!==null&&p.pollution>=2)offer('pollution',12,'Пыль и запах от производства',address(polluted),'Жильё находится рядом с действующим предприятием. Нужны меры контроля, а в перспективе — безопасное размещение производств.',[
+  ['Заказать замеры воздуха и временное пылеподавление',-70000,6,3],['Провести проверку режима работы предприятия',-20000,4,2],['Запросить план устранения нарушений',0,2,1],['Не реагировать',0,-4,-1]]);
+ if(game.pop>=60&&count.health<game.pop)offer('health',9,'Долгое ожидание записи к врачу',homeAddress,'Расчётная доступность медицины ниже числа жителей. Семьи просят дополнительные приёмные часы.',[
+  ['Согласовать выездной приём медиков на неделю',-85000,6,3],['Организовать направление в ближайшие учреждения',0,2,1],['Отложить',0,-3,-1]]);
+ if(game.pop>=85&&count.education<game.pop)offer('education',9,'Не хватает мест для школьников',homeAddress,'Образовательная инфраструктура рассчитана на '+count.education+' жителей при населении '+Math.floor(game.pop)+'. Нужен постоянный объект.',[
+  ['Временно организовать подвоз к соседней школе',-90000,6,3],['Составить список семей и согласовать смены с действующими школами района',0,2,1],['Отложить',0,-3,-1]]);
+ if(game.market?.shopNeed>0)offer('shops',8,'За покупками далеко от дома',homeAddress,'Городской спрос на товары и услуги пока превышает доступное предложение; особенно неудобно семьям без автомобиля.',[
+  ['Пригласить мобильную торговую точку на неделю',-35000,5,2],['Согласовать временную выдачу заказов у местных магазинов',0,2,1],['Отложить',0,-2,-1]]);
+ if(game.pop>=100&&delivery*120<game.pop)offer('delivery',7,'Очередь за интернет-заказами',homeAddress,'На '+Math.floor(game.pop)+' жителей приходится '+delivery+' доступных пунктов выдачи и почтовых отделений. Местные жители просят расширить выдачу.',[
+  ['Заказать временную выездную выдачу',-30000,5,2],['Обсудить с сетями увеличение часов выдачи и новый филиал',0,2,1],['Отложить',0,-2,-1]]);
+ if(popTax&&weightedTax/popTax>115)offer('taxes',11,'Жители просят объяснить повышение налогов',homeAddress,'Средняя ставка по заселённому жилью — '+Math.round(weightedTax/popTax)+'%. Изменение ставки доступно в налоговой политике.',[
+  ['Провести личные консультации и опубликовать расчёт',-12000,4,2],['Открыть публичное обсуждение ставок и расходов',0,2,1],['Отказать в обсуждении',0,-3,-1]]);
+ if(noise!==null)offer('noise',8,'Шум в жилом дворе',address(noise),'Возле жилого дома действует объект, способный создавать шум при разгрузке или работе в вечернее время.',[
+  ['Заказать замеры и согласовать тихую разгрузку',-20000,5,2],['Согласовать с владельцем дневной график',0,2,1],['Не менять режим',0,-2,-1]]);
+ const occupiedProject=(game.residentialComplexes||[]).find(q=>q.status==='built'&&q.houseCells?.some(c=>homes.get(c.y*N+c.x)>0));
+ if(occupiedProject)offer('courtyard',6,'Обращение собственников нового ЖК',occupiedProject.name||homeAddress,'Соседи просят проверить освещение двора, состояние площадок и график обслуживания.',[
+  ['Провести выездную проверку и временную уборку',-25000,5,3],['Обратиться к управляющей компании и согласовать график работ',0,3,2],['Отложить',0,-2,-1]]);
+ if(count.market&&game.pop>=12)offer('consultation',3,'Собрание жителей района',homeAddress,'Жители хотят согласовать, какие объекты нужны району в первую очередь и куда направлять муниципальные расходы.',[
+  ['Опубликовать проект расходов и провести встречу',0,3,2],['Организовать открытый приём жителей',-15000,5,3],['Отложить обсуждение',0,-1,-1]]);
+ offer('feedback',1,'Приём обращений в мэрии',homeAddress,'Жители просят опубликовать порядок подачи обращений и сроки ответа.',[
+  ['Назначить открытые часы приёма и опубликовать контакты',0,2,2],['Отложить',0,-1,-1]]);
  const last=game.cityEventHistory?.at(-1)?.type;
- const choices=pool.filter(e=>e.type!==last);
- // Specific problems have priority over general neighbourhood events.
- if(choices.length>2)choices.splice(-1);
- game.currentCityEvent={...pickRandom(choices),expiresDay:game.day+5};
+ const recent=new Set((game.cityEventHistory||[]).filter(e=>game.day-e.day<16).map(e=>e.type));
+ const fresh=pool.filter(e=>!recent.has(e.type));
+ const eligible=(fresh.length?fresh:pool.filter(e=>e.type!==last));
+ const ranked=eligible.length?eligible:pool;
+ ranked.sort((a,b)=>b.priority-a.priority||a.type.localeCompare(b.type));
+ if(!ranked.length)return;
+ const {priority,...event}=ranked[0];
+ game.currentCityEvent={...event,expiresDay:game.day+5};
  game.nextCityEventDay=game.day+8;
  notify('Новое обращение · '+game.currentCityEvent.title);
 }
@@ -896,7 +1057,7 @@ function closeCityEvent(choice){
  game.moodUntil=game.day+6;game.moodBoost=choice.happy||0;
  game.reputation=clampCity((game.reputation||0)+(choice.rep||0),0,100);
  game.cityEventHistory=(game.cityEventHistory||[]).slice(-19);
- game.cityEventHistory.push({type:e.type,day:game.day,choice:choice.label});
+ game.cityEventHistory.push({type:e.type,day:game.day,choice:choice.label,...(e.location?{location:e.location}:{})});
  game.currentCityEvent=null;
 }
 function resolveCityEvent(index){
@@ -934,7 +1095,7 @@ function missionAdvice(m){
  if(m.metric==='net'&&market.jobs!=null){
   // If taxes alone cannot close the gap, guide the mayor towards a larger tax base.
   const shortfall=m.target-s.net;
-  if(shortfall>5000&&market.workers>game.jobs&&game.money>=defs.office[1]){
+  if(shortfall>5000&&market.workers>game.jobs&&(isPrivateDevelopment('office')||game.money>=defs.office[1])){
    key='office';hint='Для роста поступлений трудоустрой свободных жителей.';
   }else if(shortfall>0&&market.growth>0){
    key='time';hint='Жильё заселяется. Проверь новый прогноз завтра.';
@@ -974,7 +1135,7 @@ function missionAdvice(m){
   hint=s.busdepot?'Нужны две остановки на одной дорожной сети с автопарком. Подключено: '+(s.servedStops||0)+'.':'Сначала построй автобусный парк у дороги.';
   if(s.busdepot&&s.busstop>=2&&s.route<3){key='road';hint='Соедини автобусный парк и остановки общей дорожной сетью.'}
  }
- if(key==='office'&&m.tool!=='office'&&game.money<defs.office[1]){
+ if(key==='office'&&m.tool!=='office'&&!isPrivateDevelopment('office')&&game.money<defs.office[1]){
   key='proposals';hint='Городу нужны рабочие места. Пригласи инвестора.';
  }
  if(key==='events')hint=game.currentCityEvent?'Проверь новое обращение жителей.':'Дождись обращения и помоги жителям.';
@@ -982,7 +1143,8 @@ function missionAdvice(m){
   key='time';hint=game.paused?'Сними паузу, чтобы получить новые заявки.':'Новые заявки появятся через несколько дней.';
  }
  if(key==='busstop'&&!busStopCapacity().canBuild){key='busdepot';hint='Лимит остановок достигнут. Добавь действующий автопарк: он даст ещё 5 мест.'}
- if(defs[key]&&game.money<defs[key][1]){hint='Нужно '+fmtRub(defs[key][1])+'. Проверь субсидии и доходы.';key='finance'}
+ if(defs[key]&&!isPrivateDevelopment(key)&&game.money<defs[key][1]){hint='Нужно '+fmtRub(defs[key][1])+'. Проверь субсидии и доходы.';key='finance'}
+ if(!developmentAllowed(key)){hint=developmentQuotaError(key);key='road'}
  const active=mode===key&&!!defs[key];
  if(active)hint=key==='road'?'Выбирай соседние клетки для новой улицы.':key==='res'&&m.metric==='homes'&&missionValue(m)===1?'Теперь выбери второй участок у дороги.':'Нажми на подсвеченный участок у дороги.';
  const label=active?'Показать место':key==='time'?(game.paused?'Играть':'Дальше'):toolLabels[key]||nameOf(key);
@@ -1101,6 +1263,8 @@ function stats(){
  document.querySelector('.navrail [data-target="nav-proposals"]').classList.toggle('badge',!!game.proposals?.length);
  document.querySelector('.navrail [data-target="nav-summary"]').classList.toggle('badge',!!game.currentCityEvent);
  if(side.dataset.panel==='nav-summary')renderCityPanels();
+ if(side.dataset.panel==='nav-limits')renderDevelopmentLimits();
+ if(side.dataset.panel==='nav-build')refreshCatalogQuota();
  updateMapControls();
 }
 const taxSelect=document.getElementById('taxObject'),taxSlider=document.getElementById('taxRate');
@@ -1127,7 +1291,7 @@ taxSelect.addEventListener('change',refreshTaxUI);taxSlider.addEventListener('ch
 const tools=document.getElementById('tools');
 const guideTopics=[
  ['Карта','inspect','Как начать и какое задание сейчас?','Нажми на название цели над картой, чтобы узнать условия и награду. Кнопка справа подберёт инструмент. Начни с первого жилого дома рядом с главной улицей, затем построй второй. В журнале открываются главы истории и достижения.'],
- ['Карта','road','Где можно строить?','Выбери инструмент и свободную клетку. Подъезд должен касаться участка стороной, по диагонали дорога не считается. Если закончилась земля у дороги, проложи ответвление от существующей улицы. За расчистку деревьев город платит отдельно.'],
+ ['Карта','road','Где можно строить?','Выбери инструмент и свободную клетку. Подъезд должен касаться участка стороной, по диагонали дорога не считается. Если закончилась земля у дороги, проложи ответвление от существующей улицы. Муниципальная стройка требует оплаты расчистки деревьев; при частной стройке её оплачивает собственник. Если подходящий участок без подъезда, игра может предложить построить соединение с дорожной сетью.'],
  ['Карта','build','Как перемещать карту и менять масштаб?','Тяни карту мышью или одним пальцем. Для приближения крути колесо мыши или разводи два пальца. Кнопки «+» и «−» меняют масштаб. В режиме осмотра нажми на дом или предприятие, чтобы посмотреть данные об объекте. На клавиатуре B открывает стройку, R поворачивает аллею, пробел включает паузу, H открывает справку. Стрелками двигай карту, Home вернёт общий вид.'],
  ['Карта','move','Как перенести здание или отменить действие?','Выбери перенос, затем здание и пустой участок у дороги. Кнопка отмены возвращает последнее действие и связанные с ним награды. Успей до следующего игрового дня. Финансовая операция тоже может закрыть историю отмены.'],
  ['Карта','bulldoze','Что будет при сносе?','Снос стоит денег. Жильцы могут уехать, а предприятия без подъезда перестанут работать. Прежде чем убирать дорогу, проверь соседние дома. Корпуса одного жилого комплекса связаны между собой.'],
@@ -1139,9 +1303,10 @@ const guideTopics=[
  ['Жители','school','Зачем нужны школы и больницы?','Школа рассчитана на 330 жителей, университет на 1 100. Поликлиника обслуживает 360 жителей, городская аптека 100, районная больница 1 200. Обслуживание зданий оплачивается каждый день.'],
  ['Жители','events','Как вернуть доверие и репутацию?','Выполняй задания и выбирай решения в обращениях жителей. У каждого запроса есть срок ответа. Пропущенный срок снижает доверие. Смотри, во что обойдётся решение и как оно скажется на городе.'],
  ['Бизнес','work','Почему на предприятии мало работников?','Вакансия ещё не означает, что на неё найдётся сотрудник. Проверь число трудоспособных жителей, подъезды, покупателей и налоги. Магазины одной категории делят спрос. Офисы и промышленность меньше зависят от покупателей.'],
- ['Бизнес','com','Что такое коммерческая зона?','Это площадка под будущий бизнес. Если рядом дорога и в городе от 16 жителей, через пять игровых дней на ней появится предприятие. Чтобы сразу выбрать специализацию, построй конкретный магазин или кафе.'],
+ ['Бизнес','com','Что такое коммерческая зона?','Это площадка под будущий бизнес. Она занимает место в лимите застройки. При наличии дороги, населения, спроса и доступного лимита на участке постепенно появится предприятие. Для конкретной специализации выбери магазин или кафе.'],
+ ['Бизнес','developmentLimits','Почему нельзя построить ещё кафе, магазин или ПВЗ?','Открой Строить → Лимиты застройки. График показывает занятые и доступные места по категориям. Развивай дороги и жильё, привлекай население. Следующее доступное место зависит от условий конкретной категории. Лимит применим и к предложениям инвесторов.'],
  ['Бизнес','proposals','Как заключить сделку с инвестором?','Выбери предложение, согласуй сумму и укажи свободное место на карте. Проверь условия перед подтверждением. Для филиала нужна одна непроданная клетка у дороги. Для жилого комплекса оставь площадку 5 × 5. Заселение начнётся после сдачи домов.'],
- ['Бюджет','finance','Куда уходят деньги и как выйти в плюс?','В бюджете сравни прогноз на день и историю. Жильё и работающие предприятия приносят налоги. Дороги, службы и кредиты требуют ежедневных выплат. Строительство, награды и субсидии меняют казну разово. Для устойчивого дохода нужны рабочие места и жители.'],
+ ['Бюджет','finance','Куда уходят деньги и как выйти в плюс?','В бюджете сравни прогноз на день и историю. Жильё и работающие предприятия приносят налоги. Дороги, службы и кредиты требуют ежедневных выплат. За частную застройку на непроданной земле город получает разовую плату; при повторном строительстве на проданном участке выплаты нет. Муниципальное строительство оплачивает город. Разовые продажи земли, награды и субсидии не входят в ежедневный прогноз.'],
  ['Бюджет','tax','Как настроить налоги?','Выбери тип объекта и измени ставку. 100% означает базовую ставку. Слишком высокая нагрузка снижает счастье и сдерживает найм. Перед повышением посмотри, сколько работников уже занято на предприятиях.'],
  ['Бюджет','services','Что делать, если денег совсем нет?','Открой школу, депо или больницу на карте и приостанови работу. Содержание перестанет списываться, но жители временно лишатся услуги. Вернуть её можно там же. Ещё проверь субсидии и предложения инвесторов.'],
  ['Бюджет','loans','Что выбрать, кредит или субсидию?','Субсидию возвращать не нужно. Доступно три выплаты за игровой год. Кредит на 180 дней придётся возвращать с процентами. Проверь платёж в бюджете. Долг можно погасить досрочно.'],
@@ -1353,7 +1518,7 @@ function residentialSiteIssue(x,y,houseCount=6){
  if(x<2||y<2||x>=N-2||y>=N-2)return 'bounds';
  for(const cell of residentialLayout(houseCount)){
   const t=tile(x+cell.dx,y+cell.dy);
-  if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad))))return 'occupied';
+  if(!t||t.complexId||(t.landSold&&t.type!=='road')||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad))))return 'occupied';
  }
  return null;
 }
@@ -1405,6 +1570,12 @@ function makePrivateProposal(){
   const alternatives=Object.keys(business).filter(k=>!existingTypes.has(k));
   if(alternatives.length)entry=portfolioEntry(company,pickRandom(alternatives));
  }
+ if(!developmentAllowed(entry.type)){
+  const quota=developmentLimits();
+  const alternatives=Object.keys(business).filter(k=>quota.some(q=>q.id===developmentCategory(k)&&q.remaining>0));
+  if(!alternatives.length)return null;
+  entry=portfolioEntry(company,pickRandom(alternatives));
+ }
  const recommended=landPrice(entry.type),offer=Math.round(recommended*(.86+Math.random()*.07));
  return {id:privateId('offer'),proposalType:'business',kind:'Коммерческая сеть',companyId:company.id,companyName:company.name,buildType:entry.type,brandName:entry.brand,branchName:entry.brand+' · филиал '+(entry.branches+1),offer,recommended,maxPrice:Math.round(recommended*(1.5+Math.random()*.2)),createdDay:game.day||1,phase:'pending'};
 }
@@ -1425,10 +1596,10 @@ function renderProposals(){
    const home=p.proposalType==='residential',name=escapeProposalText(p.companyName||'Частная компания');
    const title=escapeProposalText(home?p.projectName:p.brandName||nameOf(p.buildType));
    const price=Number(p.mayorPrice??p.recommended??p.offer);
-   const site=p.selectedSite;
+   const site=p.selectedSite,roadPlan=site?planDealRoad(p,site):null;
    const details=home
-    ?Math.floor(p.houseCount)+' корп. · до '+Math.floor(p.totalCapacity)+' жителей. Нужен участок 5 × 5. Подведи дорогу к проездам ЖК для заселения. Срок '+(10+Math.floor(p.houseCount*1.5))+' дн.'
-    :escapeProposalText(nameOf(p.buildType))+' · до '+jobCapacity({type:p.buildType})+' рабочих мест. Выбери участок у дороги.';
+    ?Math.floor(p.houseCount)+' корп. · до '+Math.floor(p.totalCapacity)+' жителей. Нужен участок 5 × 5. При необходимости игра предложит подъездную дорогу. Срок '+(10+Math.floor(p.houseCount*1.5))+' дн.'
+    :escapeProposalText(nameOf(p.buildType))+' · до '+jobCapacity({type:p.buildType})+' рабочих мест. Если подъезда нет, рассчитаем дорогу.';
    return '<section class="proposalCard" data-proposal-card="'+p.id+'" style="border-top:1px solid #ffffff26;padding:12px 0;display:grid;gap:8px;overflow-wrap:anywhere">'+
     '<div><b>'+title+'</b><br><small>'+name+' · день '+Math.floor(p.createdDay||1)+'</small></div>'+
     '<div>'+details+'</div><label>Доход от продажи земли'+
@@ -1437,7 +1608,7 @@ function renderProposals(){
      '<option value="'+Math.round(n)+'" '+(n===price?'selected':'')+'>'+label+' · '+fmtRub(n)+'</option>').join('')+
     '</select></label>'+
     (p.priceError?'<small>'+escapeProposalText(p.priceError)+'</small>':'')+
-    (site?'<b>Участок '+(Number(site.x)+1)+' · '+(Number(site.y)+1)+'</b><button data-finalize-proposal="'+p.id+'">Подтвердить сделку</button>':'')+
+    (site?'<b>Участок '+(Number(site.x)+1)+' · '+(Number(site.y)+1)+'</b>'+(roadPlan?(roadPlan.cost?'<small>'+roadQuote(roadPlan)+'</small>':'<small>Подъезд есть</small>'):'<small>Нет маршрута до дороги без сноса.</small>')+'<button data-finalize-proposal="'+p.id+'">Подтвердить сделку</button>':'')+
     '<div style="display:flex;gap:6px;flex-wrap:wrap"><button style="flex:1" data-start-placement="'+p.id+'">'+(site?'Сменить место':'Выбрать место')+'</button>'+
     '<button data-reject-proposal="'+p.id+'">Отклонить</button></div></section>';
   }).join('');
@@ -1461,7 +1632,7 @@ function beginDeal(p){
  if(p.proposalType==='residential'){
   const total=residentialCenters(p.houseCount).total;
   notify(total?'Веди пальцем по карте для предпросмотра 5 × 5. Затем нажми «Выбрать участок». Два пальца двигают карту.':'Нет свободной территории 5 × 5. Освободи участок или расширь город.');
- }else notify('Выбери свободный участок у дороги.');
+ }else notify('Выбери свободный участок. При отсутствии подъезда рассчитаем дорогу.');
  renderProposals();render();
 }
 function rejectProposal(id){
@@ -1479,10 +1650,11 @@ function chooseDealSite(x,y){
   p.selectedSite={x,y};
  }else{
   const t=tile(x,y);
-  if(!connected(x,y)){notify('Выбери участок рядом с дорогой');return true}
   if(!t||t.landSold||!(t.type===''||t.type==='tree')){notify('Для филиала нужна свободная непроданная клетка.');return true}
   p.selectedSite={x,y};
  }
+ const roadPlan=planDealRoad(p,p.selectedSite);
+ if(!roadPlan){p.selectedSite=null;notify('Не удалось проложить подъезд без сноса зданий. Выбери другое место.');return true}
  p.priceError='';p.phase='review';activeDealId=null;updateMapControls();
  renderProposals();render();openPanel('nav-proposals');
  requestAnimationFrame(()=>document.querySelector('[data-proposal-card="'+p.id+'"]')?.scrollIntoView({block:'nearest'}));
@@ -1522,14 +1694,20 @@ function finalizeDeal(id=activeDealId){
   if(!company){notify('Не найден застройщик. Обнови список предложений.');return}
  }else{
   target=tile(p.selectedSite.x,p.selectedSite.y);
-  if(!target||target.landSold||!connected(p.selectedSite.x,p.selectedSite.y)||!(target.type===''||target.type==='tree')){notify('Участок под филиал занят. Выбери другое место.');return}
+  if(!target||target.landSold||!(target.type===''||target.type==='tree')){notify('Участок под филиал занят. Выбери другое место.');return}
   company=game.privateCompanies.businesses.find(c=>c.id===p.companyId);
   if(!company){notify('Не найдена карточка организации. Обнови список предложений.');return}
   if(!business[p.buildType]){notify('Неизвестный тип бизнеса в предложении.');return}
+  if(!developmentAllowed(p.buildType)){notify(developmentQuotaError(p.buildType));return}
   entry=portfolioEntry(company,p.buildType);
  }
+ const roadPlan=planDealRoad(p,p.selectedSite);
+ if(!roadPlan){notify('Подъезд к участку больше нельзя проложить. Выбери другое место.');return}
+ if(game.money<roadPlan.cost){notify('Не хватает средств на подъезд: '+roadQuote(roadPlan));return}
+ if(roadPlan.cost&&!confirm(roadQuote(roadPlan)+'\nПродажа земли: +'+fmtRub(price)+'\nИтого: '+(price-roadPlan.cost>=0?'+':'−')+fmtRub(Math.abs(price-roadPlan.cost))+'\nПодтвердить сделку и построить дорогу?'))return;
  pushUndo('Сделка с частной компанией');
- game.money+=price;
+ applyRoadConnection(roadPlan);
+ game.money+=price-roadPlan.cost;
  game.reputation=clampCity(game.reputation+dealReputation(p,price),0,100);
  if(p.proposalType==='residential'){
   const complexId=privateId('complex');
@@ -1544,11 +1722,11 @@ function finalizeDeal(id=activeDealId){
     const level=levels[cell.houseIndex]||3;
     Object.assign(t,{type:'res',level,age:0,landSold:true,complexId,complexName:complex.name,developerId:p.companyId,developerName:p.companyName,modelVariant:Math.floor(Math.random()*6),houseIndex:cell.houseIndex,underConstruction:true});
    }else if(cell.kind==='road'){
-    if(t.type!=='road'){t.type='road';t.privateComplexRoad=true;t.complexId=complexId;t.complexName=complex.name}
+    if(t.type!=='road'){t.type='road';t.privateComplexRoad=true;t.complexId=complexId;t.complexName=complex.name;t.landSold=true}
     else if(t.privateComplexRoad){t.complexId=complexId;t.complexName=complex.name}
     t.level=1;
-   }else if(t.type===''){
-    t.type='tree';t.complexId=complexId;
+   }else if(t.type===''||t.type==='tree'){
+    t.type='tree';t.complexId=complexId;t.landSold=true;
    }
   }
  }else{
@@ -1561,7 +1739,7 @@ function finalizeDeal(id=activeDealId){
  if(activeDealId===p.id)activeDealId=null;
  game.dealsClosed=(game.dealsClosed||0)+1;
  refreshPedestrianRoutes();daily(true);renderProposals();
- notify((p.proposalType==='residential'?'Строительство началось':'Филиал открыт')+' · в бюджет '+fmtRub(price));
+ notify((p.proposalType==='residential'?'Строительство началось':'Филиал открыт')+' · в бюджет '+fmtRub(price)+(roadPlan.cost?' · дорога −'+fmtRub(roadPlan.cost):''));
 }
 function currentDebt(){return (game.loans||[]).reduce((sum,l)=>sum+l.balance,0)}
 function availableCredit(){
@@ -1654,6 +1832,10 @@ const effectNames={money:'Деньги',pop:'Жители',jobs:'Рабочие 
 // Private developers buy municipal land; the city receives a one-time land-sale payment.
 function isMunicipalObject(key){return ['road','busstop','busdepot','school','university','clinic','hospital','citypharmacy'].includes(key)}
 function isPrivateDevelopment(key){return !isMunicipalObject(key)&&(key==='res'||key==='com'||key==='ind'||!!business[key])}
+function privateLandRevenue(key,t){
+ if(!isPrivateDevelopment(key)||t?.landSold||t?.complexId)return 0;
+ return Math.round((defs[key]?.[1]||0)*.20/1000)*1000;
+}
 function landPrice(key){
  // Base prices for standard municipal plots.
  if(key==='res')return 450000;
@@ -1662,6 +1844,35 @@ function landPrice(key){
  const buildCost=(defs[key]||['',0])[1]||0;
  // Commercial investors pay 35% of the planned building cost, with a ₽350k floor.
  return Math.max(350000,Math.round(buildCost*.35/10000)*10000);
+}
+function buildingCashChange(key,t=null){
+ const privatePlot=isPrivateDevelopment(key);
+ const clearing=isMunicipalObject(key)&&t?.type==='tree'?25000:0;
+ const nominal=privatePlot?privateLandRevenue(key,t||undefined):-(defs[key]?.[1]||0)-clearing;
+ const cash=Number.isFinite(nominal)?nominal:0;
+ return {privatePlot,cash,caption:privatePlot?(cash>0?'+'+fmtRub(cash):'Без выплаты'):(cash<0?(key==='alley'?'от −':'−')+fmtRub(-cash):''),
+  detail:privatePlot?((t?.landSold||t?.complexId)?'Участок уже продан: повторной платы за землю нет.':'Разовый доход от продажи непроданной земли. Не ежедневный налог.'):cash<0?'Разовый расход городского бюджета.'+(clearing?' Включает 25 000 ₽ за расчистку.':''):''};
+}
+function developmentLimitMarkup(limits){
+ const esc=escapeProposalText;
+ return limits.map(row=>{
+  const used=Math.max(0,Number(row.used)||0),limit=Math.max(0,Number(row.limit)||0),remaining=Math.max(0,Number(row.remaining)||0);
+  const pct=limit?Math.min(100,used/limit*100):used?100:0;
+  return '<article class="limitRow '+(remaining?'':'limitFull')+'"><div class="limitHead"><b>'+esc(row.label)+'</b><strong>'+used+' / '+limit+'</strong></div>'+
+   '<div class="limitTrack" role="meter" aria-label="'+esc(row.label)+'" aria-valuemin="0" aria-valuemax="'+Math.max(1,limit)+'" aria-valuenow="'+Math.min(used,Math.max(1,limit))+'" aria-valuetext="'+used+' из '+limit+'"><div style="width:'+pct+'%"></div></div>'+
+   '<div class="limitFoot"><span class="limitStatus">'+(remaining?'Свободно: '+remaining:used>limit?'Лимит превышен':'Лимит исчерпан')+'</span><span>'+esc(row.hint||'')+'</span></div></article>';
+ }).join('');
+}
+function renderDevelopmentLimits(){
+ const panel=document.getElementById('developmentLimitsPanel');if(!panel)return;
+ const limits=developmentLimits();panel.innerHTML=developmentLimitMarkup(limits);
+}
+function refreshCatalogQuota(){
+ document.querySelectorAll('.catalog button[data-key]').forEach(button=>{
+  const quota=developmentQuota(button.dataset.key),label=button.querySelector('.catalogQuota');
+  if(!label)return;label.hidden=!quota;label.textContent=quota?quota.used+'/'+quota.limit+(quota.remaining?' · доступно '+quota.remaining:' · лимит'):'';
+  button.dataset.quotaFull=quota&&!quota.remaining?'true':'false';
+ });
 }
 function effectData(key){
  const notes={
@@ -1684,7 +1895,7 @@ function effectData(key){
   office:'Деловой центр нанимает работников независимо от местного покупательского спроса.'
  };
  const privateJobs=jobCapacity({type:key,level:1});
- return {money:-(defs[key]?.[1]||0),pop:key==='res'?16:0,jobs:publicJobs[key]||privateJobs,
+ return {money:buildingCashChange(key).cash,pop:key==='res'?16:0,jobs:publicJobs[key]||privateJobs,
   rep:0,life:0,happy:0,upkeep:key==='alley'?cityCosts.road*5:cityCosts[key]||0,
   tax:key==='res'?Math.round(180*16*cityRate(key)/100):payrollTax(privateJobs,cityRate(key)),
   extra:notes[key]||'Доход зависит от числа сотрудников. Конкуренты делят покупателей. Без подъезда бизнес не работает.'};
@@ -1692,18 +1903,21 @@ function effectData(key){
 function nameOf(key){
  return ({park:'Озеленённый участок',tree:'Дерево',village:'Деревенский дом',farm:'Ферма',shop:'Сельпо'})[key]||defs[key]?.[0]?.replace(/^[^А-ЯЁA-Za-z]+/u,'')||'Свободная земля';
 }
-function showEffects(key){
- const e=effectData(key);
+function showEffects(key,t=null){
+ const e=effectData(key),flow=buildingCashChange(key,t),quota=developmentQuota(key);
  document.getElementById('effectTitle').textContent=nameOf(key);
- document.getElementById('effectCost').textContent=(key==='alley'?'От ':'')+fmtRub(defs[key]?.[1]||0);
+ const cost=document.getElementById('effectCost');cost.textContent=(flow.privatePlot?'В казну · ':flow.cash<0?'Из казны · ':'')+flow.caption;
+ cost.classList.toggle('cashIncome',flow.privatePlot&&flow.cash>0);cost.classList.toggle('cashExpense',flow.cash<0);
  document.getElementById('effectDetails').innerHTML=[
+  flow.detail,quota&&('Лимит категории · '+quota.used+' из '+quota.limit+' · '+(quota.remaining?'доступно '+quota.remaining:'лимит исчерпан')),quota&&quota.hint,
   e.pop&&'Мест для жителей · '+e.pop,e.jobs&&'Рабочих мест · до '+e.jobs,
   e.tax&&'Налоги при полной загрузке · до '+fmtRub(e.tax)+'/день',
   e.upkeep&&'Содержание · '+fmtRub(e.upkeep)+'/день',e.extra
- ].filter(Boolean).map(s=>'<p>'+s+'</p>').join('');
+ ].filter(Boolean).map(s=>'<p>'+escapeProposalText(s)+'</p>').join('');
 }
 function inspectLot(x,y,t){
  const title=document.getElementById('effectTitle'),cost=document.getElementById('effectCost'),details=document.getElementById('effectDetails');
+ cost.classList.remove('cashIncome','cashExpense');
  const k=t.type,access=connected(x,y),housing=['res','village'].includes(k),jobs=jobCapacity(t)||publicJobs[k]||0;
  title.textContent=t.promenade?'Аллея':nameOf(k);
  cost.textContent=(t.closed?'Приостановлено · ':'')+'Участок '+(x+1)+' · '+(y+1)+(t.underConstruction?'  /  Строится':'');
@@ -1723,7 +1937,8 @@ function inspectLot(x,y,t){
   lines.push('Озеленение осталось от прежней версии. Не требует расходов и не влияет на задачи.');
  }else if(!k||k==='tree'){
   lines.push(access?'Есть подъезд. Здесь можно строить.':'Сначала подведи дорогу.');
-  if(k)lines.push('При застройке вырубка обойдётся в 25 000 ₽.');
+  if(k)lines.push('При муниципальной стройке вырубка стоит 25 000 ₽; при частной расчистку оплачивает собственник.');
+  if(t.landSold)lines.push('Земля уже продана: при новой частной застройке повторного дохода от участка не будет.');
  }else if(k==='road'){
   lines.push(t.privateComplexRoad&&!t.complexRoadOpen?'Внутренний проезд ЖК закрыт':'Открыта для движения');
  }else{
@@ -1778,8 +1993,9 @@ function focusCell(x,y){
 }
 function addTool(key){
  const b=document.createElement('button');b.dataset.key=key;b.classList.toggle('active',mode===key);
- const name=nameOf(key),price=defs[key][1],e=effectData(key);
- b.innerHTML='<span>'+name+'</span><b>'+(price?(key==='alley'?'от ':'')+fmtRub(price):'')+'</b>';
+ const name=nameOf(key),flow=buildingCashChange(key),e=effectData(key),quota=developmentQuota(key);
+ b.dataset.quotaFull=quota&&!quota.remaining?'true':'false';
+ b.innerHTML='<span>'+name+'</span><b class="'+(flow.privatePlot?'cashIncome':flow.cash<0?'cashExpense':'')+'">'+flow.caption+'</b><small class="catalogQuota" '+(quota?'':'hidden')+'>'+(quota?quota.used+'/'+quota.limit+(quota.remaining?' · доступно '+quota.remaining:' · лимит'):'')+'</small>';
  if(!['inspect','clearTree','bulldoze','move','road','alley'].includes(key)){
   const icon=document.createElement('canvas');icon.width=116;icon.height=104;b.prepend(icon);
   const sprite=objectSprite({type:key,level:1},0,0);
@@ -2525,15 +2741,15 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
  const branch=deal&&!residential?deal:null;
  // For residential deals draw only the active 5×5 footprint in render(), not a map-wide grid.
  if(mode!=='inspect'||branch){
-  ctx.beginPath();const remove=mode==='bulldoze'||mode==='clearTree',busQuotaOK=mode!=='busstop'||busStopCapacity().canBuild;
+  ctx.beginPath();const remove=mode==='bulldoze'||mode==='clearTree',busQuotaOK=mode!=='busstop'||busStopCapacity().canBuild,developmentOK=developmentAllowed(branch?deal.buildType:mode);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
    const p=iso(x,y);if(!visible(p.x,p.y))continue;
    const t=tile(x,y);
    const access=connected(x,y);
-   const allowed=branch?access&&!t.landSold&&(!t.type||t.type==='tree'):mode==='bulldoze'?!!t.type&&(!t.complexId||t.type==='tree'):mode==='clearTree'?t.type==='tree':
+   const allowed=branch?developmentOK&&access&&!t.landSold&&(!t.type||t.type==='tree'):mode==='bulldoze'?!!t.type&&(!t.complexId||t.type==='tree'):mode==='clearTree'?t.type==='tree':
     mode==='move'?(moveSource?!t.type&&access:!!t.type&&t.type!=='road'&&t.type!=='tree'&&!t.complexId):
     (!t.type||t.type==='tree'||(mode==='alley'&&t.type==='road'))&&
-    (mode==='road'||mode==='alley'||access)&&busQuotaOK;
+    (mode==='road'||mode==='alley'||access)&&busQuotaOK&&developmentOK;
    ctx.moveTo(p.x,p.y+2);ctx.lineTo(p.x+36,p.y+20);ctx.lineTo(p.x,p.y+38);ctx.lineTo(p.x-36,p.y+20);ctx.closePath();
    if(allowed)poly([[p.x,p.y+2],[p.x+36,p.y+20],[p.x,p.y+38],[p.x-36,p.y+20]],remove?'#db603262':access?'#81eed678':'#d7f8af42',remove?'#e78767':access?'#077e69':'#eafbcb');
    else if(!t.type){ctx.strokeStyle='#346e6728';ctx.lineWidth=.6;ctx.stroke()}
@@ -2692,8 +2908,8 @@ function render(){
   }else {
    const t=tile(hover.x,hover.y);
    const blocked=mode!=='inspect'&&!remove&&mode!=='move'&&
-    ((t?.type&&t.type!=='tree')||(mode!=='road'&&!connected(hover.x,hover.y))||(mode==='busstop'&&!busStopCapacity().canBuild));
-   mark(hover.x,hover.y,blocked||remove?'#ef5d41':'#fff3b0');
+    ((t?.type&&t.type!=='tree')||(mode==='busstop'&&!busStopCapacity().canBuild)||!developmentAllowed(mode));
+   mark(hover.x,hover.y,blocked||remove?'#ef5d41':mode!=='inspect'&&mode!=='road'&&!connected(hover.x,hover.y)?'#f2bf6a':'#fff3b0');
    if(t&&!t.type&&!blocked&&mode!=='inspect'&&!remove&&mode!=='move'&&mode!=='road'){
     const p=iso(hover.x,hover.y),ghost=objectSprite({type:mode,level:1},hover.x,hover.y);
     ctx.save();ctx.globalAlpha=.6;ctx.drawImage(ghost.canvas,p.x-40,p.y+40-ghost.h,80,ghost.h);ctx.restore();
@@ -2707,7 +2923,7 @@ document.getElementById('districtOverlayToggle')?.addEventListener('click',()=>{
  b.textContent=showDistrictOverlay?'Скрыть районы':'Показать районы';b.setAttribute('aria-pressed',String(showDistrictOverlay));render()
 });
 
-function pick(mx,my){if(!activeDealId&&mode==='inspect'&&typeof pickObject==='function'){const lot=pickObject(mx,my);if(lot)return lot}let u=(mx-c.width/2-shiftX*pixelRatio)/(pixelRatio*zoom),v=(my-c.height/2+(N*TH/2)*pixelRatio*zoom-shiftY*pixelRatio)/(pixelRatio*zoom);let a=v/TH+u/TW,b=v/TH-u/TW;let x=Math.floor(a),y=Math.floor(b);return x>=0&&y>=0&&x<N&&y<N?{x,y}:null}function act(x,y){if(telegramLoading){notify('Подключаю облачный город. Подожди немного.');return}let t=tile(x,y);if(!t)return;if(mode==='move'){if(!moveSource){if(!t.type||t.type==='tree'||t.type==='road'){notify('Выбери построенный объект для переноса');return}if(t.complexId){notify('Корпуса и внутренние дороги ЖК перемещаются только в составе комплекса');return}moveSource={x,y,type:t.type,level:t.level,age:t.age};updateMapControls();notify('Объект выбран. Теперь укажи свободную клетку назначения');return}if(x===moveSource.x&&y===moveSource.y){moveSource=null;updateMapControls();notify('Перенос отменён');return}if(t.type){notify('Клетка занята. Выбери свободное место');return}if(!connected(x,y)){notify('Для переноса сначала подведи дорогу к новому участку');return}if(game.money<150000){notify('Не хватает 150 000 ₽ на перенос');return}const src=tile(moveSource.x,moveSource.y);if(!src||src.type!==moveSource.type){selectTool('move');notify('Выбери здание заново');return}pushUndo('Перенос объекта');game.tiles[y*N+x]={...src,ground:t.ground,landSold:!!(t.landSold||src.landSold)};game.tiles[moveSource.y*N+moveSource.x]={ground:src.ground,type:'',level:0,age:0,landSold:!!src.landSold};game.money-=150000;moveSource=null;refreshPedestrianRoutes();daily(true);notify('Объект перенесён за 150 000 ₽');return}if(mode==='inspect'){inspectLot(x,y,t);return}
+function pick(mx,my){if(!activeDealId&&mode==='inspect'&&typeof pickObject==='function'){const lot=pickObject(mx,my);if(lot)return lot}let u=(mx-c.width/2-shiftX*pixelRatio)/(pixelRatio*zoom),v=(my-c.height/2+(N*TH/2)*pixelRatio*zoom-shiftY*pixelRatio)/(pixelRatio*zoom);let a=v/TH+u/TW,b=v/TH-u/TW;let x=Math.floor(a),y=Math.floor(b);return x>=0&&y>=0&&x<N&&y<N?{x,y}:null}function act(x,y){if(telegramLoading){notify('Подключаю облачный город. Подожди немного.');return}let t=tile(x,y);if(!t)return;if(mode==='move'){if(!moveSource){if(!t.type||t.type==='tree'||t.type==='road'){notify('Выбери построенный объект для переноса');return}if(t.complexId){notify('Корпуса и внутренние дороги ЖК перемещаются только в составе комплекса');return}moveSource={x,y,type:t.type,level:t.level,age:t.age};updateMapControls();notify('Объект выбран. Теперь укажи свободную клетку назначения');return}if(x===moveSource.x&&y===moveSource.y){moveSource=null;updateMapControls();notify('Перенос отменён');return}if(t.type){notify('Клетка занята. Выбери свободное место');return}if(!connected(x,y)){notify('Для переноса сначала подведи дорогу к новому участку');return}if(game.money<150000){notify('Не хватает 150 000 ₽ на перенос');return}const src=tile(moveSource.x,moveSource.y);if(!src||src.type!==moveSource.type){selectTool('move');notify('Выбери здание заново');return}pushUndo('Перенос объекта');game.tiles[y*N+x]={...src,ground:t.ground,landSold:!!(t.landSold||src.landSold||isPrivateDevelopment(src.type)||['farm','shop','village'].includes(src.type))};game.tiles[moveSource.y*N+moveSource.x]={ground:src.ground,type:'',level:0,age:0,landSold:!!(src.landSold||isPrivateDevelopment(src.type)||['farm','shop','village'].includes(src.type))};game.money-=150000;moveSource=null;refreshPedestrianRoutes();daily(true);notify('Объект перенесён за 150 000 ₽');return}if(mode==='inspect'){inspectLot(x,y,t);return}
 if(mode==='alley'){
  const cells=[];
  const dx=alleyRotation===0?1:0,dy=alleyRotation===0?0:1;
@@ -2731,18 +2947,27 @@ if(mode==='alley'){
  for(const q of cells){const t=tile(q.x,q.y);if(t&&!t.type){t.type=q.type;t.level=1;t.age=0;if(q.type==='road'&&q.x===x&&q.y===y)t.promenade=true}}
  t.promenade=true;game.parkways=(game.parkways||0)+1;
  refreshPedestrianRoutes();daily(true);notify('Аллея построена '+(alleyRotation===0?'горизонтально':'вертикально')+': дорожка, деревья через клетку и свободные места под бизнес');return
-}if(mode==='clearTree'){if(t.type!=='tree'){notify('На этой клетке нет дерева');return}if(game.money<25000){notify('Не хватает 25 000 ₽ на вырубку');return}pushUndo('Вырубка дерева');game.money-=25000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};notify('Дерево вырублено. Участок свободен');daily(true);return}if(mode==='bulldoze'){if(!t.type){notify('Тут нечего сносить');return}if(game.money<80000){notify('Не хватает денег');return}if(t.complexId&&t.type!=='tree'){notify('Отдельные корпуса и внутренние дороги ЖК нельзя сносить');return}if(!confirm('Снести «'+nameOf(t.type)+'» за 80 000 ₽?'+(capacity(t)?' Здесь живут '+residentsAt(x,y)+' чел.':'')))return;
+}if(mode==='clearTree'){if(t.type!=='tree'){notify('На этой клетке нет дерева');return}if(game.money<25000){notify('Не хватает 25 000 ₽ на вырубку');return}pushUndo('Вырубка дерева');game.money-=25000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||t.complexId||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};notify('Дерево вырублено. Участок свободен');daily(true);return}if(mode==='bulldoze'){if(!t.type){notify('Тут нечего сносить');return}if(game.money<80000){notify('Не хватает денег');return}if(t.complexId&&t.type!=='tree'){notify('Отдельные корпуса и внутренние дороги ЖК нельзя сносить');return}if(!confirm('Снести «'+nameOf(t.type)+'» за 80 000 ₽?'+(capacity(t)?' Здесь живут '+residentsAt(x,y)+' чел.':'')))return;
  pushUndo('Снос объекта');
- if(t.promenade)game.parkways=Math.max(0,(game.parkways||0)-1);if(['village','res'].includes(t.type)){let lost=Math.min(game.pop,residentsAt(x,y));game.pop-=lost;notify('Снесено жильё. '+lost+' жителей ищут новый дом.')}else notify('Участок расчищен');game.money-=80000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};refreshPedestrianRoutes();daily(true);return}if(!Object.hasOwn(defs,mode))return;if(mode==='busstop'&&!busStopCapacity().canBuild){notify(busStopCapacityText());return}if(mode!=='road'&&!connected(x,y)){notify('Сначала подведи дорогу вплотную к участку');return}
+ if(t.promenade)game.parkways=Math.max(0,(game.parkways||0)-1);if(['village','res'].includes(t.type)){let lost=Math.min(game.pop,residentsAt(x,y));game.pop-=lost;notify('Снесено жильё. '+lost+' жителей ищут новый дом.')}else notify('Участок расчищен');game.money-=80000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||t.complexId||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};refreshPedestrianRoutes();daily(true);return}if(!Object.hasOwn(defs,mode))return;if(mode==='busstop'&&!busStopCapacity().canBuild){notify(busStopCapacityText());return}if(!developmentAllowed(mode)){notify(developmentQuotaError(mode));return}
  if(t.type&&t.type!=='tree'){notify('Участок занят. Выбери свободный.');return}
- const cost=defs[mode][1]+(t.type==='tree'?25000:0);
- if(game.money<cost){notify('Не хватает '+fmtRub(cost-game.money)+' · проверь бюджет и субсидии');return}
- if((t.type==='tree'||cost>=2000000)&&!confirm(nameOf(mode)+' · '+fmtRub(cost)+(t.type==='tree'?' с вырубкой дерева':'')+'. Построить?'))return;
+ const privateBuild=isPrivateDevelopment(mode);
+ const objectCost=privateBuild?0:defs[mode][1]+(t.type==='tree'?25000:0);
+ const revenue=privateLandRevenue(mode,t);
+ const roadPlan=mode==='road'||connected(x,y)?{cells:[],cost:0}:planRoadToLot(x,y);
+ if(!roadPlan){notify('Не удалось проложить дорогу до участка без сноса зданий. Выбери другое место.');return}
+ const cost=objectCost+roadPlan.cost;
+ if(game.money<cost){notify('Не хватает '+fmtRub(cost-game.money)+(roadPlan.cost?' · '+roadQuote(roadPlan):'')+' · проверь бюджет.');return}
+ if(roadPlan.cost){
+  const detail=privateBuild?'Продажа земли: +'+fmtRub(revenue):'Строительство объекта: −'+fmtRub(objectCost);
+  if(!confirm(nameOf(mode)+'\n'+roadQuote(roadPlan)+'\n'+detail+'\nИтого для бюджета: '+(revenue-cost>=0?'+':'−')+fmtRub(Math.abs(revenue-cost))+'\nПроложить дорогу и построить объект?'))return;
+ }else if(!privateBuild&&(t.type==='tree'||cost>=2000000)&&!confirm(nameOf(mode)+' · '+fmtRub(cost)+(t.type==='tree'?' с вырубкой дерева':'')+'. Построить?'))return;
  const before=game.storyStage;
- pushUndo(nameOf(mode));
- game.money-=cost;
+ pushUndo(nameOf(mode)+(roadPlan.cost?' и подъездная дорога':''));
+ if(roadPlan.cost)applyRoadConnection(roadPlan);
+ game.money+=revenue-cost;
  game.tiles[y*N+x]={ground:t.ground,type:mode,level:1,age:0,landSold:!!(t.landSold||isPrivateDevelopment(mode))};
- notify(nameOf(mode)+' · −'+fmtRub(cost));refreshPedestrianRoutes();daily(true);
+ notify(nameOf(mode)+(privateBuild?(revenue?' · частная стройка, в бюджет +'+fmtRub(revenue):' · частная стройка, участок уже продан; повторной оплаты нет'):' · −'+fmtRub(objectCost))+(roadPlan.cost?' · дорога −'+fmtRub(roadPlan.cost):''));refreshPedestrianRoutes();daily(true);
  if(before!==game.storyStage)selectTool('inspect');
 }
 c.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2843,7 +3068,7 @@ c.addEventListener('pointermove',e=>{
  }
  lastX=e.clientX;lastY=e.clientY;let r=c.getBoundingClientRect();
  hover=drag||mode==='inspect'&&!activeDealId?null:pick((e.clientX-r.left)*pixelRatio,(e.clientY-r.top)*pixelRatio);
- if(activeResidentialDeal())updateMapControls();
+ if(activeResidentialDeal()||mode!=='inspect')updateMapControls();
 });
 c.addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){finishTouchPointer(e,false);return}
@@ -3184,7 +3409,7 @@ const icons={
 function iconFor(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
 const el=id=>document.getElementById(id);
 const side=document.querySelector('.side');
-const panelNames={build:'Строительство',credit:'Бюджет города',tax:'Налоги',story:'Задания мэра',summary:'Город',proposals:'Инвесторы',effect:'Осмотр участка',menu:'Меню'};
+const panelNames={build:'Строительство',credit:'Бюджет города',tax:'Налоги',story:'Задания мэра',summary:'Город',proposals:'Инвесторы',effect:'Осмотр участка',menu:'Меню',limits:'Лимиты застройки'};
 function closePanel(){
  side.classList.remove('open');side.dataset.panel='';
  document.querySelectorAll('.navrail button').forEach(b=>b.classList.remove('active'));
@@ -3200,18 +3425,26 @@ function openPanel(id){
  if(id==='nav-credit')updateFinance();
  if(id==='nav-proposals')renderProposals();
  if(id==='nav-summary')renderCityPanels();
- if(id==='nav-build'&&!tools.children.length)makeCatalog();
+ if(id==='nav-build'){if(!tools.children.length)makeCatalog();refreshCatalogQuota()}
+ if(id==='nav-limits')renderDevelopmentLimits();
  if(id==='nav-menu'){
   try{el('recoverSnapshot').hidden=!localStorage.getItem(KEY+'_before_replace')}catch{}
  }
  side.scrollTop=0;
 }
+let toolbarQuotaCache=null;
+function toolbarDevelopmentQuota(key){
+ const revision=[terrainRevision,game.day,game.pop,key].join('|');
+ if(toolbarQuotaCache?.revision!==revision)toolbarQuotaCache={revision,quota:developmentQuota(key)};
+ return toolbarQuotaCache.quota;
+}
 function updateMapControls(){
  const scale=Math.round(zoom*100)+'%';
  if(el('mapZoomLabel').textContent!==scale)el('mapZoomLabel').textContent=scale;
  const deal=activeResidentialDeal(),problem=deal&&hover?residentialSiteIssue(hover.x,hover.y,deal.houseCount):null;
- const busQuota=mode==='busstop'?busStopCapacity():null;
- const state=[mode,!!moveSource,activeDealId,deal?hover?.x:'',deal?hover?.y:'',problem,busQuota?.stops,busQuota?.limit].join('|');
+ const busQuota=mode==='busstop'?busStopCapacity():null,quota=toolbarDevelopmentQuota(mode);
+ const flow=buildingCashChange(mode,hover?tile(hover.x,hover.y):null);
+ const state=[mode,!!moveSource,activeDealId,deal?hover?.x:'',deal?hover?.y:'',problem,busQuota?.stops,busQuota?.limit,quota?.used,quota?.limit,flow.cash,flow.caption].join('|');
  if(el('toolBar').dataset.current===state)return;
  el('toolBar').dataset.current=state;
  const bar=el('toolBar');bar.hidden=mode==='inspect'&&!activeDealId;
@@ -3224,8 +3457,8 @@ function updateMapControls(){
   label.disabled=!hover||!!problem;
   label.title=!hover?'Веди пальцем для предпросмотра, двумя пальцами двигай карту':problem?'Передвинь участок на свободную территорию':'Подтвердить выбранную площадку, затем проверить сделку';
  }else{
-  label.textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':busQuota?'Остановки · '+busQuota.stops+'/'+busQuota.limit+(busQuota.canBuild?'':' · лимит'):nameOf(mode)+' · '+(mode==='alley'?'от ':'')+fmtRub(defs[mode]?.[1]||0);
-  label.disabled=!!activeDealId;label.title=activeDealId?'Место для инвестора':effectData(mode).extra;
+  label.textContent=activeDealId?'Выбери участок для инвестора':mode==='move'&&moveSource?'Выбери новое место':busQuota?'Остановки · '+busQuota.stops+'/'+busQuota.limit+(busQuota.canBuild?'':' · лимит'):quota&&!quota.remaining?nameOf(mode)+' · лимит '+quota.used+'/'+quota.limit:nameOf(mode)+(flow.caption?' · '+flow.caption:'');
+  label.disabled=!!activeDealId;label.title=activeDealId?'Место для инвестора':[flow.detail,quota?.hint,effectData(mode).extra].filter(Boolean).join(' ');
  }
 }
 function initializeUI(){
@@ -3241,7 +3474,7 @@ function initializeUI(){
  };
  el('settingsHelp').onclick=()=>openMayorGuide();
  el('turnAlley').onclick=()=>{alleyRotation^=1;notify('Направление изменено')};
- el('activeToolLabel').onclick=()=>{if(activeResidentialDeal()){confirmResidentialPreview();return}if(activeDealId)return;showEffects(mode);openPanel('nav-effect');el('panelTitle').textContent='Перед строительством'};
+ el('activeToolLabel').onclick=()=>{if(activeResidentialDeal()){confirmResidentialPreview();return}if(activeDealId)return;showEffects(mode,hover?tile(hover.x,hover.y):null);openPanel('nav-effect');el('panelTitle').textContent='Перед строительством'};
  el('inspectQuick').onclick=()=>selectTool('inspect');
  el('recoverSnapshot').onclick=()=>{
   try{
