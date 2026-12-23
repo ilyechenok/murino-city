@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мурино: новый мэр</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино: новый мэр • 7.0</title><style>
 *{box-sizing:border-box}body{margin:0;background:#151d24;color:#e8ebd9;font:14px system-ui,Arial}header{height:60px;background:#26313b;border-bottom:3px solid #111a20;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px;flex-wrap:wrap}h1{font-size:18px;margin:0;color:#ffd27c}small{color:#aab9bc}.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.stat b{color:#f7d883}.layout{display:flex;height:calc(100vh - 60px);min-height:520px}.side{width:310px;flex-shrink:0;background:#26313b;border-right:3px solid #121b21;padding:13px;overflow:auto}.side h3{margin:10px 0;color:#ffda8a}.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:11px;line-height:1.25;padding:8px 4px;min-height:42px}button{font:inherit;color:#ecf3e5;background:#3b5260;border:2px solid #182832;padding:10px 5px;cursor:pointer;border-radius:3px}button:hover{background:#4c6b78}button.active{background:#b87943;border-color:#ffda8a;color:#fff}.note{color:#b9c7c4;line-height:1.5;font-size:12px}.game{position:relative;flex:1;overflow:hidden;background:#81b5bd}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}.hud{position:absolute;bottom:12px;left:12px;background:#1b2935e8;border:2px solid #5b7180;padding:10px;max-width:390px;font-size:13px;pointer-events:none}.topnote{position:absolute;top:12px;right:12px;background:#1b2935db;padding:8px 12px;border:1px solid #6c8590;font-size:12px}.row{display:flex;gap:7px;margin-top:8px}.row button{flex:1}#message{min-height:34px;color:#ffe2a0}.intro{position:fixed;inset:0;background:#101820d9;display:grid;place-items:center;z-index:5;padding:20px}.intro.hidden{display:none}.modal{background:#2d3e49;border:4px solid #bd8d54;max-width:480px;padding:25px;box-shadow:10px 10px #10191f}.modal h2{color:#ffdb89;margin-top:0}.modal p{line-height:1.65}.modal button{background:#a56e3c;width:100%;font-weight:700}@media(max-width:750px){header{height:auto;min-height:65px}.layout{height:calc(100dvh - 90px)}.side{width:158px;padding:7px}.tools{grid-template-columns:1fr}.side h3{font-size:13px}.note{font-size:11px}.stats{gap:8px;font-size:11px}.hud{max-width:240px;font-size:11px}}
 
 .controlRail{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;align-self:center;justify-content:center;margin-right:8px;padding:4px 4px;border-left:1px solid #526775;border-right:1px solid #526775}
@@ -94,7 +94,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
  .controlRail{grid-column:1/-1;grid-row:2}
  .layout{height:calc(100dvh - 94px)}
 }
-</style><style>.faqQuick{position:absolute;z-index:14;right:14px;bottom:18px;display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #bba5ff;border-radius:13px;background:linear-gradient(145deg,#8b5cf6,#5834b5);color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 20px #0006;cursor:pointer}.faqQuick span{font-size:17px;line-height:1}@media(max-width:820px){.faqQuick{right:12px;bottom:84px;min-width:82px;justify-content:center;padding:11px 13px;border-radius:14px;box-shadow:0 5px 18px #0008}}</style></head><body><header><div><h1>🏙️ МУРИНО <small>Новый мэр • isometric edition 6.0</small></h1></div><div class="controlRail"><button id="pause" title="Пауза"><span class="ctrlIcon">Ⅱ</span><span class="ctrlLabel">Пауза</span></button><button id="speed" title="Скорость"><span class="ctrlIcon">▶</span><span class="ctrlLabel">Скорость</span></button><button id="undo" title="Отменить"><span class="ctrlIcon">↶</span><span class="ctrlLabel">Отмена</span></button><button id="save" title="Сохранить"><span class="ctrlIcon">💾</span><span class="ctrlLabel">Сохранить</span></button><button id="exportSave" title="Экспорт города"><span class="ctrlIcon">⬇</span><span class="ctrlLabel">Экспорт</span></button><button id="importSave" title="Импорт города"><span class="ctrlIcon">⬆</span><span class="ctrlLabel">Импорт</span></button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="reset" title="Заново"><span class="ctrlIcon">↻</span><span class="ctrlLabel">Заново</span></button><button id="inspectQuick" title="Осмотр"><span class="ctrlIcon">🔎</span><span class="ctrlLabel">Осмотр</span></button><button id="accountBtn" title="Вход и облачное сохранение"><span class="ctrlIcon">👤</span><span class="ctrlLabel">Войти</span></button></div><div class="stats"><span class="stat">💰 <b id="cash">—</b> ₽</span><span class="stat">👥 <b id="pop">—</b></span><span class="stat">😊 <b id="happy">—</b>%</span><span class="stat">📅 <b id="day">—</b></span><span class="stat">💼 <b id="jobs">—</b></span><span class="stat">⭐ <b id="reputation">—</b></span></div></header><div class="layout"><nav class="navrail" aria-label="Панель города"><button class="active" data-target="nav-summary"><span class="navIcon">▦</span>Сводка</button><button data-target="nav-effect"><span class="navIcon">✦</span>Эффект объекта</button><button data-target="nav-story"><span class="navIcon">★</span>Задания мэра</button><button data-target="nav-proposals"><span class="navIcon">▣</span>Предложения частников</button><button data-target="nav-tax"><span class="navIcon">％</span>Налоговая политика</button><button data-target="nav-credit"><span class="navIcon">♜</span>Кредит</button><button data-target="nav-build"><span class="navIcon">⚒</span>Строительство</button><button data-target="nav-guide"><span class="navIcon">▤</span>Руководство по игре</button></nav><aside class="side"><button class="sideClose" id="sideClose" aria-label="Закрыть меню">✕</button><h3 id="nav-summary">СВОДКА</h3><div id="summary" class="note"></div><h3 id="nav-effect">🧰 ЭФФЕКТ ОБЪЕКТА</h3><div id="effectPanel" class="note" style="margin-top:10px;padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px"><b style="color:#ffda8a">ЭФФЕКТ ОБЪЕКТА</b><div id="effectTitle" style="margin:6px 0;color:#fff">Выбери объект строительства</div><div id="effectCost"></div><div id="effectDetails" style="margin-top:6px;line-height:1.6">Здесь появятся прогнозируемые изменения бюджета, населения, рабочих мест и качества жизни.</div></div><h3 id="nav-story">📜 ЗАДАНИЕ МЭРА</h3><div id="storyPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55"></div><h3>📣 ОБРАЩЕНИЯ ЖИТЕЛЕЙ</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>🗺️ РАЙОНЫ ГОРОДА</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h3 id="nav-proposals">🏗 ПРЕДЛОЖЕНИЯ ЧАСТНИКОВ</h3><div id="proposalPanel" class="note" style="padding:9px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px">Пока предложений нет. Частные владельцы будут обращаться по мере развития города.</div><h3 id="nav-tax">НАЛОГОВАЯ ПОЛИТИКА</h3><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><label for="taxObject" style="display:block;margin-bottom:6px;color:#ffda8a">Объект налогообложения</label><select id="taxObject" style="width:100%;padding:7px;background:#3b5260;color:#fff;border:1px solid #718894;border-radius:3px"></select><div style="display:flex;justify-content:space-between;margin:9px 0 4px"><span>Ставка налога</span><b id="taxRateLabel" style="color:#ffd27c">100%</b></div><input id="taxRate" type="range" min="50" max="150" step="5" value="100" style="width:100%"><div style="display:flex;gap:5px;justify-content:space-between"><small>50% · льготная</small><small>150% · высокая</small></div><div id="taxEffect" style="margin-top:8px;line-height:1.5">100% — базовая ставка</div><div style="display:flex;gap:5px;margin-top:8px"><button id="taxDown" style="flex:1;padding:6px">− 5%</button><button id="taxUp" style="flex:1;padding:6px">+ 5%</button></div></div><h3 id="nav-credit">💳 КРЕДИТ</h3><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div id="financeInfo">Государственные программы и банковское финансирование</div><button id="grantRequest" style="width:100%;margin-top:7px">🏛 Запросить субсидию</button><div style="display:flex;gap:5px;margin-top:7px"><input id="loanAmount" type="number" min="10000" step="10000" value="1000000" style="width:60%;padding:7px"><button id="loanRequest" style="flex:1">Взять кредит</button></div><small>Кредитная ставка: ключевая ставка ЦБ + 5 п.п. Платёж и проценты учитываются в бюджете.</small></div><h3 id="nav-build">СТРОИТЕЛЬСТВО</h3><div class="tools" id="tools"></div>
+</style><style>.faqQuick{position:absolute;z-index:14;right:14px;bottom:18px;display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #bba5ff;border-radius:13px;background:linear-gradient(145deg,#8b5cf6,#5834b5);color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 20px #0006;cursor:pointer}.faqQuick span{font-size:17px;line-height:1}@media(max-width:820px){.faqQuick{right:12px;bottom:84px;min-width:82px;justify-content:center;padding:11px 13px;border-radius:14px;box-shadow:0 5px 18px #0008}}</style></head><body><header><div><h1>🏙️ МУРИНО <small>Симулятор города · 7.0</small></h1></div><div class="controlRail"><button id="accountBtn" title="Вход и облачное сохранение"><span class="ctrlIcon">👤</span><span class="ctrlLabel">Войти</span></button><button id="pause" title="Пауза"><span class="ctrlIcon">Ⅱ</span><span class="ctrlLabel">Пауза</span></button><button id="speed" title="Скорость"><span class="ctrlIcon">▶</span><span class="ctrlLabel">Скорость</span></button><button id="undo" title="Отменить"><span class="ctrlIcon">↶</span><span class="ctrlLabel">Отмена</span></button><button id="save" title="Сохранить"><span class="ctrlIcon">💾</span><span class="ctrlLabel">Сохранить</span></button><button id="exportSave" title="Экспорт города"><span class="ctrlIcon">⬇</span><span class="ctrlLabel">Экспорт</span></button><button id="importSave" title="Импорт города"><span class="ctrlIcon">⬆</span><span class="ctrlLabel">Импорт</span></button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="reset" title="Заново"><span class="ctrlIcon">↻</span><span class="ctrlLabel">Заново</span></button><button id="inspectQuick" title="Осмотр"><span class="ctrlIcon">🔎</span><span class="ctrlLabel">Осмотр</span></button></div><div class="stats"><span class="stat">💰 <b id="cash">—</b> ₽</span><span class="stat">👥 <b id="pop">—</b></span><span class="stat">😊 <b id="happy">—</b>%</span><span class="stat">📅 <b id="day">—</b></span><span class="stat">💼 <b id="jobs">—</b></span><span class="stat">⭐ <b id="reputation">—</b></span></div></header><div class="layout"><nav class="navrail" aria-label="Панель города"><button data-target="nav-build"><span class="navIcon">⚒</span>Строить</button><button data-target="nav-story"><span class="navIcon">★</span>Задания</button><button class="active" data-target="nav-summary"><span class="navIcon">▦</span>Город</button><button data-target="nav-effect"><span class="navIcon">✦</span>Объект</button><button data-target="nav-proposals"><span class="navIcon">▣</span>Инвесторы</button><button data-target="nav-tax"><span class="navIcon">％</span>Налоги</button><button data-target="nav-credit"><span class="navIcon">♜</span>Кредиты</button><button data-target="nav-guide"><span class="navIcon">▤</span>Справка</button></nav><aside class="side"><button class="sideClose" id="sideClose" aria-label="Закрыть меню">✕</button><h3 id="nav-summary">СВОДКА</h3><div id="summary" class="note"></div><h3 id="nav-effect">🧰 ЭФФЕКТ ОБЪЕКТА</h3><div id="effectPanel" class="note" style="margin-top:10px;padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px"><b style="color:#ffda8a">ЭФФЕКТ ОБЪЕКТА</b><div id="effectTitle" style="margin:6px 0;color:#fff">Выбери объект строительства</div><div id="effectCost"></div><div id="effectDetails" style="margin-top:6px;line-height:1.6">Здесь появятся прогнозируемые изменения бюджета, населения, рабочих мест и качества жизни.</div></div><h3 id="nav-story">📜 ЗАДАНИЕ МЭРА</h3><div id="storyPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55"></div><h3>📣 ОБРАЩЕНИЯ ЖИТЕЛЕЙ</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>🗺️ РАЙОНЫ ГОРОДА</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h3 id="nav-proposals">🏗 ПРЕДЛОЖЕНИЯ ЧАСТНИКОВ</h3><div id="proposalPanel" class="note" style="padding:9px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px">Пока предложений нет. Частные владельцы будут обращаться по мере развития города.</div><h3 id="nav-tax">НАЛОГОВАЯ ПОЛИТИКА</h3><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><label for="taxObject" style="display:block;margin-bottom:6px;color:#ffda8a">Объект налогообложения</label><select id="taxObject" style="width:100%;padding:7px;background:#3b5260;color:#fff;border:1px solid #718894;border-radius:3px"></select><div style="display:flex;justify-content:space-between;margin:9px 0 4px"><span>Ставка налога</span><b id="taxRateLabel" style="color:#ffd27c">100%</b></div><input id="taxRate" type="range" min="50" max="150" step="5" value="100" style="width:100%"><div style="display:flex;gap:5px;justify-content:space-between"><small>50% · льготная</small><small>150% · высокая</small></div><div id="taxEffect" style="margin-top:8px;line-height:1.5">100% — базовая ставка</div><div style="display:flex;gap:5px;margin-top:8px"><button id="taxDown" style="flex:1;padding:6px">− 5%</button><button id="taxUp" style="flex:1;padding:6px">+ 5%</button></div></div><h3 id="nav-credit">💳 КРЕДИТ</h3><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div id="financeInfo">Государственные программы и банковское финансирование</div><button id="grantRequest" style="width:100%;margin-top:7px">🏛 Запросить субсидию</button><div style="display:flex;gap:5px;margin-top:7px"><input id="loanAmount" type="number" min="10000" step="10000" value="1000000" style="width:60%;padding:7px"><button id="loanRequest" style="flex:1">Взять кредит</button></div><small>Кредитная ставка: ключевая ставка ЦБ + 5 п.п. Платёж и проценты учитываются в бюджете.</small></div><h3 id="nav-build">СТРОИТЕЛЬСТВО</h3><div class="tools" id="tools"></div>
 <h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">🗺️ Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div><h3 id="nav-guide">📖 СПРАВОЧНИК</h3>
 <button id="guideToggle" style="width:100%;padding:9px">Открыть руководство по игре</button>
 <div id="guidePanel" class="note" style="display:none;margin-top:8px;padding:12px;line-height:1.55;background:#172630;border:1px solid #bd8d54">
@@ -116,7 +116,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
  <h4>13. Сохранения и перенос города</h4><p>Игра автоматически сохраняет прогресс в браузере примерно раз в минуту; кнопка «Сохранить» позволяет сделать это вручную. «Экспорт» скачивает файл города, а «Импорт» загружает ранее сохранённый файл. В разделе «Аккаунт» можно войти или зарегистрироваться, чтобы включить облачное сохранение и продолжать игру на другом устройстве. Для надёжности не удаляй данные браузера, пока не проверил облачную синхронизацию или не сделал экспорт.</p>
  <h4>14. Отмена действий и перенос объектов</h4><p>Кнопка «Отменить» возвращает последнее действие строительства или изменения. История хранит несколько последних действий. Инструмент «Перенести объект» работает в два нажатия: сначала выбери здание, затем свободную клетку назначения. Перенос стоит 150 000 ₽. Инструменты вырубки дерева и сноса освобождают участок, но могут ухудшать экологию и качество жизни; при сносе жилья жители теряют дом.</p>
  <h4>15. Полезные советы</h4><ul><li>Сначала прокладывай связную дорожную сеть, затем застраивай кварталы.</li><li>Не строй слишком много дорог и социальных объектов, пока бюджет не покрывает их содержание.</li><li>Размещай магазины и услуги рядом с жильём, а промышленные объекты держи подальше от жилых кварталов.</li><li>Проверяй вкладку «Эффект объекта» перед дорогими решениями.</li><li>Смотри на ежедневный баланс, а не только на текущую сумму в казне.</li><li>Принимай предложения застройщиков, если городу нужны новые дома, рабочие места или деньги от продажи земли.</li><li>Периодически экспортируй город как резервную копию.</li></ul></div></div>
-</aside><main class="game"><canvas id="view"></canvas><div class="topnote">Колёсико / два пальца: масштаб · Перетаскивание: карта<br><button id="districtOverlayToggle" type="button" style="margin-top:6px;padding:5px 9px;font-size:11px;background:#6046a5;border:1px solid #c4b5fd;border-radius:7px">🗺️ Районы: ВКЛ</button><div style="margin-top:5px;font-size:10px;line-height:1.5">🟩 Жилой · 🟦 Деловой · 🟧 Промышленный</div></div><div class="hud"><div id="message">Выберите инструмент и нажмите на клетку.</div><div id="tileinfo">Мурино ждёт решений нового мэра.</div></div><button id="faqQuick" class="faqQuick" type="button" aria-label="Открыть руководство мэра"><span>❔</span><b>FAQ</b></button></main></div><div id="intro" class="intro"><div class="modal"><h2>МУРИНО</h2><p>Деревня живёт своей жизнью: люди ходят на работу, покупают хлеб в сельпо и возвращаются в деревянные дома. Но прежний глава ушёл в отставку.</p><p><b>Новым мэром назначен ты.</b> В твоих руках бюджет, земля и будущее Мурино. Преврати деревню в мегаполис, не оставив жителей без крыши над головой.</p><button id="start">ПРИНЯТЬ ДОЛЖНОСТЬ МЭРА</button></div></div>
+</aside><main class="game"><canvas id="view" aria-label="Интерактивная карта Мурино"></canvas>
+<div id="telegramLoadingBanner" role="status" hidden>Загружаю твой город из Telegram…</div><section id="goalCard" aria-label="Текущая цель"><div class="goalKicker">ЗАДАНИЕ МЭРА</div><div id="goalTitle">Первый рабочий день</div><div id="goalHint"></div><div class="goalTrack"><div id="goalBar"></div></div><div class="goalFooter"><span id="goalProgress"></span><button id="goalAction" type="button">Что делать?</button></div></section>
+<div id="mapToolbar" aria-label="Управление картой"><button id="mapZoomIn" aria-label="Приблизить" type="button">+</button><span id="mapZoomLabel">100%</span><button id="mapZoomOut" aria-label="Отдалить" type="button">−</button><button id="mapCenter" aria-label="Показать весь город" type="button">⌖</button></div>
+<div id="activeToolLabel" role="status">Осмотр территории</div><div class="topnote"><span class="mapHint">Два пальца / колёсико: масштаб · Перетаскивание: карта</span><br><button id="districtOverlayToggle" type="button" style="margin-top:6px;padding:5px 9px;font-size:11px;background:#6046a5;border:1px solid #c4b5fd;border-radius:7px">🗺️ Районы: ВКЛ</button><div style="margin-top:5px;font-size:10px;line-height:1.5">🟩 Жилой · 🟦 Деловой · 🟧 Промышленный</div></div><div class="hud"><div id="message">Выберите инструмент и нажмите на клетку.</div><div id="tileinfo">Мурино ждёт решений нового мэра.</div></div><button id="faqQuick" class="faqQuick" type="button" aria-label="Открыть руководство мэра"><span>❔</span><b>FAQ</b></button></main></div><div id="intro" class="intro"><div class="modal introV7"><span class="introBadge">МУРИНО · ГРАДОСТРОИТЕЛЬНЫЙ СИМУЛЯТОР</span><h2>Твой город. Твои решения.</h2><p>Ты новый мэр. Начни с небольшого поселения и преврати его в полноценный город.</p><div class="tutorialSteps"><div><b>01 · Подведи дорогу</b><span>Строительство доступно рядом с дорогой. Перетаскивай карту одним пальцем, масштабируй двумя.</span></div><div><b>02 · Развивай экономику</b><span>Частники платят за землю и строят жильё и бизнес. Город оплачивает муниципальные объекты.</span></div><div><b>03 · Следи за бюджетом</b><span>Налоги дают доход, инфраструктура требует содержания. Выполняй задания и повышай рейтинг.</span></div></div><button id="start" type="button">Стать мэром →</button><small>Подсказки и цель всегда доступны на карте.</small></div></div>
 <style>
 .authOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:#071018df}
 .authOverlay.show{display:flex}.authCard{width:min(440px,96vw);background:#263b47;border:3px solid #bd8d54;box-shadow:0 16px 50px #000b;padding:22px;color:#f2f3e8}
@@ -128,10 +131,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
 #authFeedback{min-height:34px;margin-top:12px;color:#ffdf9d;line-height:1.4;font-size:13px}
 .authStatus{margin-top:12px;padding:10px;background:#172630;border:1px solid #526775;font-size:12px;line-height:1.5}
 </style>
+<link rel="stylesheet" href="ui-v7.css?v=7.0.1">
 <div id="authOverlay" class="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="authCard">
   <h2 id="authTitle">👤 Аккаунт Мурино</h2>
-  <p>Войди или создай аккаунт. Тогда твой город будет сохраняться в облаке и откроется на другом устройстве.</p>
+  <p id="legacyAuthCaption">В браузере можно восстановить прежнюю учётную запись по почте. Для нового облачного города открой игру из Telegram.</p>
   <div id="authSignedOut">
    <label for="authEmail">Электронная почта</label>
    <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
@@ -151,7 +155,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
    </div>
    <div class="authMinor"><button id="authReset">Забыл пароль</button><button id="authClose">Закрыть</button></div>
   </div>
-  <div id="authSignedIn" style="display:none">
+  <div id="authTelegram" style="display:none">
+  <div id="tgAccountName" class="tgAccountName"></div>
+  <p>Город привязан к твоему аккаунту Telegram. Пароль не нужен. Резервная копия остаётся на устройстве.</p>
+  <div class="authActions"><button id="tgSyncNow" type="button">Сохранить город</button><button id="tgLoadNow" type="button">Загрузить из облака</button></div>
+  <div class="authMinor"><button id="tgLegacyImport" type="button" hidden>Перенести старый город с устройства</button><button id="tgRecoverLocal" type="button" hidden>Восстановить локальную резервную копию</button><button id="tgClose" type="button">Закрыть</button></div>
+ </div><div id="authSignedIn" style="display:none">
    <div style="margin:10px 0">Вошёл как <b id="authUserEmail"></b></div>
    <div class="authActions"><button id="authSyncNow">Сохранить сейчас</button><button id="authLogout">Выйти</button></div>
    <div class="authMinor"><button id="authCloseSigned">Закрыть</button></div>
@@ -176,9 +185,13 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;cursor:crosshai
  }catch(error){console.warn('Telegram Mini App initialization failed',error)}
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+<script src="telegram-cloud.js?v=7.0.1"></script>
 <script>
-(()=>{'use strict';const graphicsSafePreview=(new URLSearchParams(location.search).get('graphicsPreview')==='1')||location.hostname==='localhost'||location.hostname==='127.0.0.1'||location.hostname.endsWith('.replit.dev')||location.hostname.endsWith('.repl.co');let N=24;const TW=64,TH=32,KEY='murino_pixel_v46',BACKUP_KEY='murino_pixel_v46_last_good';const defs={inspect:['🔎 Осмотр',0],road:['🛣 Дорога',120000],busstop:['🚏 Автобусная остановка',450000],busdepot:['🚌 Автобусный парк',6500000],res:['🏘 Жилая зона',350000],com:['🏬 Коммерческая зона',450000],ind:['🏭 Промзона',650000],park:['🌳 Сквер',280000],school:['🏫 Школа',12000000],citypharmacy:['💊 Городская аптека',2000000,8,2],hospital:['🏥 Районная больница',18000000,90,5],university:['🎓 Университет',50000000],clinic:['🏥 Поликлиника',8000000],clearTree:['🪓 Вырубить дерево',25000],bulldoze:['🧨 Снести',80000],move:['↔️ Перенести объект',150000]};
+(()=>{'use strict';const graphicsSafePreview=(new URLSearchParams(location.search).get('graphicsPreview')==='1')||location.hostname==='localhost'||location.hostname==='127.0.0.1'||location.hostname.endsWith('.replit.dev')||location.hostname.endsWith('.repl.co');let N=24;const TW=64,TH=32;
+const tgApp=window.MURINO_TELEGRAM_APP,tgUser=!graphicsSafePreview&&tgApp?.initData&&Number.isSafeInteger(tgApp.initDataUnsafe?.user?.id)?tgApp.initDataUnsafe.user:null;
+const LEGACY_KEY='murino_pixel_v46',LEGACY_BACKUP='murino_pixel_v46_last_good',KEY=tgUser?LEGACY_KEY+'_tg_'+tgUser.id:LEGACY_KEY,BACKUP_KEY=tgUser?KEY+'_last_good':LEGACY_BACKUP;
+let tgLocalHadSave=false,telegramStore=null,telegramReady=false,telegramLoading=false,telegramSaving=false,telegramPending=false,telegramTimer=null,sessionInitialized=false,telegramRevision=null,telegramLastSyncedSnapshot=null;
+const defsMarker=0;const defs={inspect:['🔎 Осмотр',0],road:['🛣 Дорога',120000],busstop:['🚏 Автобусная остановка',450000],busdepot:['🚌 Автобусный парк',6500000],res:['🏘 Жилая зона',350000],com:['🏬 Коммерческая зона',450000],ind:['🏭 Промзона',650000],park:['🌳 Сквер',280000],school:['🏫 Школа',12000000],citypharmacy:['💊 Городская аптека',2000000,8,2],hospital:['🏥 Районная больница',18000000,90,5],university:['🎓 Университет',50000000],clinic:['🏥 Поликлиника',8000000],clearTree:['🪓 Вырубить дерево',25000],bulldoze:['🧨 Снести',80000],move:['↔️ Перенести объект',150000]};
 const business={
  grocery:['🛒 Продуктовый магазин',950000,12,1], minimarket:['🏪 Мини-маркет',1250000,14,1], supermarket:['🛍 Супермаркет',4200000,42,3], hypermarket:['🏬 Гипермаркет',9500000,85,5],
  ozon:['📦 ПВЗ Ozon',650000,5,1],wildberries:['🟣 ПВЗ Wildberries',650000,5,1],yandexmarket:['🟡 ПВЗ Яндекс Маркета',700000,6,1],post:['📮 Почта России',1100000,9,1],
@@ -193,14 +206,15 @@ const businessGroups={
  'Еда и напитки':['coffee','bakery','cafe','restaurant','fastfood','pizzeria','bar'],
  'Услуги и досуг':['beauty','barber','gym','cinema','hotel','bank','clinic_private'],
  'Деловая и автомобильная инфраструктура':['office','gas','carwash','autoservice']
-};let mode='inspect',alleyRotation=0,game,localSaveWasInvalid=false,hover=null,moveSource=null,drag=false,mousePressed=false,mouseClick=false,mouseStartX=0,mouseStartY=0,lastX=0,lastY=0,shiftX=0,shiftY=0,zoom=1,showDistrictOverlay=true,clock=0,prev=performance.now(),people=[];const c=document.getElementById('view'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;function rand(x,y){let v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}function blank(){return Array.from({length:N*N},(_,i)=>({ground:rand(i%N,Math.floor(i/N))>.84?'dark':'grass',type:'',level:0,age:0}))}function newGame(){let tiles=blank();function put(x,y,type,level=1){tiles[y*N+x]={...tiles[y*N+x],type,level}}for(let x=3;x<21;x++)put(x,12,'road');[[5,11],[9,13],[13,11],[17,13]].forEach(([x,y])=>put(x,y,'village'));put(7,11,'grocery');put(12,13,'coffee');put(18,11,'post');for(let i=0;i<65;i++){let x=Math.floor(rand(i,5)*N),y=Math.floor(rand(i,8)*N);if(tiles[y*N+x].type===''&&rand(x+9,y+6)>.52)put(x,y,'tree')}return {tiles,mapSize:N,money:20000000,pop:16,happy:72,reputation:25,storyStage:0,proposals:[],nextProposalDay:3,day:1,jobs:30,tax:0,upkeep:0,paused:false,speed:1,economyVersion:4,seed:Math.random()}}function isValidGameSave(candidate){
- if(!candidate||!Array.isArray(candidate.tiles)||candidate.tiles.length===0)return false;
+};let mode='inspect',alleyRotation=0,game,localSaveWasInvalid=false,hover=null,moveSource=null,drag=false,mousePressed=false,mouseClick=false,mouseStartX=0,mouseStartY=0,lastX=0,lastY=0,shiftX=0,shiftY=0,zoom=1,showDistrictOverlay=true,clock=0,prev=performance.now(),people=[];const c=document.getElementById('view');let ctx=c.getContext('2d');let pixelRatio=1;ctx.imageSmoothingEnabled=true;function rand(x,y){let v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}function blank(){return Array.from({length:N*N},(_,i)=>({ground:rand(i%N,Math.floor(i/N))>.84?'dark':'grass',type:'',level:0,age:0}))}function newGame(){let tiles=blank();function put(x,y,type,level=1){tiles[y*N+x]={...tiles[y*N+x],type,level}}for(let x=3;x<21;x++)put(x,12,'road');[[5,11],[9,13],[13,11],[17,13]].forEach(([x,y])=>put(x,y,'village'));put(7,11,'grocery');put(12,13,'coffee');put(18,11,'post');for(let i=0;i<65;i++){let x=Math.floor(rand(i,5)*N),y=Math.floor(rand(i,8)*N);if(tiles[y*N+x].type===''&&rand(x+9,y+6)>.52)put(x,y,'tree')}return {tiles,mapSize:N,money:20000000,pop:16,happy:72,reputation:25,storyStage:0,proposals:[],nextProposalDay:3,day:1,jobs:30,tax:0,upkeep:0,paused:false,speed:1,economyVersion:4,seed:Math.random()}}function isValidGameSave(candidate){
+ if(!candidate||typeof candidate!=='object'||!Array.isArray(candidate.tiles)||candidate.tiles.length===0)return false;
  const size=Math.sqrt(candidate.tiles.length);
  if(!Number.isInteger(size)||size<1||size>128)return false;
- return candidate.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell));
+ return candidate.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell)&&(cell.type==null||typeof cell.type==='string'&&cell.type.length<=80)&&(cell.level==null||Number.isFinite(cell.level))&&(cell.age==null||Number.isFinite(cell.age)))&&Number.isFinite(candidate.money)&&Number.isFinite(candidate.pop);
 }
+function normalizeTiles(g){for(const t of g.tiles){if(t.type==null)t.type='';if(!Number.isFinite(t.level))t.level=t.type?1:0;if(!Number.isFinite(t.age))t.age=0}return g}
 function loadLocalGame(){
- const keys=[KEY,BACKUP_KEY,'murino_pixel_v45','murino_pixel_v44','murino_pixel_v43','murino_pixel_v42','murino_pixel_v41','murino_pixel_v40','murino_pixel_v35','murino_pixel_v32','murino_pixel_v31','murino_pixel_v30','murino_pixel_v29','murino_pixel_v28','murino_pixel_v27','murino_pixel_v26','murino_pixel_v25','murino_pixel_v24','murino_pixel_v21','murino_pixel_v20','murino_pixel_v19','murino_pixel_v18','murino_pixel_v03'];
+ const keys=tgUser?[KEY,BACKUP_KEY]:[KEY,BACKUP_KEY,'murino_pixel_v45','murino_pixel_v44','murino_pixel_v43','murino_pixel_v42','murino_pixel_v41','murino_pixel_v40','murino_pixel_v35','murino_pixel_v32','murino_pixel_v31','murino_pixel_v30','murino_pixel_v29','murino_pixel_v28','murino_pixel_v27','murino_pixel_v26','murino_pixel_v25','murino_pixel_v24','murino_pixel_v21','murino_pixel_v20','murino_pixel_v19','murino_pixel_v18','murino_pixel_v03'];
  let foundInvalid=false;
  for(const key of keys){
   let raw=null;
@@ -209,9 +223,9 @@ function loadLocalGame(){
   let candidate=null;
   try{candidate=JSON.parse(raw)}catch(error){foundInvalid=true;continue}
   if(isValidGameSave(candidate)){
-   if(key!==KEY)foundInvalid=true;
-   localSaveWasInvalid=foundInvalid;
-   return candidate;
+   if(tgUser)tgLocalHadSave=true;
+   localSaveWasInvalid=false;
+   return normalizeTiles(candidate);
   }
   foundInvalid=true;
  }
@@ -228,7 +242,7 @@ if(!game.economyVersion){
  game.economyVersion=2;
 }
 if(!Number.isFinite(game.day)||game.day<1)game.day=1;if(Number.isFinite(game.year)){game.day=Math.max(1,(Math.max(1998,game.year)-1998)*30+game.day);delete game.year}game.paused=false;if(!Number.isFinite(game.lastActiveAt))game.lastActiveAt=Date.now();
-if(!localSaveWasInvalid&&!graphicsSafePreview){
+if(!localSaveWasInvalid&&!graphicsSafePreview&&!tgUser){
  try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}catch(error){console.warn('Не удалось обновить резервную копию сохранения',error)}
 }
 const taxObjects={
@@ -268,11 +282,26 @@ function housingOccupancy(){
 function residentsAt(x,y){return housingOccupancy().get(y*N+x)||0}
 const DAILY_WAGE=1800, PAYROLL_TAX_RATE=.13;
 function payrollTax(staff,rate=100){return Math.round(staff*DAILY_WAGE*PAYROLL_TAX_RATE*rate/100)}
+function jobCapacity(t){
+ if(!t||t.underConstruction)return 0;
+ const b=business[t.type];
+ return Math.max(0,Math.floor(b?b[2]:t.type==='shop'?8:t.type==='ind'?(t.level||1)*28:t.type==='farm'?15:0));
+}
+function populationChange(pop,target){
+ const delta=target-pop;
+ return delta===0?0:Math.max(-4,Math.min(5,Math.sign(delta)*Math.max(1,Math.round(Math.abs(delta)*.12))));
+}
+function dailyLoanPayment(l,day){
+ const balance=Math.max(0,Number(l.balance)||0);
+ const elapsed=Math.max(0,Math.floor(day-(l.day||1)));
+ const remaining=Math.max(1,(l.termDays||180)-elapsed+1);
+ return {interest:balance*Math.max(0,Number(l.rate)||0)/36500,principal:Math.min(balance,balance/remaining)};
+}
 function workersAt(x,y){
  let remaining=Math.max(0,Math.floor(game.pop||0));
  for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){
   let t=tile(xx,yy);if(!t)continue;
-  let b=business[t.type],offered=b?b[2]:t.type==='shop'?8:(t.type==='ind'?t.level*28:t.type==='farm'?15:0);
+  let offered=jobCapacity(t);
   if(!offered)continue;
   let employed=Math.min(offered,remaining);
   if(xx===x&&yy===y)return employed;
@@ -282,6 +311,8 @@ function workersAt(x,y){
 }
 function daily(recalcOnly=false){if(!recalcOnly)game.day=Math.max(1,Math.floor(game.day||1))+1;if(!recalcOnly)maybeCreateProposal();let cap=0,jobs=0,remainingWorkers=Math.max(0,Math.floor(game.pop||0)),services=0,parks=0,roads=0,upkeep=0,taxTotal=0,taxableCount=0,taxRateSum=0;
 const housingResidents=housingOccupancy();
+const availableJobs=game.tiles.reduce((sum,t)=>sum+jobCapacity(t),0);
+const hasBusDepot=game.tiles.some(q=>q.type==='busdepot');
 for(let y=0;y<N;y++)for(let x=0;x<N;x++){let t=tile(x,y),on=connected(x,y);if(t.type==='road'){roads++;if(!t.privateComplexRoad)upkeep+=150;if(t.promenade){parks++;upkeep+=1200}}
 if(t.type==='busstop')upkeep+=350;if(t.type==='busdepot')upkeep+=18000;
 if(t.type==='village'||t.type==='res'){cap+=t.underConstruction?0:(on?capacity(t):Math.floor(capacity(t)*.3));let residentBase=120*(housingResidents.get(y*N+x)||0);let rate=game.taxRates[t.type]??100;taxTotal+=residentBase*rate/100;taxableCount++;taxRateSum+=rate;if(!recalcOnly&&t.type==='res'&&!t.underConstruction&&on&&t.level<6){
@@ -289,15 +320,20 @@ if(t.type==='village'||t.type==='res'){cap+=t.underConstruction?0:(on?capacity(t
  let jobsNeed=game.pop*.22;
  if(game.pop>=popNeed&&game.jobs>=jobsNeed&&rand(x+game.day*10,y+game.day)>.76){t.age++;if(t.age>=5){t.level++;t.age=0;notify('🏗 '+housingLevelName(t.level)+' вырос! Вместимость: '+capacity(t)+' жителей')}}
 }}
-if(business[t.type]||t.type==='shop'){let b=business[t.type];let offeredJobs=b?b[2]:8,jobCount=Math.min(offeredJobs,remainingWorkers);remainingWorkers-=jobCount;jobs+=jobCount;services+=b?b[3]:1;let rate=game.taxRates[t.type]??100;taxTotal+=payrollTax(jobCount,rate);taxableCount++;taxRateSum+=rate}
+if(business[t.type]||t.type==='shop'){let b=business[t.type];let offeredJobs=jobCapacity(t),jobCount=Math.min(offeredJobs,remainingWorkers);remainingWorkers-=jobCount;jobs+=jobCount;services+=b?b[3]:1;let rate=game.taxRates[t.type]??100;taxTotal+=payrollTax(jobCount,rate);taxableCount++;taxRateSum+=rate}
 if(t.type==='com'&&!recalcOnly&&on&&game.pop>=16){t.age++;if(t.age>=5){let options=game.pop<45?['grocery','coffee','bakery','pharmacy','petshop']:game.pop<100?['grocery','minimarket','coffee','cafe','pharmacy','barber','bakery','petshop']:['supermarket','cafe','restaurant','pharmacy','office','gym','cinema','bank','clothes'];let pickIndex=Math.floor(rand(x+game.day*7,y+game.day*3)*options.length);t.type=options[pickIndex];t.level=1;t.age=0;notify('🏪 Частный инвестор открыл '+business[t.type][0]+' на купленном участке');}}
-if(t.type==='ind'||t.type==='farm'){let offeredJobs=t.type==='farm'?15:t.level*28,jobCount=Math.min(offeredJobs,remainingWorkers);remainingWorkers-=jobCount;jobs+=jobCount;let rate=game.taxRates[t.type]??100;taxTotal+=payrollTax(jobCount,rate);taxableCount++;taxRateSum+=rate}
-if(t.type==='park'){parks++;upkeep+=1200}if(t.type==='busstop'&&tile(x+1,y)?.type==='road'||t.type==='busstop'&&tile(x-1,y)?.type==='road'||t.type==='busstop'&&tile(x,y+1)?.type==='road'||t.type==='busstop'&&tile(x,y-1)?.type==='road'){if(game.tiles.some(q=>q.type==='busdepot'))services+=2}
+if(t.type==='ind'||t.type==='farm'){let offeredJobs=jobCapacity(t),jobCount=Math.min(offeredJobs,remainingWorkers);remainingWorkers-=jobCount;jobs+=jobCount;let rate=game.taxRates[t.type]??100;taxTotal+=payrollTax(jobCount,rate);taxableCount++;taxRateSum+=rate}
+if(t.type==='park'){parks++;upkeep+=1200}if(t.type==='busstop'&&on&&hasBusDepot)services+=2;
 if(t.type==='school'||t.type==='clinic'||t.type==='university'||t.type==='citypharmacy'||t.type==='hospital'){
  services+=t.type==='hospital'?12:t.type==='university'?6:t.type==='citypharmacy'?2:3;
  upkeep+=t.type==='hospital'?90000:t.type==='university'?90000:t.type==='citypharmacy'?12000:25000;
 }}
-if(recalcOnly){game.jobs=jobs;game.tax=Math.round(taxTotal);game.upkeep=upkeep;const avgTaxRecalc=taxableCount?taxRateSum/taxableCount:100;game.happy=Math.max(15,Math.min(98,Math.round(48+services*2+parks*3+(jobs>=game.pop*.35?12:-12)+(cap>=game.pop?9:-18)-Math.max(0,game.pop-200)/70+(avgTaxRecalc<85?3:avgTaxRecalc>120?-5:0))));save();stats();return}let demand=Math.min(cap,Math.round(jobs*2.7+services*12+parks*3));let target=Math.min(cap,demand);let change=Math.max(-4,Math.min(5,Math.round((target-game.pop)*.12)));game.pop=Math.max(0,game.pop+change);game.jobs=jobs;
+// Vacant jobs also attract new residents; a completely empty city can restart.
+if(!recalcOnly){
+ const target=Math.min(cap,Math.round(availableJobs*2.7+services*12+parks*3));
+ game.pop=Math.max(0,game.pop+populationChange(game.pop,target));
+}
+game.jobs=Math.min(jobs,game.pop);
 let avgTax=taxableCount?taxRateSum/taxableCount:100;
 const cityPressure=cityPressureStats();
 const transitRelief=cityPressure.busStops>0&&cityPressure.busDepots>0?Math.min(8,cityPressure.busStops*2):0;
@@ -305,19 +341,26 @@ const trafficPenalty=cityPressure.congestion;
 const pollutionPenalty=Math.min(12,Math.floor(cityPressure.pollution/3));
 game.happy=Math.max(10,Math.min(98,Math.round(48+services*2+parks*3+(jobs>=game.pop*.35?12:-12)+(cap>=game.pop?9:-18)-Math.max(0,game.pop-200)/70+(avgTax<85?3:avgTax>120?-5:0)+transitRelief-trafficPenalty-pollutionPenalty)));
 game.tax=Math.round(taxTotal);
+// Recalculating after construction or while paused must show the same expenses,
+// including next day's loan payment, without charging money or advancing the day.
+if(recalcOnly){
+ const projected=(game.loans||[]).reduce((s,l)=>{const p=dailyLoanPayment(l,(game.day||1)+1);return s+p.interest+p.principal},0);
+ game.upkeep=upkeep+projected;
+ if(game.money<0)game.happy=Math.max(10,game.happy-4);
+ if(!offlineProcessing){save();stats();if(typeof updateFinance==='function')updateFinance()}
+ return;
+}
 updateCitySystems();
-const loanInterest=(game.loans||[]).reduce((s,l)=>s+l.balance*l.rate/100/365,0);
+const loanInterest=(game.loans||[]).reduce((s,l)=>s+dailyLoanPayment(l,game.day||1).interest,0);
 let loanPrincipalPayment=0;
 if(!recalcOnly){
  for(const l of (game.loans||[])){
-  const elapsed=Math.max(0,Math.floor((game.day||1)-(l.day||1)));
-  const remaining=Math.max(1,(l.termDays||180)-elapsed+1);
-  const principal=Math.min(l.balance,l.balance/remaining);
+  const principal=dailyLoanPayment(l,game.day||1).principal;
   l.balance=Math.max(0,l.balance-principal);loanPrincipalPayment+=principal;
  }
- game.loans=(game.loans||[]).filter(l=>l.balance>1);
+ game.loans=(game.loans||[]).filter(l=>l.balance>0.000001);
 }
-if(!recalcOnly)advanceResidentialConstruction();game.upkeep=upkeep+loanInterest+loanPrincipalPayment;game.money+=game.tax-game.upkeep;if(game.money<0)game.happy=Math.max(10,game.happy-4);save();stats();if(typeof updateFinance==='function')updateFinance()}
+if(!recalcOnly)advanceResidentialConstruction();rebuildRoadGraph();game.upkeep=upkeep+loanInterest+loanPrincipalPayment;game.money+=game.tax-game.upkeep;if(game.money<0)game.happy=Math.max(10,game.happy-4);if(!offlineProcessing){save();stats();if(typeof updateFinance==='function')updateFinance()}}
 
 
 const OFFLINE_DAY_MS=10*60*1000;
@@ -336,7 +379,7 @@ function applyOfflineProgress(){
  catch(error){console.error('Murino offline progress failed',error)}
  finally{offlineProcessing=false}
  game.lastActiveAt=now;
- save();stats();
+ save();stats();updateFinance();
  const report={elapsed,days,creditedDays:days,money:Math.round(game.money-before.money),pop:Math.round(game.pop-before.pop),jobs:Math.round(game.jobs-before.jobs),gameDays:Math.max(0,Math.floor(game.day-before.day))};
  if(!offlineReportShown){
   offlineReportShown=true;
@@ -347,11 +390,11 @@ function applyOfflineProgress(){
  }
  return report;
 }
-function markLastActive(){if(!game||graphicsSafePreview)return;game.lastActiveAt=Date.now();save();if(authUser&&cloudSyncReady)flushCloudSave().catch(error=>console.warn('Murino final cloud save failed',error))}
+function markLastActive(){if(!game||graphicsSafePreview)return;game.lastActiveAt=Date.now();save();if(tgUser&&telegramReady){clearTimeout(telegramTimer);flushTelegramSave().catch(()=>{})}else if(authUser&&cloudSyncReady)flushCloudSave().catch(error=>console.warn('Murino final cloud save failed',error))}
 window.addEventListener('pagehide',markLastActive);
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden')markLastActive();
- else if(typeof applyOfflineProgress==='function')applyOfflineProgress();
+ else if(typeof applyOfflineProgress==='function'){prev=performance.now();applyOfflineProgress();render()}
 });
 
 const SUPABASE_URL='https://agximdxiokrncogevbjn.supabase.co';
@@ -439,9 +482,9 @@ async function handleAuthSession(session){
   const lastOwner=localStorage.getItem('murino_last_cloud_user');
   if(data?.save_data){
    const cloudGame=data.save_data;
-   if(!Array.isArray(cloudGame.tiles)||cloudGame.tiles.length===0||!Number.isInteger(Math.sqrt(cloudGame.tiles.length))||Math.sqrt(cloudGame.tiles.length)<1||!cloudGame.tiles.every(cell=>cell&&typeof cell==='object'&&!Array.isArray(cell)))throw new Error('Облачное сохранение имеет неверный формат');
+   if(!isValidGameSave(cloudGame))throw new Error('Облачное сохранение имеет неверный формат');
    // Existing cloud data is authoritative after every page reload.
-   game=cloudGame;N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;applyOfflineProgress();
+   game=normalizeTiles(cloudGame);N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;applyOfflineProgress();
    const cloudSnapshot=JSON.stringify(game);
    localStorage.setItem(KEY,cloudSnapshot);
    localStorage.setItem(BACKUP_KEY,cloudSnapshot);
@@ -471,7 +514,86 @@ async function handleAuthSession(session){
   cloudSyncReady=false;
  }finally{if(cloudInitUserId===user.id)cloudInitUserId=null}
 }
+function legacyLocalCity(){
+ for(const key of [LEGACY_KEY,LEGACY_BACKUP])try{const v=JSON.parse(localStorage.getItem(key)||'null');if(isValidGameSave(v))return v}catch{}
+ return null;
+}
+function telegramCitySnapshot(){
+ const snapshot=JSON.parse(JSON.stringify(game));
+ // Undo contains full historic maps; keeping it locally avoids unnecessary transfers and quota use.
+ delete snapshot.undoStack;
+ return snapshot;
+}
+function telegramSyncMark(revision){telegramRevision=revision;try{localStorage.setItem(KEY+'_cloud_revision',revision||'')}catch{}}
+function telegramSavedRevision(){try{return localStorage.getItem(KEY+'_cloud_revision')||null}catch{return null}}
+function setTelegramCloudStatus(msg){cloudMessage(msg);const status=document.getElementById('cloudBadge');if(status)status.textContent=msg.includes('☁️')?'Облако':telegramReady?'Синхронизация':'На устройстве'}
+function scheduleTelegramSave(){
+ clearTimeout(telegramTimer);telegramTimer=setTimeout(()=>flushTelegramSave().catch(()=>{}),1800);
+}
+async function flushTelegramSave(){
+ if(!telegramReady||!telegramStore||telegramLoading)return;
+ if(telegramSaving){telegramPending=true;return}
+ telegramSaving=true;
+ try{
+  const snapshot=telegramCitySnapshot(),serialized=JSON.stringify(snapshot);
+  if(serialized===telegramLastSyncedSnapshot)return;
+  setTelegramCloudStatus('Сохраняю город в Telegram…');
+  const result=await telegramStore.save(snapshot);
+  telegramSyncMark(result.revision);telegramLastSyncedSnapshot=serialized;
+  setTelegramCloudStatus('☁️ Сохранено в Telegram · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){if(e.code==='CONFLICT')telegramReady=false;setTelegramCloudStatus('Облако: '+e.message+' Локальная копия сохранена.');}
+ finally{telegramSaving=false;if(telegramPending){telegramPending=false;if(telegramReady)scheduleTelegramSave()}}
+}
+async function loadTelegramCity(initial=false){
+ if(telegramLoading||telegramSaving)return;
+ telegramLoading=true;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=false;document.documentElement.classList.add('telegram-loading');clearTimeout(telegramTimer);
+ setTelegramCloudStatus('Проверяю облако Telegram…');
+ const initialLocal=tgLocalHadSave?JSON.parse(JSON.stringify(game)):null;
+ try{
+  const result=await telegramStore.load();
+  if(result.snapshot&&!isValidGameSave(result.snapshot))throw Error('Некорректное облачное сохранение. Оно не перезаписано.');
+  const oldRevision=telegramSavedRevision();
+  if(result.snapshot){
+   const preferLocal=initial&&initialLocal&&oldRevision===result.revision&&Number(initialLocal.lastActiveAt)>Number(result.snapshot.lastActiveAt);
+   if(!preferLocal){
+    // Retain a local recovery copy before replacing state from another device.
+    if(initialLocal)try{localStorage.setItem(KEY+'_before_cloud',JSON.stringify(initialLocal));document.getElementById('tgRecoverLocal').hidden=false}catch{}
+    game=normalizeTiles(result.snapshot);N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;tgLocalHadSave=true;
+    telegramLastSyncedSnapshot=JSON.stringify(telegramCitySnapshot());
+   }
+   telegramSyncMark(result.revision);
+  }else if(!initial&&initialLocal){game=initialLocal}
+  else if(localSaveWasInvalid){throw Error('Локальная копия повреждена, облачная копия не найдена. Импортируй резервный JSON.')}
+  telegramReady=true;telegramLoading=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');
+  applyOfflineProgress();refreshAfterCloudLoad();tgLocalHadSave=true;
+  if(result.snapshot){document.getElementById('intro').classList.add('hidden');setTelegramCloudStatus(result.recovered?'Восстановлена резервная версия Telegram.':'☁️ Город загружен из Telegram')}
+  else setTelegramCloudStatus('Telegram подключён. Первый город будет сохранён автоматически.');
+  authMessage('Аккаунт Telegram подключён. Отдельный пароль не нужен.');
+  scheduleTelegramSave();
+ }catch(e){telegramLoading=false;telegramReady=false;document.getElementById('telegramLoadingBanner').hidden=true;document.documentElement.classList.remove('telegram-loading');setTelegramCloudStatus('Облако недоступно: '+e.message+' Локальная игра сохранена.');authMessage('Можно продолжить локально. Нажми «Загрузить из облака», чтобы проверить соединение снова.')}
+}
+async function initTelegramAccount(){
+ const accountBtn=document.getElementById('accountBtn');
+ accountBtn.onclick=openAuth;accountBtn.querySelector('.ctrlLabel').textContent='Telegram';accountBtn.querySelector('.ctrlIcon').textContent='☁';
+ document.getElementById('authTitle').textContent='Аккаунт Telegram';document.getElementById('legacyAuthCaption').hidden=true;
+ document.getElementById('authSignedOut').style.display='none';document.getElementById('authSignedIn').style.display='none';document.getElementById('authTelegram').style.display='block';
+ document.getElementById('tgAccountName').textContent=[tgUser.first_name,tgUser.last_name].filter(Boolean).join(' ')+(tgUser.username?' · @'+tgUser.username:'');
+ document.getElementById('tgClose').onclick=closeAuth;authOverlay.addEventListener('click',e=>{if(e.target===authOverlay)closeAuth()});
+ document.getElementById('tgSyncNow').onclick=()=>{if(!telegramReady){authMessage('Сначала проверь соединение кнопкой «Загрузить из облака».');return}save();flushTelegramSave().catch(()=>{})};
+ document.getElementById('tgLoadNow').onclick=()=>{if(!telegramStore){authMessage('Обнови Telegram для поддержки облачного хранилища.');return}if(confirm('Загрузить город из Telegram? Текущая локальная версия будет сохранена как резервная копия.'))loadTelegramCity(false)};
+ const legacy=document.getElementById('tgLegacyImport');legacy.hidden=!legacyLocalCity();
+ const recover=document.getElementById('tgRecoverLocal');try{recover.hidden=!localStorage.getItem(KEY+'_before_cloud')}catch{}
+ recover.onclick=()=>{try{const old=JSON.parse(localStorage.getItem(KEY+'_before_cloud')||'null');if(!isValidGameSave(old)||!confirm('Восстановить сохранённую локальную копию? Это заменит текущий город.'))return;game=normalizeTiles(old);N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;telegramLastSyncedSnapshot=null;refreshAfterCloudLoad();save();notify('Резервная копия восстановлена.')}catch(e){authMessage('Не удалось восстановить: '+e.message)}};
+
+ legacy.onclick=()=>{const old=legacyLocalCity();if(!old)return;if(!confirm('Перенести найденный старый город в текущий аккаунт Telegram? Старый файл останется на устройстве.'))return;try{localStorage.setItem(KEY+'_before_cloud',JSON.stringify(game))}catch{}game=normalizeTiles(old);N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;localSaveWasInvalid=false;tgLocalHadSave=true;telegramLastSyncedSnapshot=null;refreshAfterCloudLoad();save();notify('Старый город перенесён.');};
+ if(!tgApp.CloudStorage||!tgApp.isVersionAtLeast?.('6.9')||!window.MurinoTelegramStore){setTelegramCloudStatus('Обнови Telegram: облачное хранилище недоступно. Город остаётся на устройстве.');return}
+ telegramStore=new window.MurinoTelegramStore(tgApp.CloudStorage);
+ await loadTelegramCity(true);
+}
 async function initMurinoAuth(){
+ document.getElementById('accountBtn').onclick=openAuth;
+ if(tgUser){await initTelegramAccount();return}
+ if(!window.supabase?.createClient){try{await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)})}catch{}}
  const accountBtn=document.getElementById('accountBtn');
  accountBtn.onclick=openAuth;
  document.getElementById('authClose').onclick=closeAuth;
@@ -580,18 +702,20 @@ async function initMurinoAuth(){
 
 function save(){
  if(graphicsSafePreview||offlineProcessing)return;
+ if(tgUser&&telegramLoading)return;
+ if(sessionInitialized&&!document.hidden)game.lastActiveAt=Date.now();
  if(!isValidGameSave(game)){console.warn('Сохранение пропущено: карта имеет неверный размер. Последняя рабочая копия защищена.');return}
- if(localSaveWasInvalid&&!cloudSyncReady){console.warn('Сохранение отложено до восстановления последней рабочей карты.');return}
+ if(localSaveWasInvalid&&!cloudSyncReady&&!telegramReady){console.warn('Сохранение отложено до восстановления последней рабочей карты.');return}
  try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}
  catch(e){if(game.undoStack?.length){game.undoStack.shift();try{const snapshot=JSON.stringify(game);localStorage.setItem(KEY,snapshot);localStorage.setItem(BACKUP_KEY,snapshot)}catch(e2){console.warn('Не удалось сохранить игру: недостаточно места в хранилище')}}else console.warn('Не удалось сохранить игру: недостаточно места в хранилище')}
- if(authUser&&cloudSyncReady)scheduleCloudSave();
+ if(tgUser&&telegramReady)scheduleTelegramSave();else if(authUser&&cloudSyncReady)scheduleCloudSave();
 }
 setInterval(()=>{
  try{save()}catch(error){console.error('Murino minute autosave failed',error)}
 },60000);
 function pushUndo(label){game.undoStack=game.undoStack||[];game.undoStack.push({label,tiles:JSON.parse(JSON.stringify(game.tiles)),money:game.money,pop:game.pop,happy:game.happy,reputation:game.reputation,storyStage:game.storyStage,dealsClosed:game.dealsClosed,parkways:game.parkways,jobs:game.jobs,tax:game.tax,upkeep:game.upkeep,taxRates:{...(game.taxRates||{})},mapSize:N,privateCompanies:JSON.parse(JSON.stringify(game.privateCompanies||{developers:[],businesses:[]})),residentialComplexes:JSON.parse(JSON.stringify(game.residentialComplexes||[])),proposals:JSON.parse(JSON.stringify(game.proposals||[]))});if(game.undoStack.length>8)game.undoStack.shift();save();updateUndoButton()}
-function updateUndoButton(){let b=document.getElementById('undo');if(b){let n=game.undoStack?.length||0;b.disabled=!n;b.textContent=n?'↶ Отменить ('+n+')':'↶ Отменить';b.title=n?'Последнее действие: '+game.undoStack[n-1].label:'История действий пуста'}}
-function undoLast(){let h=game.undoStack||[];if(!h.length){notify('Нечего отменять');return}let s=h.pop();game.tiles=s.tiles;N=s.mapSize||Math.sqrt(s.tiles.length);game.mapSize=N;people.length=0;rebuildRoadGraph();initPeople();game.money=s.money;game.pop=s.pop;game.happy=s.happy;game.reputation=s.reputation??game.reputation;game.storyStage=s.storyStage??game.storyStage;game.dealsClosed=s.dealsClosed??game.dealsClosed;game.parkways=s.parkways??game.parkways;game.jobs=s.jobs;game.tax=s.tax;game.upkeep=s.upkeep;game.taxRates=s.taxRates||game.taxRates;game.privateCompanies=s.privateCompanies||game.privateCompanies;game.residentialComplexes=s.residentialComplexes||[];game.proposals=s.proposals||[];activeDealId=null;game.undoStack=h;save();stats();refreshTaxUI();refreshExpansion();updateFinance();renderProposals();renderCityPanels();updateUndoButton();notify('↶ Отменено: '+s.label)}
+function updateUndoButton(){let b=document.getElementById('undo');if(b){let n=game.undoStack?.length||0;b.disabled=!n;b.querySelector('.ctrlLabel').textContent=n?'Отмена '+n:'Отмена';b.title=n?'Последнее действие: '+game.undoStack[n-1].label:'История действий пуста'}}
+function undoLast(){let h=game.undoStack||[];if(!h.length){notify('Нечего отменять');return}let s=h.pop();game.tiles=s.tiles;N=s.mapSize||Math.sqrt(s.tiles.length);game.mapSize=N;people.length=0;game.money=s.money;game.pop=s.pop;game.happy=s.happy;game.reputation=s.reputation??game.reputation;game.storyStage=s.storyStage??game.storyStage;game.dealsClosed=s.dealsClosed??game.dealsClosed;game.parkways=s.parkways??game.parkways;game.jobs=s.jobs;game.tax=s.tax;game.upkeep=s.upkeep;game.taxRates=s.taxRates||game.taxRates;game.privateCompanies=s.privateCompanies||game.privateCompanies;game.residentialComplexes=s.residentialComplexes||[];game.proposals=s.proposals||[];activeDealId=null;game.undoStack=h;rebuildRoadGraph();initPeople();save();stats();refreshTaxUI();refreshExpansion();updateFinance();renderProposals();renderCityPanels();updateUndoButton();notify('↶ Отменено: '+s.label)}
 document.getElementById('undo').onclick=undoLast;
 const expansionPrices={24:25000000,32:60000000,40:125000000,48:240000000,56:420000000};
 function refreshExpansion(){let cost=expansionPrices[N]??(Math.round(420000000*Math.pow(1.7,(N-56)/8)/1000)*1000);document.getElementById('mapSizeLabel').textContent=N+' × '+N;document.getElementById('expandCost').textContent=N>=64?'Достигнут максимальный размер карты':('Следующее расширение: '+cost.toLocaleString('ru-RU')+' ₽');let b=document.getElementById('expandMap');b.disabled=N>=64||game.money<cost;b.textContent=N>=64?'Максимальный размер':'🗺️ Купить новые земли · '+cost.toLocaleString('ru-RU')+' ₽'}
@@ -620,7 +744,7 @@ const storyMissions=[
  {title:'Первый крупный район',desc:'Добейся населения в 150 человек.',goal:'Жители',progress:()=>Math.floor(game.pop),target:150,done:()=>game.pop>=150},
  {title:'Разнообразить торговлю',desc:'Открой не менее шести разных типов бизнеса.',goal:'Разные типы бизнеса',progress:()=>new Set(game.tiles.filter(t=>business[t.type]).map(t=>t.type)).size,target:6,done:()=>new Set(game.tiles.filter(t=>business[t.type]).map(t=>t.type)).size>=6},
  {title:'Привлечь инвесторов',desc:'Заключи три сделки с частными владельцами.',goal:'Сделки',progress:()=>game.dealsClosed||0,target:3,done:()=> (game.dealsClosed||0)>=3},
- {title:'Новый жилой квартал',desc:'Построй пять жилых комплексов.',goal:'Жилые дома',progress:()=>countTypes(['res']),target:5,done:()=>countTypes(['res'])>=5},
+ {title:'Новый жилой квартал',desc:'Построй пять жилых комплексов.',goal:'Сданные жилые дома',progress:()=>game.tiles.filter(t=>t.type==='res'&&!t.underConstruction).length,target:5,done:()=>game.tiles.filter(t=>t.type==='res'&&!t.underConstruction).length>=5},
  {title:'Город для прогулок',desc:'Подними счастье жителей до 85%.',goal:'Счастье жителей',progress:()=>game.happy,target:85,done:()=>game.happy>=85},
  {title:'Экономический рост',desc:'Добейся ежедневного положительного баланса не менее 100 000 ₽.',goal:'Баланс бюджета, ₽/день',progress:()=>Math.max(0,Math.round((game.tax||0)-(game.upkeep||0))),target:100000,done:()=>game.tax-game.upkeep>=100000},
  {title:'Деловой центр',desc:'Построй офисный центр.',goal:'Офисные центры',progress:()=>countTypes(['office']),target:1,done:()=>countTypes(['office'])>=1},
@@ -655,8 +779,8 @@ function buildStarterPark(){
  pushUndo('Сквер вдоль главной улицы');
  game.money-=cost;
  for(const q of cells){const t=tile(q.x,q.y);if(t&&!t.type){t.type=q.type;t.level=1;t.age=0}}
- game.parkways=(game.parkways||0)+1;
- rebuildRoadGraph();refreshPedestrianRoutes();save();stats();
+ game.parkways=(game.parkways||0)+1;const marker=tile(startX,y);if(marker)marker.promenade=true;
+ rebuildRoadGraph();refreshPedestrianRoutes();daily(true);
  notify('🌳 Сквер проложен от центра главной улицы вправо');
 }
 
@@ -668,8 +792,8 @@ function cityPressureStats(){
  return {roads,busStops,busDepots,industry,pollution:industry*3,congestion};
 }
 function getDistricts(){
- const out=[];for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){let homes=0,businessCount=0,industry=0,parks=0,services=0,roads=0,occupied=0;
-  for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const t=tile(x,y);if(!t)continue;if(['village','res'].includes(t.type)){homes++;occupied+=residentsAt(x,y)}if(business[t.type]||t.type==='shop'||t.type==='com')businessCount++;if(t.type==='ind'||t.type==='farm')industry++;if(t.type==='park'||t.promenade)parks++;if(['school','clinic','hospital','citypharmacy','university','busstop'].includes(t.type))services++;if(t.type==='road')roads++}
+ const out=[],occupancy=housingOccupancy();for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){let homes=0,businessCount=0,industry=0,parks=0,services=0,roads=0,occupied=0;
+  for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const t=tile(x,y);if(!t)continue;if(['village','res'].includes(t.type)){homes++;occupied+=(occupancy.get(y*N+x)||0)}if(business[t.type]||t.type==='shop'||t.type==='com')businessCount++;if(t.type==='ind'||t.type==='farm')industry++;if(t.type==='park'||t.promenade)parks++;if(['school','clinic','hospital','citypharmacy','university','busstop'].includes(t.type))services++;if(t.type==='road')roads++}
   const total=homes+businessCount+industry+parks+services;if(!total)continue;
   const type=industry>=Math.max(homes,businessCount)?'Промышленный':businessCount>=homes?'Деловой':'Жилой';
   const health=Math.max(20,Math.min(98,Math.round(70+parks*5+services*3-roads*.5-industry*7-(occupied>120?8:0))));
@@ -678,7 +802,7 @@ function getDistricts(){
  return out.sort((a,b)=>b.occupied-a.occupied||b.health-a.health);
 }
 function renderCityPanels(){
- const ep=document.getElementById('eventPanel');if(ep){const e=game.currentCityEvent;if(!e){ep.innerHTML='Жители пока не обращались в мэрию. Следи за ростом города: обращения появляются при новых проблемах.'}else{ep.innerHTML='<b style="color:#ffda8a">'+e.title+'</b><div style="margin:6px 0">'+e.description+'</div><div style="display:grid;gap:6px">'+e.choices.map((c,i)=>'<button data-city-choice="'+i+'" style="padding:8px;text-align:left">'+c.label+'</button>').join('')+'</div><small style="display:block;margin-top:6px;color:#b9c7c4">'+(e.expiresDay?'Решение желательно принять до дня '+e.expiresDay:'')+'</small>';ep.querySelectorAll('[data-city-choice]').forEach(b=>b.onclick=()=>resolveCityEvent(Number(b.dataset.cityChoice)))}}
+ const ep=document.getElementById('eventPanel');if(ep){const e=game.currentCityEvent;if(!e){ep.innerHTML='Жители пока не обращались в мэрию. Следи за ростом города: обращения появляются при новых проблемах.'}else{ep.innerHTML='<b style="color:#ffda8a">'+escapeProposalText(e.title)+'</b><div style="margin:6px 0">'+escapeProposalText(e.description)+'</div><div style="display:grid;gap:6px">'+e.choices.map((c,i)=>'<button data-city-choice="'+i+'" style="padding:8px;text-align:left">'+escapeProposalText(c.label)+'</button>').join('')+'</div><small style="display:block;margin-top:6px;color:#b9c7c4">'+(e.expiresDay?'Решение желательно принять до дня '+escapeProposalText(e.expiresDay):'')+'</small>';ep.querySelectorAll('[data-city-choice]').forEach(b=>b.onclick=()=>resolveCityEvent(Number(b.dataset.cityChoice)))}}
  const dp=document.getElementById('districtPanel');if(dp){const districts=getDistricts();dp.innerHTML=districts.length?districts.slice(0,8).map(d=>'<div style="padding:6px 0;border-bottom:1px solid #40525d"><b>'+d.name+' · '+d.type+'</b><div style="font-size:11px;color:#bdc9ca">Жители: '+d.occupied+' · Комфорт: '+d.health+'% · дома '+d.homes+' · бизнес '+d.businessCount+' · промзона '+d.industry+' · услуги '+d.services+'</div></div>').join(''):'Пока нет сформированных районов.';const p=cityPressureStats();dp.innerHTML+='<div style="margin-top:8px;color:#ffda8a">Транспортная нагрузка: '+p.congestion+'/18 · Загрязнение: '+p.pollution+' · Остановки: '+p.busStops+' · Автобусные парки: '+p.busDepots+'</div>'}
 }
 function createCityEvent(){
@@ -705,7 +829,24 @@ function updateStory(){
  }
  if(m.done()){game.storyStage++;game.reputation=Math.min(100,game.reputation+8);panel.innerHTML='<b style="color:#9fe0a7">✓ Поручение выполнено!</b><br>'+m.title+'<br>Награда: +8 репутации';save();notify('🎉 Мэр, поручение выполнено: '+m.title+'!');}
 }
-function stats(){const fmt=n=>Math.round(n).toLocaleString('ru-RU');cash.textContent=fmt(game.money);pop.textContent=fmt(game.pop);happy.textContent=game.happy;day.textContent='День '+Math.floor(game.day||1);jobs.textContent=game.jobs;document.getElementById('reputation').textContent=game.reputation||0;updateStory();renderCityPanels();document.getElementById('summary').innerHTML=`Налоги: <b>+${fmt(game.tax)} ₽/день</b><br>Содержание: <b>−${fmt(game.upkeep)} ₽/день</b><br>Баланс: <b>${fmt(game.tax-game.upkeep)} ₽/день</b><br>Занятость: ${game.jobs} работников из ${Math.floor(game.pop)} жителей<br>Скорость: ${game.paused?'пауза':game.speed+'×'}`;document.getElementById('pause').textContent=game.paused?'▶ Продолжить':'⏸ Пауза';document.getElementById('speed').textContent='▶ '+game.speed+'×'}const taxSelect=document.getElementById('taxObject'),taxSlider=document.getElementById('taxRate');
+let cachedDistricts=null,terrainRevision=0,lastPausedFrame="";
+const goalTools=['park','res','grocery','park','res','grocery','road','coffee','res','school','clinic','citypharmacy','grocery','park','hospital','res','coffee','proposals','res','park','office','office','university','res','proposals','res','supermarket','office','res','expansion','park'];
+function updateGoalCard(){
+ const m=storyMissions[game.storyStage],title=document.getElementById('goalTitle'),hint=document.getElementById('goalHint'),progress=document.getElementById('goalProgress'),bar=document.getElementById('goalBar'),action=document.getElementById('goalAction');
+ if(!title)return;
+ if(!m){title.textContent='Город развит';hint.textContent='Дальше расширяй кварталы, управляй бюджетом и повышай комфорт.';progress.textContent='Все задания выполнены';bar.style.width='100%';action.textContent='Строить';return}
+ const value=m.progress(),pct=Math.max(0,Math.min(100,Math.round(value/m.target*100))),tool=goalTools[game.storyStage];
+ title.textContent=m.title;hint.textContent=m.desc;progress.textContent=Math.floor(value).toLocaleString('ru-RU')+' / '+m.target.toLocaleString('ru-RU')+' · '+m.goal;bar.style.width=pct+'%';
+ action.textContent=game.storyStage===0?'Построить сквер':tool==='proposals'?'К инвесторам':tool==='expansion'?'Расширение':defs[tool]?'Выбрать: '+defs[tool][0].replace(/^\S+\s+/,''):'Строить';
+}
+document.getElementById('goalAction').onclick=()=>{
+ if(telegramLoading)return;
+ if(game.storyStage===0){buildStarterPark();return}
+ const tool=goalTools[game.storyStage],button=tool&&document.querySelector('[data-key="'+tool+'"]');
+ if(button){button.click();notify('Выбрано: '+defs[tool][0]+'. Нажми на подсвеченный участок.');return}
+ const side=document.querySelector('.side');side.classList.add('open');document.getElementById(tool==='proposals'?'nav-proposals':'nav-build')?.scrollIntoView({behavior:'smooth',block:'start'});
+};
+function stats(){cachedDistricts=null;terrainRevision++;const fmt=n=>Math.round(n).toLocaleString('ru-RU');cash.textContent=fmt(game.money);pop.textContent=fmt(game.pop);happy.textContent=game.happy;day.textContent='День '+Math.floor(game.day||1);jobs.textContent=game.jobs;document.getElementById('reputation').textContent=game.reputation||0;updateStory();updateGoalCard();renderCityPanels();document.getElementById('summary').innerHTML=`Налоги: <b>+${fmt(game.tax)} ₽/день</b><br>Содержание: <b>−${fmt(game.upkeep)} ₽/день</b><br>Баланс: <b>${fmt(game.tax-game.upkeep)} ₽/день</b><br>Занятость: ${game.jobs} работников из ${Math.floor(game.pop)} жителей<br>Скорость: ${game.paused?'пауза':game.speed+'×'}`;const pause=document.getElementById('pause'),speed=document.getElementById('speed');pause.querySelector('.ctrlIcon').textContent=game.paused?'▶':'Ⅱ';pause.querySelector('.ctrlLabel').textContent=game.paused?'Играть':'Пауза';pause.setAttribute('aria-pressed',String(game.paused));speed.querySelector('.ctrlLabel').textContent=game.speed+'×';updateMapControls()}const taxSelect=document.getElementById('taxObject'),taxSlider=document.getElementById('taxRate');
 for(const [key,label] of Object.entries(taxObjects)){let opt=document.createElement('option');opt.value=key;opt.textContent=label;taxSelect.appendChild(opt)}
 function refreshTaxUI(){let key=taxSelect.value||'village',rate=game.taxRates[key]??100;taxSlider.value=rate;document.getElementById('taxRateLabel').textContent=rate+'%';let impact=rate<85?'Льготная ставка: ниже налоговая нагрузка, но меньше доход бюджета.':rate>120?'Высокая ставка: больше доход бюджета, но жители и бизнес могут быть недовольны.':'Базовая ставка: стандартная налоговая нагрузка.';document.getElementById('taxEffect').textContent=impact+' Изменение вступит в силу со следующего игрового дня.'}
 function setTaxRate(v){let key=taxSelect.value,next=Math.max(50,Math.min(150,Math.round(v/5)*5));if((game.taxRates[key]??100)!==next){pushUndo('Изменение налога: '+taxObjects[key]);game.taxRates[key]=next}refreshTaxUI();save();stats();notify('Налог для «'+taxObjects[key]+'» установлен: '+game.taxRates[key]+'%')}
@@ -1042,12 +1183,12 @@ function chooseDealSite(x,y){
   if(!cells){notify('ЖК не помещается в границы карты. Выбери площадку ближе к центру города.');return true}
   for(const cell of cells){
    const t=tile(cell.x,cell.y);
-   if(!t||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК занята. Нужна свободная территория 5 × 5.');return true}
+   if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК занята. Нужна свободная территория 5 × 5.');return true}
   }
   p.selectedSite={x,y};
  }else{
   const t=tile(x,y);
-  if(!t||!(t.type===''||t.type==='tree')){notify('Для филиала нужна свободная клетка.');return true}
+  if(!t||t.landSold||!(t.type===''||t.type==='tree')){notify('Для филиала нужна свободная непроданная клетка.');return true}
   p.selectedSite={x,y};
  }
  p.priceError='';renderProposals();render();return true;
@@ -1080,13 +1221,13 @@ function finalizeDeal(id=activeDealId){
   if(!cells){notify('Не удалось разместить ЖК: площадка вышла за границы карты.');return}
   for(const cell of cells){
    const t=tile(cell.x,cell.y);
-   if(!t||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК уже занята. Выбери другое место.');return}
+   if(!t||(cell.kind==='house'&&t.landSold)||!(cell.kind==='house'?(t.type===''||t.type==='tree'):(t.type===''||t.type==='tree'||(t.type==='road'&&!t.privateComplexRoad)))){notify('Площадка ЖК уже занята. Выбери другое место.');return}
   }
   company=game.privateCompanies.developers.find(c=>c.id===p.companyId);
   if(!company){notify('Не найден застройщик. Обнови список предложений.');return}
  }else{
   target=tile(p.selectedSite.x,p.selectedSite.y);
-  if(!target||!(target.type===''||target.type==='tree')){notify('Участок под филиал занят. Выбери другое место.');return}
+  if(!target||target.landSold||!(target.type===''||target.type==='tree')){notify('Участок под филиал занят. Выбери другое место.');return}
   company=game.privateCompanies.businesses.find(c=>c.id===p.companyId);
   if(!company){notify('Не найдена карточка организации. Обнови список предложений.');return}
   if(!business[p.buildType]){notify('Неизвестный тип бизнеса в предложении.');return}
@@ -1105,7 +1246,7 @@ function finalizeDeal(id=activeDealId){
    const t=tile(cell.x,cell.y);
    if(cell.kind==='house'){
     const level=levels[cell.houseIndex]||3;
-    Object.assign(t,{type:'res',level,age:0,complexId,complexName:complex.name,developerId:p.companyId,developerName:p.companyName,modelVariant:Math.floor(Math.random()*6),houseIndex:cell.houseIndex,underConstruction:true});
+    Object.assign(t,{type:'res',level,age:0,landSold:true,complexId,complexName:complex.name,developerId:p.companyId,developerName:p.companyName,modelVariant:Math.floor(Math.random()*6),houseIndex:cell.houseIndex,underConstruction:true});
    }else if(cell.kind==='road'){
     if(t.type!=='road'){t.type='road';t.privateComplexRoad=true;t.complexId=complexId;t.complexName=complex.name}
     else if(t.privateComplexRoad){t.complexId=complexId;t.complexName=complex.name}
@@ -1117,7 +1258,7 @@ function finalizeDeal(id=activeDealId){
  }else{
   const brand=p.brandName||entry.brand;
   entry.branches++;
-  Object.assign(target,{type:p.buildType,level:1,age:0,companyId:company.id,companyName:company.name,brandName:brand,branchName:brand+' · филиал '+entry.branches,modelVariant:Math.floor(Math.random()*6)});
+  Object.assign(target,{type:p.buildType,level:1,age:0,landSold:true,companyId:company.id,companyName:company.name,brandName:brand,branchName:brand+' · филиал '+entry.branches,modelVariant:Math.floor(Math.random()*6)});
   syncBusinessCompanyStats(company);
  }
  game.proposals=game.proposals.filter(q=>q.id!==p.id);
@@ -1140,8 +1281,12 @@ document.getElementById('grantRequest').onclick=()=>{
  game.money+=grant;game.grantYearCount=used+1;save();stats();updateFinance();notify('🏛 Государственная субсидия одобрена: '+fmtRub(grant));
 };
 document.getElementById('loanRequest').onclick=()=>{
- const amount=Math.max(10000,Math.min(50000000,Math.round(Number(document.getElementById('loanAmount').value)||0)));
+ const rawAmount=Number(document.getElementById('loanAmount').value);
+ const amount=Math.round(rawAmount);
+ if(!Number.isFinite(rawAmount)||amount<10000||amount>50000000){notify('Укажи сумму кредита от 10 000 до 50 000 000 ₽.');return}
  game.loans=game.loans||[];
+ const debt=game.loans.reduce((sum,l)=>sum+Math.max(0,Number(l.balance)||0),0);
+ if(debt+amount>50000000){notify('Общий лимит долга города — 50 млн ₽. Доступно: '+fmtRub(Math.max(0,50000000-debt)));return}
  const rate=CB_KEY_RATE+5;
  game.loans.push({principal:amount,balance:amount,rate,termDays:180,day:game.day||1});
  game.money+=amount;save();stats();updateFinance();notify('🏦 Кредит выдан: '+fmtRub(amount)+' под '+rate+'% годовых. Срок 180 игровых дней.');
@@ -1174,10 +1319,10 @@ function effectData(key){
  if(key==='bulldoze'){e.money=-80000;e.rep=-1;e.life=-1;e.extra='Снос освобождает участок. Если снести жильё, часть жителей потеряет дом.';return e}
  if(key==='busstop'){e.money=-cost;e.life=2;e.happy=1;e.upkeep=350;e.extra='Остановка повышает доступность общественного транспорта в ближайшем районе. Для полноценного маршрута нужен автобусный парк.';return e}
  if(key==='busdepot'){e.money=-cost;e.life=5;e.happy=2;e.upkeep=18000;e.extra='Автобусный парк запускает городские маршруты. Вместе с остановками снижает транспортную нагрузку и повышает доступность районов.';return e}
- if(key==='road'){e.money=-cost;e.jobs=1;e.life=1;e.rep=1;e.upkeep=150;e.extra='Муниципальная инфраструктура: город строит и обслуживает дорогу за счёт бюджета. Дорога улучшает доступность соседних участков и помогает заселению/работе бизнеса.';return e}
- if(key==='res'){e.money=landPrice(key);e.pop=16;e.jobs=0;e.happy=2;e.life=2;e.upkeep=0;e.tax=2880;e.extra='Частная недвижимость: собственник строит и обслуживает жильё, город получает налог с жителей. Частный застройщик может постепенно превратить небольшой дом в высотный жилой комплекс до 6 уровня и вместимостью до 900 жителей. Жители появятся при наличии дорог, рабочих мест и услуг.';return e}
- if(key==='com'){e.money=landPrice(key);e.jobs=18;e.happy=1;e.life=2;e.upkeep=0;e.tax=3240;e.extra='Частный бизнес: владелец строит и обслуживает объект, город получает налоги. Коммерческая зона со временем развивается при наличии покупателей и дороги. Конкретный бизнес выбирается в коммерческих категориях ниже.';return e}
- if(key==='ind'){e.money=landPrice(key);e.jobs=28;e.rep=-2;e.life=-2;e.upkeep=0;e.tax=5040;e.extra='Частное предприятие: владелец строит и обслуживает производство, город получает налоги. Промзона создаёт рабочие места и доход, но ухудшает экологию и комфорт.';return e}
+ if(key==='road'){e.money=-cost;e.jobs=0;e.life=1;e.rep=1;e.upkeep=150;e.extra='Муниципальная инфраструктура: город строит и обслуживает дорогу за счёт бюджета. Дорога улучшает доступность соседних участков и помогает заселению/работе бизнеса.';return e}
+ if(key==='res'){e.money=landPrice(key);e.pop=16;e.jobs=0;e.happy=2;e.life=2;e.upkeep=0;e.tax=120*16;e.extra='Частная недвижимость: собственник строит и обслуживает жильё, город получает налог с жителей. Частный застройщик может постепенно превратить небольшой дом в высотный жилой комплекс до 6 уровня и вместимостью до 900 жителей. Жители появятся при наличии дорог, рабочих мест и услуг.';return e}
+ if(key==='com'){e.money=landPrice(key);e.jobs=0;e.happy=1;e.life=2;e.upkeep=0;e.tax=0;e.extra='Частный бизнес: владелец строит и обслуживает объект, город получает налоги. Пока участок пуст, рабочих мест и налогов нет. Коммерческая зона развивается за 5 игровых дней при наличии дороги и минимум 16 жителей. Конкретный бизнес выбирается в коммерческих категориях ниже.';return e}
+ if(key==='ind'){e.money=landPrice(key);e.jobs=28;e.rep=-2;e.life=-2;e.upkeep=0;e.tax=payrollTax(28);e.extra='Частное предприятие: владелец строит и обслуживает производство, город получает налоги. Промзона создаёт рабочие места и доход, но ухудшает экологию и комфорт.';return e}
  if(key==='park'){e.money=-cost;e.rep=2;e.life=4;e.happy=3;e.upkeep=1200;e.extra='Прогулочная аллея: дорожка с деревьями по обеим сторонам через одну клетку. Промежутки остаются свободными под бизнес. Город оплачивает уборку, озеленение и обслуживание. Зелёная зона повышает привлекательность района и счастье жителей.';return e}
  if(key==='school'){e.money=-cost;e.rep=3;e.life=5;e.happy=2;e.upkeep=25000;e.extra='Муниципальная школа: строится и обслуживается за счёт городского бюджета. Улучшает доступность образования и качество жизни. Требует расходов на содержание.';return e}
  if(key==='university'){e.money=-cost;e.rep=5;e.life=8;e.happy=4;e.upkeep=90000;e.extra='Муниципальный университет: город оплачивает преподавателей, коммунальные услуги и содержание кампуса.';return e}
@@ -1186,7 +1331,7 @@ function effectData(key){
  if(key==='hospital'){e.money=-cost;e.rep=5;e.life=10;e.happy=4;e.upkeep=90000;e.extra='Районная больница: крупный муниципальный медицинский объект. Повышает доступность медицинской помощи и качество жизни, обслуживает район. Содержание оплачивается городским бюджетом.';return e}
  if(business[key]){
    const b=business[key], jobs=b[2], service=b[3];
-   const tax=Math.round(jobs*180);
+   const tax=payrollTax(jobs);
    e.money=landPrice(key);e.jobs=jobs;e.rep=1;e.life=service>=3?3:2;e.happy=service>=3?2:1;e.upkeep=0;e.tax=tax;
    e.extra='Частный объект: собственник оплачивает строительство, зарплаты, коммунальные услуги, ремонт и содержание. Город не содержит этот бизнес, а получает налоговые поступления. Фактический налог зависит от числа рабочих мест и установленной ставки.';
    return e;
@@ -1217,14 +1362,14 @@ function showEffects(key){
 
 }
 
-function addTool(key){let [name,cost]=defs[key];let b=document.createElement('button');let price=isPrivateDevelopment(key)?landPrice(key):cost;b.textContent=name+(price?' · '+price.toLocaleString('ru-RU')+'₽':'');b.dataset.key=key;b.onclick=()=>{mode=key;moveSource=null;if(key==='park')alleyRotation=0;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));notify(isPrivateDevelopment(key)?'Выбрано: '+name+' · продажа участка '+price.toLocaleString('ru-RU')+' ₽ в бюджет':'Выбрано: '+name+' · строительство '+cost.toLocaleString('ru-RU')+' ₽');showEffects(key)};tools.appendChild(b)}
+function addTool(key){let [name,cost]=defs[key];let b=document.createElement('button');let price=isPrivateDevelopment(key)?landPrice(key):cost;b.textContent=name+(price?' · '+price.toLocaleString('ru-RU')+'₽':'');b.dataset.key=key;b.onclick=()=>{mode=key;moveSource=null;if(key==='park')alleyRotation=0;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));notify(isPrivateDevelopment(key)?'Выбрано: '+name+' · продажа участка '+price.toLocaleString('ru-RU')+' ₽ в бюджет':'Выбрано: '+name+' · строительство '+cost.toLocaleString('ru-RU')+' ₽');showEffects(key);updateMapControls();if(window.matchMedia('(max-width:820px)').matches)document.querySelector('.side')?.classList.remove('open')};tools.appendChild(b)}
 for(const key of ['inspect','road','busstop','busdepot','res','com','ind','park','school','university','clinic','hospital','citypharmacy','clearTree','bulldoze','move'])addTool(key);
 for(const [heading,keys] of Object.entries(businessGroups)){let h=document.createElement('h4');h.textContent='▸ '+heading;h.style.cssText='grid-column:1/-1;margin:12px 0 2px;color:#ffda8a;font-size:12px;letter-spacing:.2px';tools.appendChild(h);for(const key of keys)addTool(key)}
-document.querySelector('[data-key="inspect"]').classList.add('active');showEffects('inspect');document.getElementById('inspectQuick').onclick=()=>{mode='inspect';moveSource=null;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));showEffects('inspect');notify('🔎 Режим осмотра включён')};document.getElementById('pause').onclick=()=>{game.paused=!game.paused;notify(game.paused?'⏸ Игра остановлена':'▶ Игра продолжается');stats()};document.getElementById('speed').onclick=()=>{game.speed=game.speed===1?3:game.speed===3?8:1;stats()};document.getElementById('save').onclick=()=>{save();notify('💾 Город сохранён в браузере')};
+document.querySelector('[data-key="inspect"]').classList.add('active');showEffects('inspect');document.getElementById('inspectQuick').onclick=()=>{mode='inspect';moveSource=null;document.querySelectorAll('.tools button').forEach(v=>v.classList.toggle('active',v.dataset.key===mode));showEffects('inspect');notify('🔎 Режим осмотра включён');updateMapControls()};document.getElementById('pause').onclick=()=>{game.paused=!game.paused;notify(game.paused?'⏸ Игра остановлена':'▶ Игра продолжается');stats()};document.getElementById('speed').onclick=()=>{game.speed=game.speed===1?3:game.speed===3?8:1;stats()};document.getElementById('save').onclick=()=>{save();notify('💾 Город сохранён в браузере')};
 document.getElementById('exportSave').onclick=()=>{save();const blob=new Blob([JSON.stringify({format:'murino-save',version:5,game},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='murino-city-save.json';a.click();URL.revokeObjectURL(a.href);notify('⬇️ Сохранение города выгружено в файл')};
 document.getElementById('importSave').onclick=()=>document.getElementById('importFile').click();
-document.getElementById('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());const candidate=raw.game||raw;if(!candidate||!Array.isArray(candidate.tiles)||!Number.isInteger(Math.sqrt(candidate.tiles.length)))throw new Error('Неверный формат сохранения');if(!confirm('Заменить текущий город импортированным сохранением?'))return;game=candidate;localSaveWasInvalid=false;N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;activeDealId=null;people.length=0;migratePrivateSector();rebuildRoadGraph();initPeople();game.reputation=Number.isFinite(game.reputation)?game.reputation:25;game.storyStage=Math.max(0,game.storyStage||0);game.proposals=Array.isArray(game.proposals)?game.proposals:[];game.loans=Array.isArray(game.loans)?game.loans:[];game.grantYear=game.grantYear||0;game.parkways=Number.isFinite(game.parkways)?game.parkways:0;game.dealsClosed=Number.isFinite(game.dealsClosed)?game.dealsClosed:0;game.nextProposalDay=Number.isFinite(game.nextProposalDay)?game.nextProposalDay:game.day+3;save();renderProposals();stats();refreshExpansion();notify('✅ Город успешно импортирован')}catch(err){notify('❌ Не удалось импортировать: '+err.message)}finally{e.target.value=''}};document.getElementById('reset').onclick=()=>{if(confirm('Начать новую историю Мурино? Старое сохранение исчезнет.')){localSaveWasInvalid=false;game=newGame();game.proposals=[];game.parkways=0;game.nextProposalDay=4;N=24;activeDealId=null;people.length=0;rebuildRoadGraph();initPeople();save();renderProposals();stats();refreshExpansion();notify('Новая деревня готова')}};document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');save()};if(localStorage.getItem(KEY))document.getElementById('intro').classList.add('hidden');
-function size(){let r=c.getBoundingClientRect();c.width=Math.round(r.width*devicePixelRatio);c.height=Math.round(r.height*devicePixelRatio);ctx.imageSmoothingEnabled=true}window.addEventListener('resize',size);size();function iso(x,y){return {x:(x-y)*TW/2,y:(x+y)*TH/2}}function poly(pts,color,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}function diamond(x,y,color){poly([[x,y],[x+32,y+16],[x,y+32],[x-32,y+16]],color,'#568353')}
+document.getElementById('importFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());const candidate=raw.game||raw;if(!isValidGameSave(candidate))throw new Error('Неверный формат сохранения или повреждённая карта');if(!confirm('Заменить текущий город импортированным сохранением?'))return;game=normalizeTiles(candidate);localSaveWasInvalid=false;N=Math.sqrt(game.tiles.length);game.mapSize=N;game.paused=false;activeDealId=null;people.length=0;migratePrivateSector();rebuildRoadGraph();initPeople();game.reputation=Number.isFinite(game.reputation)?game.reputation:25;game.storyStage=Math.max(0,game.storyStage||0);game.proposals=Array.isArray(game.proposals)?game.proposals:[];game.loans=Array.isArray(game.loans)?game.loans:[];game.grantYear=game.grantYear||0;game.parkways=Number.isFinite(game.parkways)?game.parkways:0;game.dealsClosed=Number.isFinite(game.dealsClosed)?game.dealsClosed:0;game.nextProposalDay=Number.isFinite(game.nextProposalDay)?game.nextProposalDay:game.day+3;save();renderProposals();stats();refreshExpansion();notify('✅ Город успешно импортирован')}catch(err){notify('❌ Не удалось импортировать: '+err.message)}finally{e.target.value=''}};document.getElementById('reset').onclick=()=>{if(confirm('Начать новую историю Мурино? Старое сохранение исчезнет.')){localSaveWasInvalid=false;game=newGame();game.proposals=[];game.parkways=0;game.nextProposalDay=4;N=24;activeDealId=null;people.length=0;rebuildRoadGraph();initPeople();save();renderProposals();stats();refreshExpansion();notify('Новая деревня готова')}};document.getElementById('start').onclick=()=>{document.getElementById('intro').classList.add('hidden');save();notify('Добро пожаловать! Начни с зелёного задания вверху карты.')};try{if(localStorage.getItem(KEY))document.getElementById('intro').classList.add('hidden')}catch{};
+function size(){let r=c.getBoundingClientRect();pixelRatio=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(r.width*pixelRatio)),h=Math.max(1,Math.round(r.height*pixelRatio));if(c.width!==w||c.height!==h){c.width=w;c.height=h;ctx.imageSmoothingEnabled=true}}window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(c);size();function iso(x,y){return {x:(x-y)*TW/2,y:(x+y)*TH/2}}function poly(pts,color,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}function diamond(x,y,color){poly([[x,y],[x+32,y+16],[x,y+32],[x-32,y+16]],color,'#75936b')}
 function building(x,y,w,h,z,wall,roof,style=0){
  const top=y-z,s=style%6;ctx.save();
  ctx.globalAlpha=.24;ctx.fillStyle='#101820';ctx.beginPath();ctx.ellipse(x+3,y+22,w*1.12,10,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -1394,22 +1539,43 @@ function drawPerson(x,y,color){
  ctx.strokeStyle='#273341';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-1,y+6);ctx.lineTo(x-2,y+11);ctx.moveTo(x+1,y+6);ctx.lineTo(x+3,y+11);ctx.stroke();
  poly([[x-3,y+1],[x+3,y+1],[x+3,y+7],[x-3,y+7]],color,'#394653');ctx.fillStyle='#e9c6a1';ctx.beginPath();ctx.arc(x,y-2,2.7,0,Math.PI*2);ctx.fill();ctx.restore();
 }
+const spriteCache=new Map(),SPRITE_LIMIT=128,SPRITE_SCALE=1.5,SPRITE_W=108,SPRITE_H=210,SPRITE_BASE_X=54,SPRITE_BASE_Y=166;
+function objectSprite(t,x,y){
+ const style=Number.isFinite(t.modelVariant)?Math.abs(Math.floor(t.modelVariant))%6:Math.floor(rand(x*7+3,y*11+9)*6);
+ const roadMask=t.type==='road'?[tile(x+1,y),tile(x-1,y),tile(x,y+1),tile(x,y-1)].map(q=>q?.type==='road'?'1':'0').join(''):'';
+ const key=JSON.stringify([t.type,t.level,style,!!t.underConstruction,!!t.privateComplexRoad,!!(t.complexName&&t.houseIndex===0),String(t.brandName||'').slice(0,12),roadMask]);
+ let sprite=spriteCache.get(key);
+ if(sprite){spriteCache.delete(key);spriteCache.set(key,sprite);return sprite}
+ sprite=document.createElement('canvas');sprite.width=SPRITE_W*SPRITE_SCALE;sprite.height=SPRITE_H*SPRITE_SCALE;
+ const output=ctx;ctx=sprite.getContext('2d');
+ try{
+  ctx.setTransform(SPRITE_SCALE,0,0,SPRITE_SCALE,SPRITE_BASE_X*SPRITE_SCALE,SPRITE_BASE_Y*SPRITE_SCALE);
+  if(t.type!=='road'&&t.type!=='tree'){poly([[0,1],[32,16],[0,32],[-32,16]],'#c9c0a5','#807b67');poly([[0,3],[28,16],[0,29],[-28,16]],'#d8d0b8','#a49b81')}
+  ctx.scale(.88,.88);drawObject(t,0,0,x,y);
+ }finally{ctx=output}
+ spriteCache.set(key,sprite);
+ if(spriteCache.size>SPRITE_LIMIT)spriteCache.delete(spriteCache.keys().next().value);
+ return sprite;
+}
 function render(){
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
- const sky=ctx.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#a7c7bd');sky.addColorStop(.55,'#8eb09d');sky.addColorStop(1,'#627f70');ctx.fillStyle=sky;ctx.fillRect(0,0,c.width,c.height);
- let unit=devicePixelRatio*zoom;ctx.setTransform(unit,0,0,unit,c.width/2+shiftX*devicePixelRatio,c.height/2-(N*16)*unit+shiftY*devicePixelRatio);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){let p=iso(x,y),t=tile(x,y),shade=rand(x+4,y+9),grass=t.ground==='dark'?'#688f5e':shade>.6?'#8fb47b':shade>.3?'#84aa70':'#7da56c';diamond(p.x,p.y,grass);
-  if(shade>.72){ctx.globalAlpha=.25;rect(p.x-13,p.y+14,3,2,'#d2d99b');rect(p.x+10,p.y+17,2,2,'#e0d59a');ctx.globalAlpha=1}
+ const sky=ctx.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#b4d2cc');sky.addColorStop(.55,'#94b4a0');sky.addColorStop(1,'#638674');ctx.fillStyle=sky;ctx.fillRect(0,0,c.width,c.height);
+ const unit=pixelRatio*zoom,tx=c.width/2+shiftX*pixelRatio,ty=c.height/2-(N*16)*unit+shiftY*pixelRatio;
+ const left=-tx/unit,right=(c.width-tx)/unit,top=-ty/unit,bottom=(c.height-ty)/unit;
+ const visible=(x,y,upper=0)=>x+55>=left&&x-55<=right&&y+42>=top&&y-upper<=bottom;
+ ctx.setTransform(unit,0,0,unit,tx,ty);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let p=iso(x,y);if(!visible(p.x,p.y))continue;let t=tile(x,y),shade=rand(x+4,y+9),grass=t.ground==='dark'?'#729364':shade>.6?'#9fbd83':shade>.3?'#94b579':'#89ad73';diamond(p.x,p.y,grass);
+  if(shade>.72){ctx.globalAlpha=.32;rect(p.x-13,p.y+14,3,2,'#dce5b5');rect(p.x+10,p.y+17,2,2,'#e4e9b0');rect(p.x-4,p.y+24,2,1,'#567b50');ctx.globalAlpha=1}
   if(!t.type&&shade>.9){ctx.globalAlpha=.35;poly([[p.x+3,p.y+17],[p.x+8,p.y+15],[p.x+12,p.y+17],[p.x+7,p.y+19]],'#d1dfb1');ctx.globalAlpha=1}
  }
  if(showDistrictOverlay){
-  const districts=getDistricts(),districtMap=new Map();
+  const districts=cachedDistricts||(cachedDistricts=getDistricts()),districtMap=new Map();
   for(const d of districts){const parts=d.name.match(/Сектор (\\d+)-(\\d+)/);if(parts)districtMap.set((Number(parts[1])-1)+','+(Number(parts[2])-1),d)}
   const colors={Жилой:'#46b879',Деловой:'#4b9bd1',Промышленный:'#d68a45'};
   for(let y0=0;y0<N;y0+=8)for(let x0=0;x0<N;x0+=8){
    const d=districtMap.get((y0/8)+','+(x0/8));if(!d)continue;
    ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=colors[d.type]||'#aab3bf';
-   for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const p=iso(x,y);poly([[p.x,p.y],[p.x+32,p.y+16],[p.x,p.y+32],[p.x-32,p.y+16]],ctx.fillStyle,'')}
+   for(let y=y0;y<Math.min(N,y0+8);y++)for(let x=x0;x<Math.min(N,x0+8);x++){const p=iso(x,y);if(visible(p.x,p.y))poly([[p.x,p.y],[p.x+32,p.y+16],[p.x,p.y+32],[p.x-32,p.y+16]],ctx.fillStyle,'')}
    ctx.globalAlpha=.9;ctx.strokeStyle=colors[d.type]||'#aab3bf';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
    const corners=[[x0,y0],[Math.min(N-1,x0+7),y0],[Math.min(N-1,x0+7),Math.min(N-1,y0+7)],[x0,Math.min(N-1,y0+7)]].map(q=>iso(q[0],q[1]));
    ctx.beginPath();ctx.moveTo(corners[0].x,corners[0].y);for(let k=1;k<corners.length;k++)ctx.lineTo(corners[k].x,corners[k].y);ctx.closePath();ctx.stroke();ctx.setLineDash([]);
@@ -1420,11 +1586,10 @@ function render(){
    ctx.restore();
   }
  }
+
  const drawQueue=[];
- for(let sum=0;sum<=2*(N-1);sum++)for(let y=Math.max(0,sum-(N-1));y<=Math.min(N-1,sum);y++){let x=sum-y,p=iso(x,y),t=tile(x,y);drawQueue.push({depth:sum+2,fn:()=>{
-  if(t.type&&t.type!=='road'&&t.type!=='tree'){poly([[p.x,p.y+1],[p.x+32,p.y+16],[p.x,p.y+32],[p.x-32,p.y+16]],'#c9c0a5','#807b67');poly([[p.x,p.y+3],[p.x+28,p.y+16],[p.x,p.y+29],[p.x-28,p.y+16]],'#d8d0b8','#a49b81')}
-  ctx.save();ctx.translate(p.x,p.y);ctx.scale(.88,.88);drawObject(t,0,0,x,y);ctx.restore();
-  if(t.type==='road'&&rand(x+81,y+41)>.94){const horizontal=tile(x+1,y)?.type==='road'||tile(x-1,y)?.type==='road';const colors=['#dce6e9','#d3b75e','#bbd2db','#9caaad'];drawCar(p.x,p.y+11,horizontal?-.42:.42,colors[Math.floor(rand(x+4,y+1)*colors.length)])}
+ for(let sum=0;sum<=2*(N-1);sum++)for(let y=Math.max(0,sum-(N-1));y<=Math.min(N-1,sum);y++){let x=sum-y,p=iso(x,y),t=tile(x,y);if(!t.type||!visible(p.x,p.y,175))continue;drawQueue.push({depth:sum+2,fn:()=>{
+  ctx.drawImage(objectSprite(t,x,y),p.x-SPRITE_BASE_X,p.y-SPRITE_BASE_Y,SPRITE_W,SPRITE_H);
   if(t.type==='res'&&t.complexName&&t.houseIndex===0){
    const level=Math.max(1,Math.min(6,Math.floor(t.level||1)));
    const label=String(t.complexName).slice(0,22);
@@ -1442,14 +1607,21 @@ function render(){
   }
  }});
  }
- for(const person of people){if(person.state==='inside')continue;const a=iso(person.x,person.y);const from=person.previous||{x:person.x,y:person.y};const horizontal=Math.abs((person.path?.[0]?.x??person.x)-from.x)>=Math.abs((person.path?.[0]?.y??person.y)-from.y);const side=person.side===-1?-1:1;const sidewalk=horizontal?{x:a.x,y:a.y+side*8}:{x:a.x+side*12,y:a.y-side*6};drawQueue.push({depth:person.x+person.y+2.5,fn:()=>drawPerson(sidewalk.x,sidewalk.y,person.color)})}
+ for(const car of trafficCars){const p=iso(car.x,car.y);if(visible(p.x,p.y,20))drawQueue.push({depth:car.x+car.y+2.25,fn:()=>drawCar(p.x,p.y+15,car.dir,car.color)})}
+ for(const person of people){if(person.state==='inside')continue;const a=iso(person.x,person.y);if(!visible(a.x,a.y,20))continue;const from=person.previous||{x:person.x,y:person.y};const horizontal=Math.abs((person.path?.[0]?.x??person.x)-from.x)>=Math.abs((person.path?.[0]?.y??person.y)-from.y);const side=person.side===-1?-1:1;const sidewalk=horizontal?{x:a.x,y:a.y+side*8}:{x:a.x+side*12,y:a.y-side*6};drawQueue.push({depth:person.x+person.y+2.5,fn:()=>drawPerson(sidewalk.x,sidewalk.y,person.color)})}
  drawQueue.sort((a,b)=>a.depth-b.depth);
  for(const command of drawQueue)command.fn();
  if(activeDealId){const deal=game.proposals.find(q=>q.id===activeDealId);if(deal){const site=deal.selectedSite||hover;if(site){const cells=deal.proposalType==='residential'?residentialFootprint(site,deal.houseCount):[{x:site.x,y:site.y,kind:'business'}];if(cells){ctx.save();for(const cell of cells){const m=iso(cell.x,cell.y);ctx.globalAlpha=.38;poly([[m.x,m.y],[m.x+32,m.y+16],[m.x,m.y+32],[m.x-32,m.y+16]],cell.kind==='house'?'#ffd16b':cell.kind==='road'?'#6ba9d1':cell.kind==='green'?'#72bf76':'#f5c66d','#ffe6a3')}ctx.restore()}}}}
+ if(mode!=='inspect'&&!activeDealId&&defs[mode]&&mode!=='move'){
+  ctx.save();ctx.globalAlpha=.35;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y),p=iso(x,y);if(!visible(p.x,p.y))continue;const allowed=mode==='bulldoze'?!!t.type&&(!t.complexId||t.type==='tree'):mode==='clearTree'?t.type==='tree':(!t.type||t.type==='tree'||(mode==='park'&&t.type==='road'))&&(mode==='road'||mode==='park'||hasRoadFrontage(x,y));if(!allowed)continue;
+   poly([[p.x,p.y+4],[p.x+25,p.y+16],[p.x,p.y+28],[p.x-25,p.y+16]],mode==='bulldoze'||mode==='clearTree'?'#dca27f':'#a7f4c3',mode==='bulldoze'||mode==='clearTree'?'#f59d7b':'#e5ffe9');
+  }ctx.restore();
+ }
  if(hover){let p=iso(hover.x,hover.y);ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=9;poly([[p.x,p.y],[p.x+32,p.y+16],[p.x,p.y+32],[p.x-32,p.y+16]],'#ffffff2b','#fff0b5');ctx.restore()}
 }
 document.getElementById('districtOverlayToggle')?.addEventListener('click',()=>{showDistrictOverlay=!showDistrictOverlay;const b=document.getElementById('districtOverlayToggle');b.textContent='🗺️ Районы: '+(showDistrictOverlay?'ВКЛ':'ВЫКЛ');render()});
-function pick(mx,my){let u=(mx-c.width/2-shiftX*devicePixelRatio)/(devicePixelRatio*zoom),v=(my-c.height/2+(N*16)*devicePixelRatio*zoom-shiftY*devicePixelRatio)/(devicePixelRatio*zoom);let a=v/TH+u/TW,b=v/TH-u/TW;let x=Math.floor(a),y=Math.floor(b);return x>=0&&y>=0&&x<N&&y<N?{x,y}:null}function act(x,y){let t=tile(x,y);if(!t)return;if(mode==='move'){if(!moveSource){if(!t.type||t.type==='tree'){notify('Выбери построенный объект для переноса');return}moveSource={x,y,type:t.type,level:t.level,age:t.age};notify('Объект выбран. Теперь укажи свободную клетку назначения');return}if(x===moveSource.x&&y===moveSource.y){moveSource=null;notify('Перенос отменён');return}if(t.type){notify('Клетка занята. Выбери свободное место');return}if(!hasRoadFrontage(x,y)){notify('🚧 Для переноса сначала подведи дорогу к новому участку');return}if(game.money<150000){notify('Не хватает 150 000 ₽ на перенос');return}pushUndo('Перенос объекта');let src=tile(moveSource.x,moveSource.y);game.tiles[y*N+x]={...t,type:moveSource.type,level:moveSource.level,age:moveSource.age};src.type='';src.level=0;src.age=0;game.money-=150000;moveSource=null;rebuildRoadGraph();refreshPedestrianRoutes();save();stats();notify('↔️ Объект перенесён за 150 000 ₽');return}if(mode==='inspect'){let labels={village:'Деревенский дом',res:'Жилой квартал',com:'Коммерческая зона',ind:'Промышленность',road:'Дорога',tree:'Лес',shop:'Сельпо',farm:'Ферма',park:'Парк',school:'Школа',university:'Университет',clinic:'Поликлиника',hospital:'Больница',citypharmacy:'Городская аптека'};let b=business[t.type];let title=b?defs[t.type][0]:(labels[t.type]||defs[t.type]?.[0]||'Свободная земля');notify(title+' · клетка '+(x+1)+','+(y+1));document.getElementById('tileinfo').textContent='Уровень: '+t.level+' · Рядом дорога: '+(connected(x,y)?'да':'нет')+(t.type==='com'?' · Развитие: '+t.age+'/5 дней':['village','res'].includes(t.type)?' · Живёт: '+residentsAt(x,y)+' / '+capacity(t)+' чел. · '+housingLevelName(t.level):'');if(t.type&&t.type!=='tree'&&t.type!=='road'){showEffects(t.type);document.getElementById('effectTitle').textContent=title;document.getElementById('effectCost').innerHTML='Текущий объект · '+(t.type==='com'?'частный участок':business[t.type]?'частный бизнес':'муниципальный объект');let extra=document.querySelector('#effectDetails');if(['village','res'].includes(t.type)){let maxPeople=capacity(t),living= residentsAt(x,y);extra.innerHTML='<div>Живёт сейчас: <b>'+living+' человек</b></div><div>Вместимость по уровню: <b>'+maxPeople+' человек</b></div><div>Свободных мест: <b>'+Math.max(0,maxPeople-living)+' человек</b></div><div>Заселение зависит от общей численности населения, подключения к дороге и доступности жилья</div>';}else if(t.type==='com'){extra.innerHTML='<div>Статус: <b>участок ожидает инвестора</b></div><div>Прогресс развития: <b>'+t.age+'/5 дней</b></div><div>Условие: подключённая дорога и население от 16 жителей</div><div>После появления спроса предприниматель сам откроет здесь бизнес, заплатит городу за землю и начнёт платить налоги</div>';}else if(business[t.type]){extra.innerHTML='<div>Владелец: <b>частный предприниматель</b></div><div>Рабочие места: <b>'+b[2]+' максимум</b></div><div>Сотрудников сейчас: <b>'+workersAt(x,y)+' человек</b></div><div>Свободных вакансий: <b>'+Math.max(0,b[2]-workersAt(x,y))+'</b></div><div>Налоговый доход по текущей ставке: <b>'+Math.round(workersAt(x,y)*DAILY_WAGE*PAYROLL_TAX_RATE*(game.taxRates?.[t.type]??100)/100).toLocaleString('ru-RU')+' ₽/день</b></div><div>Фонд оплаты труда: <b>'+(workersAt(x,y)*DAILY_WAGE).toLocaleString('ru-RU')+' ₽/день</b></div><div>Ставка налога с зарплат: <b>13%</b> (корректируется городским налогом)</div><div>Содержание: <b>за счёт владельца</b></div><div>Собственник может развивать бизнес при росте спроса</div>';}else if(t.type==='ind'||t.type==='farm'){let offered=t.type==='farm'?15:t.level*28,staff=workersAt(x,y);extra.innerHTML='<div>Рабочие места: <b>'+offered+' максимум</b></div><div>Сотрудников сейчас: <b>'+staff+' человек</b></div><div>Свободных вакансий: <b>'+Math.max(0,offered-staff)+'</b></div><div>Частный владелец оплачивает содержание предприятия</div>';}else if(['school','university','clinic','hospital','citypharmacy','park','road'].includes(t.type)){extra.innerHTML+='<div>Владелец: <b>муниципалитет</b></div><div>Строительство и содержание оплачивает городской бюджет</div>';}}return}if(mode==='park'){
+function pick(mx,my){let u=(mx-c.width/2-shiftX*pixelRatio)/(pixelRatio*zoom),v=(my-c.height/2+(N*16)*pixelRatio*zoom-shiftY*pixelRatio)/(pixelRatio*zoom);let a=v/TH+u/TW,b=v/TH-u/TW;let x=Math.floor(a),y=Math.floor(b);return x>=0&&y>=0&&x<N&&y<N?{x,y}:null}function act(x,y){if(telegramLoading){notify('Подключаю облачный город. Подожди немного.');return}let t=tile(x,y);if(!t)return;if(mode==='move'){if(!moveSource){if(!t.type||t.type==='tree'){notify('Выбери построенный объект для переноса');return}if(t.complexId){notify('Корпуса и внутренние дороги ЖК перемещаются только в составе комплекса');return}moveSource={x,y,type:t.type,level:t.level,age:t.age};notify('Объект выбран. Теперь укажи свободную клетку назначения');return}if(x===moveSource.x&&y===moveSource.y){moveSource=null;notify('Перенос отменён');return}if(t.type){notify('Клетка занята. Выбери свободное место');return}if(!hasRoadFrontage(x,y)){notify('🚧 Для переноса сначала подведи дорогу к новому участку');return}if(game.money<150000){notify('Не хватает 150 000 ₽ на перенос');return}pushUndo('Перенос объекта');let src=tile(moveSource.x,moveSource.y);game.tiles[y*N+x]={...src,ground:t.ground,landSold:!!(t.landSold||src.landSold)};game.tiles[moveSource.y*N+moveSource.x]={ground:src.ground,type:'',level:0,age:0,landSold:!!src.landSold};game.money-=150000;moveSource=null;rebuildRoadGraph();refreshPedestrianRoutes();daily(true);notify('↔️ Объект перенесён за 150 000 ₽');return}if(mode==='inspect'){let labels={village:'Деревенский дом',res:'Жилой квартал',com:'Коммерческая зона',ind:'Промышленность',road:'Дорога',tree:'Лес',shop:'Сельпо',farm:'Ферма',park:'Парк',school:'Школа',university:'Университет',clinic:'Поликлиника',hospital:'Больница',citypharmacy:'Городская аптека'};let b=business[t.type];let title=b?defs[t.type][0]:(labels[t.type]||defs[t.type]?.[0]||'Свободная земля');notify(title+' · клетка '+(x+1)+','+(y+1));document.getElementById('tileinfo').textContent='Уровень: '+t.level+' · Рядом дорога: '+(connected(x,y)?'да':'нет')+(t.type==='com'?' · Развитие: '+t.age+'/5 дней':['village','res'].includes(t.type)?' · Живёт: '+residentsAt(x,y)+' / '+capacity(t)+' чел. · '+housingLevelName(t.level):'');if(t.type&&t.type!=='tree'&&t.type!=='road'){showEffects(t.type);document.getElementById('effectTitle').textContent=title;document.getElementById('effectCost').innerHTML='Текущий объект · '+(t.type==='com'?'частный участок':business[t.type]?'частный бизнес':'муниципальный объект');let extra=document.querySelector('#effectDetails');if(['village','res'].includes(t.type)){let maxPeople=capacity(t),living= residentsAt(x,y);extra.innerHTML='<div>Живёт сейчас: <b>'+living+' человек</b></div><div>Вместимость по уровню: <b>'+maxPeople+' человек</b></div><div>Свободных мест: <b>'+Math.max(0,maxPeople-living)+' человек</b></div><div>Заселение зависит от общей численности населения, подключения к дороге и доступности жилья</div>';}else if(t.type==='com'){extra.innerHTML='<div>Статус: <b>участок ожидает инвестора</b></div><div>Прогресс развития: <b>'+t.age+'/5 дней</b></div><div>Условие: подключённая дорога и население от 16 жителей</div><div>После появления спроса предприниматель сам откроет здесь бизнес, заплатит городу за землю и начнёт платить налоги</div>';}else if(business[t.type]){extra.innerHTML='<div>Владелец: <b>частный предприниматель</b></div><div>Рабочие места: <b>'+b[2]+' максимум</b></div><div>Сотрудников сейчас: <b>'+workersAt(x,y)+' человек</b></div><div>Свободных вакансий: <b>'+Math.max(0,b[2]-workersAt(x,y))+'</b></div><div>Налоговый доход по текущей ставке: <b>'+Math.round(workersAt(x,y)*DAILY_WAGE*PAYROLL_TAX_RATE*(game.taxRates?.[t.type]??100)/100).toLocaleString('ru-RU')+' ₽/день</b></div><div>Фонд оплаты труда: <b>'+(workersAt(x,y)*DAILY_WAGE).toLocaleString('ru-RU')+' ₽/день</b></div><div>Ставка налога с зарплат: <b>13%</b> (корректируется городским налогом)</div><div>Содержание: <b>за счёт владельца</b></div><div>Собственник может развивать бизнес при росте спроса</div>';}else if(t.type==='ind'||t.type==='farm'){let offered=t.type==='farm'?15:t.level*28,staff=workersAt(x,y);extra.innerHTML='<div>Рабочие места: <b>'+offered+' максимум</b></div><div>Сотрудников сейчас: <b>'+staff+' человек</b></div><div>Свободных вакансий: <b>'+Math.max(0,offered-staff)+'</b></div><div>Частный владелец оплачивает содержание предприятия</div>';}else if(['school','university','clinic','hospital','citypharmacy','park','road'].includes(t.type)){extra.innerHTML+='<div>Владелец: <b>муниципалитет</b></div><div>Строительство и содержание оплачивает городской бюджет</div>';}}return}if(mode==='park'){
  const cells=[];
  const dx=alleyRotation===0?1:0,dy=alleyRotation===0?0:1;
  for(let i=0;i<5;i++){
@@ -1469,15 +1641,15 @@ function pick(mx,my){let u=(mx-c.width/2-shiftX*devicePixelRatio)/(devicePixelRa
  game.money-=cost;
  for(const q of cells){const t=tile(q.x,q.y);if(t&&!t.type){t.type=q.type;t.level=1;t.age=0;if(q.type==='road'&&q.x===x&&q.y===y)t.promenade=true}}
  game.parkways=(game.parkways||0)+1;
- rebuildRoadGraph();refreshPedestrianRoutes();save();stats();notify('🌳 Аллея построена '+(alleyRotation===0?'горизонтально':'вертикально')+': дорожка, деревья через клетку и свободные места под бизнес');return
-}if(mode==='clearTree'){if(t.type!=='tree'){notify('На этой клетке нет дерева');return}if(game.money<25){notify('Не хватает денег на вырубку');return}pushUndo('Вырубка дерева');game.money-=25000;t.type='';t.level=0;t.age=0;notify('🪓 Дерево вырублено. Участок свободен');save();stats();return}if(mode==='bulldoze'){if(!t.type){notify('Тут нечего сносить');return}if(game.money<80000){notify('Не хватает денег');return}if(['village','res'].includes(t.type)){let lost=Math.min(game.pop,Math.floor(capacity(t)*.65));game.pop-=lost;notify('🏚 Снесено жильё. '+lost+' жителей ищут новый дом.')}else notify('Участок расчищен');pushUndo('Снос объекта');game.money-=80000;t.type='';t.level=0;rebuildRoadGraph();refreshPedestrianRoutes();save();stats();return}if(mode!=='road'&&mode!=='park'&&!hasRoadFrontage(x,y)){notify('🚧 Нельзя строить: сначала подведи дорогу к участку (дорога должна примыкать к клетке)');return}let cost=defs[mode][1],privateBuild=isPrivateDevelopment(mode),landFee=privateBuild?landPrice(mode):0,treeCost=t.type==='tree'?25000:0;
+ rebuildRoadGraph();refreshPedestrianRoutes();daily(true);notify('🌳 Аллея построена '+(alleyRotation===0?'горизонтально':'вертикально')+': дорожка, деревья через клетку и свободные места под бизнес');return
+}if(mode==='clearTree'){if(t.type!=='tree'){notify('На этой клетке нет дерева');return}if(game.money<25000){notify('Не хватает 25 000 ₽ на вырубку');return}pushUndo('Вырубка дерева');game.money-=25000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};notify('🪓 Дерево вырублено. Участок свободен');daily(true);return}if(mode==='bulldoze'){if(!t.type){notify('Тут нечего сносить');return}if(game.money<80000){notify('Не хватает денег');return}if(t.complexId&&t.type!=='tree'){notify('Отдельные корпуса и внутренние дороги ЖК нельзя сносить');return}pushUndo('Снос объекта');if(['village','res'].includes(t.type)){let lost=Math.min(game.pop,Math.floor(capacity(t)*.65));game.pop-=lost;notify('🏚 Снесено жильё. '+lost+' жителей ищут новый дом.')}else notify('Участок расчищен');game.money-=80000;game.tiles[y*N+x]={ground:t.ground,type:'',level:0,age:0,landSold:!!(t.landSold||isPrivateDevelopment(t.type)||['farm','shop','village'].includes(t.type))};rebuildRoadGraph();refreshPedestrianRoutes();daily(true);return}if(mode!=='road'&&mode!=='park'&&!hasRoadFrontage(x,y)){notify('🚧 Нельзя строить: сначала подведи дорогу к участку (дорога должна примыкать к клетке)');return}let cost=defs[mode][1],privateBuild=isPrivateDevelopment(mode),landFee=privateBuild?landPrice(mode):0,treeCost=t.type==='tree'?25000:0;
 if(!privateBuild&&game.money<cost+treeCost){notify('💸 Не хватает денег на строительство');return}
 if(t.type==='tree'){if(!privateBuild&&game.money<cost+25000){notify('Не хватает денег на строительство и вырубку дерева');return}}else if(t.type){notify('Участок занят. Сначала снеси объект.');return}
 pushUndo((privateBuild?'Продажа участка под застройку: ':'Строительство: ')+defs[mode][0]);
 if(treeCost)game.money-=treeCost;
-if(privateBuild){game.money+=landFee;notify('🏗 Частный инвестор приобрёл участок за '+landFee.toLocaleString('ru-RU')+' ₽ и построил: '+defs[mode][0])}
+if(privateBuild){const income=t.landSold?0:landFee;game.money+=income;notify(income?'🏗 Участок продан за '+income.toLocaleString('ru-RU')+' ₽ · '+defs[mode][0]:'🏗 Объект восстановлен на ранее проданном участке · '+defs[mode][0])}
 else{game.money-=cost;notify('🏗 Построено за счёт города: '+defs[mode][0])}
-t.type=mode;t.level=1;t.age=0;game.paused=false;refreshPedestrianRoutes();save();stats()}
+game.tiles[y*N+x]={ground:t.ground,type:mode,level:1,age:0,landSold:!!(t.landSold||privateBuild)};game.paused=false;refreshPedestrianRoutes();daily(true)}
 c.addEventListener('contextmenu',e=>e.preventDefault());
 const touchPointers=new Map();let touchGesture=null;
 function touchPoint(e){return{x:e.clientX,y:e.clientY}}
@@ -1487,10 +1659,10 @@ function startPinchGesture(){
  const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
  const distance=Math.max(1,Math.hypot(dx,dy));
  const midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2;
- const rect=c.getBoundingClientRect(),unit=devicePixelRatio*zoom;
- const localX=(midX-rect.left)*devicePixelRatio,localY=(midY-rect.top)*devicePixelRatio;
- const tx=c.width/2+shiftX*devicePixelRatio;
- const ty=c.height/2-(N*16)*unit+shiftY*devicePixelRatio;
+ const rect=c.getBoundingClientRect(),unit=pixelRatio*zoom;
+ const localX=(midX-rect.left)*pixelRatio,localY=(midY-rect.top)*pixelRatio;
+ const tx=c.width/2+shiftX*pixelRatio;
+ const ty=c.height/2-(N*16)*unit+shiftY*pixelRatio;
  touchGesture={mode:'pinch',startDistance:distance,startZoom:zoom,anchorWorldX:(localX-tx)/unit,anchorWorldY:(localY-ty)/unit,moved:true};
  c.dataset.moved='1';
 }
@@ -1499,7 +1671,7 @@ function finishTouchPointer(e,cancelled=false){
  const wasLast=touchPointers.size===1;
  const canTap=wasLast&&!cancelled&&touchGesture?.mode==='pan'&&!touchGesture.moved;
  if(canTap){
-  const rect=c.getBoundingClientRect(),pos=pick((e.clientX-rect.left)*devicePixelRatio,(e.clientY-rect.top)*devicePixelRatio);
+  const rect=c.getBoundingClientRect(),pos=pick((e.clientX-rect.left)*pixelRatio,(e.clientY-rect.top)*pixelRatio);
   if(pos){hover=pos;if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
  }
  touchPointers.delete(e.pointerId);
@@ -1527,18 +1699,18 @@ c.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touchPointers.has(e.pointerId)){
   touchPointers.set(e.pointerId,touchPoint(e));
   const pts=Array.from(touchPointers.values()),rect=c.getBoundingClientRect();
-  hover=pick((e.clientX-rect.left)*devicePixelRatio,(e.clientY-rect.top)*devicePixelRatio);
+  hover=pick((e.clientX-rect.left)*pixelRatio,(e.clientY-rect.top)*pixelRatio);
   if(pts.length>=2&&touchGesture?.mode==='pinch'){
    const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
    const distance=Math.max(1,Math.hypot(dx,dy));
    const midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2;
-   zoom=Math.max(.55,Math.min(2.2,touchGesture.startZoom*distance/touchGesture.startDistance));
-   const unit=devicePixelRatio*zoom;
-   const localX=(midX-rect.left)*devicePixelRatio,localY=(midY-rect.top)*devicePixelRatio;
+   zoom=Math.max(.18,Math.min(2.4,touchGesture.startZoom*distance/touchGesture.startDistance));
+   const unit=pixelRatio*zoom;updateMapControls();
+   const localX=(midX-rect.left)*pixelRatio,localY=(midY-rect.top)*pixelRatio;
    const tx=localX-touchGesture.anchorWorldX*unit;
    const ty=localY-touchGesture.anchorWorldY*unit;
-   shiftX=(tx-c.width/2)/devicePixelRatio;
-   shiftY=(ty-c.height/2+(N*16)*unit)/devicePixelRatio;
+   shiftX=(tx-c.width/2)/pixelRatio;
+   shiftY=(ty-c.height/2+(N*16)*unit)/pixelRatio;
    touchGesture.moved=true;c.dataset.moved='1';
   }else if(pts.length===1&&touchGesture?.mode==='pan'){
    const p=pts[0],dx=p.x-touchGesture.lastX,dy=p.y-touchGesture.lastY;
@@ -1553,11 +1725,11 @@ c.addEventListener('pointermove',e=>{
   if(drag){shiftX+=e.clientX-lastX;shiftY+=e.clientY-lastY;c.dataset.moved='1'}
  }
  lastX=e.clientX;lastY=e.clientY;let r=c.getBoundingClientRect();
- hover=pick((e.clientX-r.left)*devicePixelRatio,(e.clientY-r.top)*devicePixelRatio);
+ hover=pick((e.clientX-r.left)*pixelRatio,(e.clientY-r.top)*pixelRatio);
 });
 c.addEventListener('pointerup',e=>{
  if(e.pointerType==='touch'){finishTouchPointer(e,false);return}
- const r=c.getBoundingClientRect(),pos=pick((e.clientX-r.left)*devicePixelRatio,(e.clientY-r.top)*devicePixelRatio);
+ const r=c.getBoundingClientRect(),pos=pick((e.clientX-r.left)*pixelRatio,(e.clientY-r.top)*pixelRatio);
  if(mouseClick&&!drag&&c.dataset.moved!=='1'&&pos){if(!chooseDealSite(pos.x,pos.y))act(pos.x,pos.y)}
  mousePressed=false;mouseClick=false;drag=false;
 });
@@ -1566,16 +1738,40 @@ c.addEventListener('pointercancel',e=>{
  else{mousePressed=false;mouseClick=false;drag=false}
 });
 c.addEventListener('lostpointercapture',e=>{if(e.pointerType==='touch'&&touchPointers.has(e.pointerId))finishTouchPointer(e,true)});
-c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.2,zoom*(e.deltaY>0?.9:1.1)))},{passive:false});let roadGraph={cells:[],neighbors:new Map()};
+function updateMapControls(){const label=document.getElementById('mapZoomLabel');if(label)label.textContent=Math.round(zoom*100)+'%';const active=document.getElementById('activeToolLabel');if(active)active.textContent=(defs[mode]?.[0]||'Осмотр')+(mode==='inspect'?'':' · выбери клетку');}
+document.getElementById('mapZoomIn').onclick=()=>zoomAt(1.2);
+document.getElementById('mapZoomOut').onclick=()=>zoomAt(1/1.2);
+document.getElementById('mapCenter').onclick=()=>{zoom=Math.max(.18,Math.min(1.5,Math.min(c.clientWidth/(N*64),c.clientHeight/(N*32))*.95));shiftX=0;shiftY=0;updateMapControls()};
+function zoomAt(factor,x=c.clientWidth/2,y=c.clientHeight/2){
+ const old=zoom,next=Math.max(.18,Math.min(2.4,old*factor));if(next===old)return;
+ const tx=c.clientWidth/2+shiftX,ty=c.clientHeight/2-N*16*old+shiftY;
+ const wx=(x-tx)/old,wy=(y-ty)/old;zoom=next;
+ shiftX=x-wx*next-c.clientWidth/2;shiftY=y-wy*next-c.clientHeight/2+N*16*next;
+ updateMapControls();
+}
+c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect();zoomAt(e.deltaY>0?.9:1.1,e.clientX-r.left,e.clientY-r.top)},{passive:false});let roadGraph={cells:[],neighbors:new Map()},trafficCars=[];
 function rebuildRoadGraph(){
- const cells=[],neighbors=new Map(),key=(x,y)=>x+','+y;
- for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(tile(x,y)?.type==='road')cells.push({x,y});
- for(const r of cells){
-  const ns=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:r.x+dx,y:r.y+dy})).filter(q=>tile(q.x,q.y)?.type==='road');
-  neighbors.set(key(r.x,r.y),ns);
- }
- roadGraph={cells,neighbors};
+ const cells=[],neighbors=new Map(),components=new Map(),componentRoads=[],key=(x,y)=>x+','+y;
  updateResidentialComplexRoadAccess();
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(t?.type==='road'&&(!t.privateComplexRoad||t.complexRoadOpen))cells.push({x,y})}
+ for(const r of cells)neighbors.set(key(r.x,r.y),[]);
+ for(const r of cells){
+  const ns=neighbors.get(key(r.x,r.y));
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=r.x+dx,y=r.y+dy;if(neighbors.has(key(x,y)))ns.push({x,y})}
+ }
+ for(const r of cells){
+  const k=key(r.x,r.y);if(components.has(k))continue;
+  const id=componentRoads.length,queue=[r];components.set(k,id);
+  for(let i=0;i<queue.length;i++)for(const n of neighbors.get(key(queue[i].x,queue[i].y))){const nk=key(n.x,n.y);if(!components.has(nk)){components.set(nk,id);queue.push(n)}}
+  componentRoads.push(queue);
+ }
+ const placesByComponent=componentRoads.map(()=>[]);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const t=tile(x,y);if(!t.type||t.underConstruction||['tree','road','park'].includes(t.type))continue;
+  const fronts=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]];const found=new Set();
+  for(const [fx,fy] of fronts){const id=components.get(key(fx,fy));if(id===undefined||found.has(id))continue;found.add(id);placesByComponent[id].push({x,y,type:t.type,front:{x:fx,y:fy}})}
+ }
+ roadGraph={cells,neighbors,components,componentRoads,placesByComponent};cachedDistricts=null;terrainRevision++;trafficCars=[];
 }
 function updateResidentialComplexRoadAccess(){
  for(const project of game.residentialComplexes||[]){
@@ -1597,25 +1793,35 @@ function updateResidentialComplexRoadAccess(){
 function roadCells(){return roadGraph.cells}
 function roadNeighbors(x,y){return roadGraph.neighbors.get(x+','+y)||[]}
 function roadPath(from,to){
- const key=q=>q.x+','+q.y,queue=[from],prev=new Map([[key(from),null]]);
- while(queue.length){const q=queue.shift();if(q.x===to.x&&q.y===to.y)break;for(const n of roadNeighbors(q.x,q.y)){const k=key(n);if(!prev.has(k)){prev.set(k,key(q));queue.push(n)}}}
- const target=key(to);if(!prev.has(target))return[];const path=[];let k=target;while(k){const [x,y]=k.split(',').map(Number);path.unshift({x,y});k=prev.get(k)}return path
+ const key=q=>q.x+','+q.y,source=key(from),target=key(to);
+ if(!roadGraph.neighbors.has(source)||roadGraph.components.get(source)!==roadGraph.components.get(target))return[];
+ const queue=[from],prev=new Map([[source,null]]);
+ for(let i=0;i<queue.length;i++){const q=queue[i];if(q.x===to.x&&q.y===to.y)break;for(const n of roadNeighbors(q.x,q.y)){const k=key(n);if(!prev.has(k)){prev.set(k,key(q));queue.push(n)}}}
+ if(!prev.has(target))return[];const path=[];let k=target;while(k){const [x,y]=k.split(',').map(Number);path.push({x,y});k=prev.get(k)}return path.reverse();
 }
-function destinations(){
- const out=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=tile(x,y);if(!t.type||['tree','road','park'].includes(t.type))continue;
-  const fronts=[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].map(([x,y])=>({x,y})).filter(q=>roadGraph.neighbors.has(q.x+','+q.y));
-  if(fronts.length)out.push({x,y,type:t.type,front:fronts[0]});
- }return out
+function destinations(){return roadGraph.placesByComponent?.flat()||[]}
+function routeCar(car){
+ const current={x:Math.round(car.x),y:Math.round(car.y)},component=roadGraph.components.get(current.x+','+current.y),roads=roadGraph.componentRoads?.[component]||[];
+ if(roads.length<2){car.path=[];return}
+ const idx=Math.floor(Math.random()*roads.length),target=roads[idx].x===current.x&&roads[idx].y===current.y?roads[(idx+1)%roads.length]:roads[idx];
+ car.path=roadPath(current,target).slice(1);
+}
+function tickTraffic(dt){
+ if(!roadGraph.cells.length)return;
+ const count=Math.min(14,Math.max(1,Math.floor(roadGraph.cells.length/10)),Math.max(1,Math.ceil(game.pop/18)));
+ while(trafficCars.length<count){const r=roadGraph.cells[Math.floor(Math.random()*roadGraph.cells.length)],car={x:r.x,y:r.y,path:[],dir:0,color:['#e2e8e9','#d6ae63','#90afc9','#ad776b','#84938e'][trafficCars.length%5]};routeCar(car);trafficCars.push(car)}
+ for(const car of trafficCars){if(!car.path.length){routeCar(car);continue}const q=car.path[0],dx=q.x-car.x,dy=q.y-car.y,d=Math.hypot(dx,dy),step=.7*dt/1000;car.dir=Math.atan2((dx+dy)*TH/2,(dx-dy)*TW/2);if(d<=step){car.x=q.x;car.y=q.y;car.path.shift()}else{car.x+=dx/d*step;car.y+=dy/d*step}}
 }
 function sendPerson(p){
- const roads=roadGraph.cells;if(!roads.length){p.path=[];p.state='waiting';return}
+ const roads=roadGraph.cells;if(!roads.length){p.path=[];p.destination=null;p.state='waiting';return}
  let current={x:Math.round(p.x),y:Math.round(p.y)};
  if(!roadGraph.neighbors.has(current.x+','+current.y)){current=roads[(p.id||0)%roads.length];p.x=current.x;p.y=current.y}
- const places=destinations().filter(d=>!(p.lastDestination&&d.x===p.lastDestination.x&&d.y===p.lastDestination.y));
- const candidates=places.map(d=>({...d,path:roadPath(current,d.front)})).filter(d=>d.path.length>=1);
- if(candidates.length){const d=candidates[(p.id+ (p.tripCount||0))%candidates.length];p.path=d.path.slice(1);p.destination={x:d.x,y:d.y,front:d.front};p.state='walking';p.stuck=0;return}
- const roadsReachable=roads.map(r=>({...r,path:roadPath(current,r)})).filter(r=>r.path.length>1);
- if(roadsReachable.length){const r=roadsReachable[(p.id+(p.tripCount||0))%roadsReachable.length];p.path=r.path.slice(1);p.destination=null;p.state='walking'}else{p.path=[];p.destination=null;p.state='waiting'}
+ const component=roadGraph.components.get(current.x+','+current.y);
+ const places=(roadGraph.placesByComponent[component]||[]).filter(d=>!(p.lastDestination&&d.x===p.lastDestination.x&&d.y===p.lastDestination.y));
+ if(places.length){const d=places[(p.id+(p.tripCount||0))%places.length];p.path=roadPath(current,d.front).slice(1);p.destination={x:d.x,y:d.y,front:d.front};p.state='walking';p.stuck=0;return}
+ const reachable=roadGraph.componentRoads[component]||[];
+ if(reachable.length>1){let i=(p.id+(p.tripCount||0))%reachable.length;if(reachable[i].x===current.x&&reachable[i].y===current.y)i=(i+1)%reachable.length;const r=reachable[i];p.path=roadPath(current,r).slice(1);p.destination=null;p.state='walking';p.tripCount=(p.tripCount||0)+1}
+ else{p.path=[];p.destination=null;p.state='waiting'}
 }
 function refreshPedestrianRoutes(){
  rebuildRoadGraph();
@@ -1666,7 +1872,7 @@ function beginEntering(p){
  p.entryFrom={x:p.x,y:p.y};p.entryTo={x:p.destination.x,y:p.destination.y};p.entryTimer=10;p.state='entering';
 }
 setInterval(()=>{
- if(game.paused)return;
+ if(game.paused||document.hidden||telegramLoading)return;
  for(const p of people){
   if(p.state==='entering'){
    p.entryTimer--;
@@ -1699,14 +1905,15 @@ setInterval(()=>{
 },100);
 function frame(now){
  try{
-  let dt=Math.max(0,now-prev);prev=now;
-  if(!game.paused){clock+=dt*game.speed;while(clock>=60000){clock-=60000;try{daily()}catch(error){console.error('Murino daily update failed',error)}if(people.length<Math.min(40,Math.floor(game.pop)))try{initPeople()}catch(error){console.error('Murino people update failed',error)}}}
-  try{render()}catch(error){console.error('Murino render failed',error)}
+  let dt=Math.min(250,Math.max(0,now-prev));prev=now;
+  if(document.hidden){requestAnimationFrame(frame);return}
+  if(!game.paused&&!telegramLoading&&document.getElementById('intro').classList.contains('hidden')){tickTraffic(dt);clock+=dt*game.speed;while(clock>=60000){clock-=60000;try{daily()}catch(error){console.error('Murino daily update failed',error)}if(people.length<Math.min(40,Math.floor(game.pop)))try{initPeople()}catch(error){console.error('Murino people update failed',error)}}}
+  try{const key=[terrainRevision,N,c.width,c.height,zoom,shiftX,shiftY,hover?.x,hover?.y,mode,activeDealId,showDistrictOverlay,alleyRotation].join('|');if(!game.paused||key!==lastPausedFrame){render();lastPausedFrame=key}}catch(error){console.error('Murino render failed',error)}
  }catch(error){console.error('Murino frame failed',error)}
  requestAnimationFrame(frame)
 }
-try{applyOfflineProgress()}catch(error){console.error('Murino offline startup failed',error)}
+try{if(!telegramLoading)applyOfflineProgress()}catch(error){console.error('Murino offline startup failed',error)}
 try{daily(true)}catch(error){console.error('Murino initial calculation failed',error)}
 try{stats();updateUndoButton();refreshExpansion();updateFinance()}catch(error){console.error('Murino initial UI update failed',error)}
-requestAnimationFrame(frame)})();
+if(window.matchMedia('(max-width:820px)').matches)zoom=.74;sessionInitialized=true;updateMapControls();requestAnimationFrame(frame)})();
 </script></body></html>
