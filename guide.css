@@ -1,0 +1,88 @@
+/* Guided start, campaign and reference book */
+#intro:not(.hidden) {
+ position:fixed; inset:0 0 auto; height:var(--app-height,100dvh); z-index:90; display:grid; place-items:center;
+ background:rgb(18 45 63 / .40); backdrop-filter:blur(4px);
+ padding:max(12px,env(safe-area-inset-top),var(--safe-top,0px),var(--tg-top,0px)) max(12px,env(safe-area-inset-right),var(--tg-right,0px)) max(12px,env(safe-area-inset-bottom),var(--safe-bottom,0px),var(--tg-bottom,0px)) max(12px,env(safe-area-inset-left),var(--tg-left,0px)); overflow:auto
+}
+#intro.hidden {display:none}
+.welcomeCard, #guidePanel {
+ background:#f9fcff; color:#152e43; border:1px solid #ffffffad; border-radius:24px;
+ box-shadow:0 12px 64px #162c4560; text-align:left; font:14px/1.5 system-ui,sans-serif;
+}
+.welcomeCard {width:min(410px,100%);overflow:hidden;margin:auto}
+#intro .welcomeArt {display:block;width:100%;height:auto;fill:initial;stroke:none}
+.welcomeCopy {padding:22px 26px}
+.chapterName {font-size:10px;font-weight:800;letter-spacing:1.3px;color:#0b756c;text-transform:uppercase}
+.welcomeCopy h1 {font-size:36px;font-weight:850;letter-spacing:-.04em;margin:4px 0 16px;line-height:1.08;color:#16354d}
+.welcomeCopy p {margin:0 0 12px}
+.welcomeCopy small {display:block;text-align:center;line-height:1.35;color:#476378;font-size:12px}
+#intro #start, #storyPanel .storyAction {
+ background:#08776e;color:white;font:700 14px/1.3 system-ui;border:none;border-radius:12px;
+ min-height:46px;padding:12px 15px;width:100%;margin:7px 0 10px;box-shadow:none
+}
+#intro #start:hover,#storyPanel .storyAction:hover {background:#05615a}
+#goalCard button#goalTitle {background:transparent;border:0;text-align:left;padding:0;box-shadow:none;min-height:auto;outline-offset:3px}
+#goalCard button#goalTitle:hover {text-decoration:underline}
+#storyPanel {font-size:13px;line-height:1.45}
+#storyPanel h4 {font-size:19px;line-height:1.15;letter-spacing:-.35px;margin:6px 0 10px}
+#storyPanel p {margin:5px 0 10px}
+#storyPanel .rewardLine {background:#dff4ef;color:#075b54;border-radius:10px;padding:9px 10px;font-weight:700;font-size:12px}
+#storyPanel .storyHelp {margin:0 0 8px;display:block;width:100%;font-size:13px}
+#storyPanel details {border-top:1px solid #cadde3}
+#storyPanel summary, #guideAnswers summary {cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+#storyPanel .storyItem {display:grid;grid-template-columns:24px 1fr;gap:7px;margin:7px 0 10px;align-items:start}
+#storyPanel .storyItem>span:first-child {text-align:center;background:#e6edf2;color:#435767;border-radius:8px;line-height:24px;font-size:12px;font-weight:800}
+#storyPanel .storyItem.done>span:first-child {background:#d1ede9;color:#08776e}
+#storyPanel .storyItem.current>span:first-child {background:#08776e;color:white}
+#storyPanel .storyItem small {display:block;line-height:1.35;font-size:12px}
+#guidePanel {
+ --guide-top:max(env(safe-area-inset-top),var(--safe-top,0px),var(--tg-top,0px));
+ --guide-bottom:max(env(safe-area-inset-bottom),var(--safe-bottom,0px),var(--tg-bottom,0px));
+ --visible:var(--app-height,100dvh);
+ position:fixed;inset:var(--guide-top) 0 calc(100% - var(--visible) + var(--guide-bottom));
+ width:min(560px,calc(100vw - 24px));height:min(660px,calc(var(--visible) - 24px - var(--guide-top) - var(--guide-bottom)));
+ margin:auto;padding:0;overflow:hidden;container-type:size
+}
+#guidePanel[open] {display:flex;flex-direction:column}
+#guidePanel::backdrop {background:rgb(18 45 63 / .44);backdrop-filter:blur(3px)}
+.guideControls {padding:12px 18px 10px;border-bottom:1px solid #d5e0e6}
+.guideHeading {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#guideTitle {font-size:21px;line-height:1.15;margin:0;color:#16354d;letter-spacing:-.4px}
+#guidePanel button {background:#e8f0f5;color:#20465b;border:0;padding:9px 12px;font-size:13px;border-radius:12px;line-height:1.2;font-weight:650;box-shadow:none;min-height:38px;white-space:nowrap;flex-shrink:0}
+#guidePanel button[aria-pressed=true] {background:#08776e;color:white}
+#guidePanel #guideClose {font-size:23px;width:42px;height:42px;line-height:1}
+#guideSearch {background:white;color:#19384d;font-size:16px;border:1px solid #b2c7d2;border-radius:12px;padding:12px;width:100%;appearance:auto;min-width:0}
+#guideSearch:focus {outline:2px solid #08776e}
+#guideTabs {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#guideAnswers {overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px;flex:1}
+#guideAnswers details {border-bottom:1px solid #d5e0e6}
+#guideAnswers p {margin:0 0 14px;color:#335269}
+#guideAnswers [open] summary {color:#08776e}
+@media (max-width:390px) {
+ .welcomeCopy {padding:17px}
+ .welcomeCopy h1 {font-size:30px}
+ .welcomeCopy p {font-size:13px}
+ .guideControls {padding:8px 12px}
+}
+@media (max-height:520px) {
+ .welcomeCard {width:min(600px,100%);display:flex}
+ #intro .welcomeArt {width:32%;align-self:center}
+ .welcomeCopy {padding:12px 15px;font-size:12px}
+ .welcomeCopy h1 {font-size:24px;margin:3px 0 6px}
+ .welcomeCopy p {margin:0 0 5px}
+ .welcomeCopy small,.chapterName {font-size:10px}
+ #intro #start {margin:3px 0 5px;min-height:42px}
+ #guideTabs {flex-wrap:nowrap;overflow-x:auto}
+ .guideControls {padding:6px 12px}
+ .guideHeading {margin-bottom:4px}
+}
+
+@container (height < 395px) {
+ #guideTabs {flex-wrap:nowrap;overflow-x:auto;margin-top:5px}
+ .guideControls {padding:6px 12px}
+ .guideHeading {margin-bottom:4px}
+ #guideSearch {padding:8px}
+}
+@container (height < 245px) {
+ #guideTabs {display:none}
+}
