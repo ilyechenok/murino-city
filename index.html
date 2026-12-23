@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.7</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Мурино Сити · 8.0.8</title>
 <link rel="stylesheet" href="city.css?v=8.0.5">
 <link rel="stylesheet" href="guide.css?v=8">
 </head><body>
@@ -33,7 +33,7 @@
 <button id="settingsHelp">Справочник мэра</button>
 <button id="districtOverlayToggle" aria-pressed="false">Показать районы</button>
 <button id="reset">Начать заново</button>
-<small>Мурино Сити · 8.0.7<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
+<small>Мурино Сити · 8.0.8<br>Пробел — пауза, B — стройка, R — поворот аллеи, Ctrl + Z — отмена. Стрелки двигают карту, Home показывает город целиком.</small>
 </section>
 
 <section id="nav-summary" hidden><div id="summary" class="note"></div><h3>Обращения жителей</h3><div id="eventPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #bd8d54;border-radius:4px;line-height:1.55">Жители пока не обращались в мэрию.</div><h3>Районы</h3><div id="districtPanel" class="note" style="padding:10px;background:#1b2935;border:1px solid #526775;border-radius:4px;line-height:1.55">Районы формируются по мере застройки.</div><h4 style="color:#ffda8a;margin:12px 0 6px">РАСШИРЕНИЕ ГОРОДА</h4><div class="note" style="padding:9px;background:#1b2935;border:1px solid #526775;border-radius:4px"><div>Размер карты: <b id="mapSizeLabel" style="color:#ffd27c">24 × 24</b></div><div id="expandCost" style="margin:7px 0">Следующее расширение: 25 000 ₽</div><button id="expandMap" style="width:100%">Купить новые земли</button><small style="display:block;margin-top:7px">Расширение добавляет свободную территорию справа и снизу карты. Новые земли оплачиваются из городского бюджета.</small></div></section>
@@ -1645,6 +1645,17 @@ function inspectLot(x,y,t){
  title.textContent=t.promenade?'Аллея':nameOf(k);
  cost.textContent=(t.closed?'Приостановлено · ':'')+'Участок '+(x+1)+' · '+(y+1)+(t.underConstruction?'  /  Строится':'');
  const lines=[];
+ const amenity=courtyardAmenityAt(x,y);
+ if(amenity){
+  title.textContent={parking:'Парковка ЖК',playground:'Детская площадка',garden:'Благоустроенный двор'}[amenity.kind];
+  cost.textContent=amenity.project.name||'Жилой комплекс';
+  if(amenity.kind==='parking')lines.push('Занятые места · '+courtyardParkingCount(x,y)+' из 3','Машины остаются на парковке. Заполнение зависит от числа жителей.');
+  if(amenity.kind==='playground')lines.push('Игровая площадка с горкой, качелями и песочницей.');
+  if(amenity.kind==='garden')lines.push('Пешеходные дорожки, цветники и места для отдыха.');
+  details.replaceChildren();
+  for(const str of lines){const p=document.createElement('p');p.textContent=str;details.append(p)}
+  openPanel('nav-effect');return;
+ }
  if(k==='park'){
   lines.push('Озеленение осталось от прежней версии. Не требует расходов и не влияет на задачи.');
  }else if(!k||k==='tree'){
@@ -1825,6 +1836,35 @@ function groveTree(g,x,y,k,variant){
  }
  g.restore();
 }
+// Decoration is derived from existing project anchors; it never mutates a saved tile.
+const courtyardCorners=[[-2,-2,'playground'],[-2,2,'parking'],[2,-2,'parking'],[2,2,'garden']];
+const courtyardSpriteTypes={parking:'courtyard-parking',playground:'courtyard-play',garden:'courtyard-garden'};
+function courtyardAmenityAt(x,y,project=null){
+ const t=tile(x,y);
+ if(!t||t.underConstruction||(t.type!==''&&t.type!=='tree'))return null;
+ const projects=project?[project]:(game.residentialComplexes||[]);
+ for(const q of projects){
+  const anchor=q.anchor;
+  if(!q.id||q.status==='construction'||!Number.isInteger(anchor?.x)||!Number.isInteger(anchor?.y))continue;
+  if((t.complexId&&t.complexId!==q.id)||(t.landSold&&t.complexId!==q.id))continue;
+  const corner=courtyardCorners.find(([dx,dy])=>x===anchor.x+dx&&y===anchor.y+dy);
+  if(corner)return {kind:corner[2],project:q};
+ }
+ return null;
+}
+function courtyardDecorations(projects=game.residentialComplexes||[]){
+ const decorations=new Map();
+ for(const project of projects){
+  if(!Number.isInteger(project.anchor?.x)||!Number.isInteger(project.anchor?.y))continue;
+  for(const [dx,dy] of courtyardCorners){
+   const x=project.anchor.x+dx,y=project.anchor.y+dy,key=y*N+x;
+   if(decorations.has(key))continue;
+   const amenity=courtyardAmenityAt(x,y,project);
+   if(amenity)decorations.set(key,{type:courtyardSpriteTypes[amenity.kind],projectId:project.id,x,y});
+  }
+ }
+ return decorations;
+}
 function paintLot(t,style){
  const village=t.type==='village',level=village?0:Math.max(1,Math.min(6,Math.trunc(t.level)||1));
  const g=ctx;
@@ -1880,6 +1920,73 @@ function paintLot(t,style){
    }
   }
  };
+ // Residential courtyard furniture and infrastructure, using the same iso
+ // projection and baked sprite cache as the surrounding buildings.
+ if(kind==='courtyard-parking'){
+  // One cell is 34.63 local units wide after the existing 1.155 art scale.
+  // Slot centres v=-9.7,0,9.7 map to y=.22,.50,.78; each slot is .65 × .25 tile.
+  surface(-16.5,-16.5,16.5,16.5,0,'#a4afa0');
+  surface(-14.6,-14.5,14.6,14.5,.1,'#59656a','#454e51');
+  for(const v of [-9.7,0,9.7]){
+   surface(-11.25,v-4.33,-10.65,v+4.33,.22,'#f1f0dc');
+   surface(-11.25,v-4.33,11.25,v-3.85,.22,'#f1f0dc');
+   surface(-11.25,v+3.85,11.25,v+4.33,.22,'#f1f0dc');
+   // White front corner ticks rather than a barrier across the driving entrance.
+   surface(10.65,v-4.33,11.25,v-2.65,.22,'#f1f0dc');
+   surface(10.65,v+2.65,11.25,v+4.33,.22,'#f1f0dc');
+   box(-12.4,v-2.0,-11.8,v+2.0,.13,.55,'#848b82','#696f68','#c1c6b5');
+  }
+  surface(-16.1,-15,-15.0,15,.3,'#e1e1ce');
+  for(let i=-12;i<16;i+=4)surface(-16.1,i,-15,i+.25,.32,'#b3b5a8');
+  return;
+ }
+ if(kind==='courtyard-play'){
+  surface(-16.5,-16.5,16.5,16.5,0,'#91b678');
+  surface(-14.8,-14.8,14.8,14.8,.15,'#dfd5ba');
+  surface(-12.8,-12.5,12.8,12.5,.25,'#52998f');
+  surface(-12.7,-12.4,.15,12.4,.3,'#df9976');
+  surface(.3,2,12.6,12.4,.3,'#659fc5');
+  for(let a=-12;a<12;a+=2.1)surface(a,-.2,a+1.15,.35,.4,'#f3d996');
+  // Swing: two A-frames, crossbar, hanging paired seats.
+  const line=(a,b,c,color,width)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);if(c)g.lineTo(...c);g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.stroke()};
+  for(const u of [-10.2,-1.2])line(P(u,-10,0),P(u,-6,9),P(u,-2.0,0),'#375c67',1.25);
+  line(P(-10.2,-6,9),P(-1.2,-6,9),null,'#f7d15c',1.3);
+  for(const u of [-8,-3.6]){
+   line(P(u,-6,8.7),P(u,-6,2.4),null,'#dfe9e3',.37);line(P(u+1.3,-6,8.7),P(u+1.3,-6,2.4),null,'#dfe9e3',.37);
+   box(u-.1,-6.8,u+1.45,-5.15,2.1,.42,'#ce6944','#a5503b','#f4be5c');
+  }
+  // Raised play tower, safe rails, roof and a broad blue slide descending into rubber tiles.
+  for(const [u,v] of [[5,-8],[9,-8],[5,-4],[9,-4]])box(u-.34,v-.34,u+.34,v+.34,0,8,'#e4ad55','#a66c3d','#ffe5a7');
+  box(4.5,-8.5,9.5,-3.5,5.1,.65,'#bf7b4e','#915635','#f2ca78');
+  wall(0,-3.5,4.7,9.3,5.7,8,'#db6854');wall(1,9.5,-8.2,-5.9,5.7,8,'#ea8062');
+  pitched(4,-9,10,-3,8.5,2.8,'#f5cb5b','#cc8e37','#ffe8a3');
+  const slide=[P(5,-3.5,5.7),P(8,-3.5,5.7),P(8,5.5,.55),P(5,5.5,.55)];face(slide,'#72bcda','#2a6581');
+  line(P(5,-3.5,6.3),P(5,5.5,1.1),null,'#d6eeed',.65);line(P(8,-3.5,6.3),P(8,5.5,1.1),null,'#d6eeed',.65);
+  for(let n=0;n<4;n++){const v=-9.4-n*.72;box(5.2,v,8.8,v+.4,4.65-n*1.35,.4,'#7c735c','#625b50','#e6ce9e')}
+  // Low sandpit, bench and tidy planting pockets on the paved perimeter.
+  surface(-10,6,-3,11.7,.45,'#ead49d','#a18f6d');
+  for(const v of [5.7,11.7])box(-10.5,v,-2.5,v+.5,.25,.65,'#947548','#756245','#d7bb79');
+  for(const u of [-10.5,-3])box(u,5.9,u+.5,11.6,.25,.65,'#947548','#756245','#d7bb79');
+  bench(6,12.5);shrub(-14,12,1.7);shrub(14,-12,1.6);return;
+ }
+ if(kind==='courtyard-garden'){
+  surface(-16.5,-16.5,16.5,16.5,0,'#79b66e');
+  surface(-2.2,-16.5,2.2,16.5,.18,'#c7c9b9');
+  surface(-16.5,-2.2,16.5,2.2,.19,'#c7c9b9');
+  surface(-4,-4,4,4,.22,'#e2ddc7');
+  // Decorative paving joints and small inlaid central diamond.
+  for(let i=-15;i<=15;i+=3.0){surface(-2.2,i,2.2,i+.17,.24,'#a0a798');surface(i,-2.2,i+.17,2.2,.24,'#a0a798')}
+  surface(-1.4,-1.4,1.4,1.4,.3,'#bcac8d');
+  for(const [u,v] of [[-8,-8],[8,-8],[-8,8],[8,8]]){
+   surface(u-4,v-3.6,u+4,v+3.6,.15,'#517945','#afc397');
+   for(let j=0;j<5;j++){
+    const [px,py]=P(u-2.8+j*1.4,v+(j%2?1.55:-1.55),.45);
+    oval(g,px,py,.9,.65,['#f9d86d','#efb5cd','#f5e9d8','#e68b6f','#a8c9ef'][(j+style)%5]);
+   }
+  }
+  tree(-9,-7,.57,1);tree(9,-8,.6,3);shrub(-11,7,2.6);shrub(11,10,2.1);
+  bench(-12,3.8);bench(6,3.8);return;
+ }
  if(kind==='tree'){
   const pos=[[-5,-5],[6,-8],[-8,6],[5,7]];
   for(let i=0;i<pos.length;i++){
@@ -2130,6 +2237,69 @@ function drawPerson(x,y,p){
  ctx.strokeStyle=p.color;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-1.1,y-6.7-bob);ctx.lineTo(x-2-step*.55*dir,y-4-bob);ctx.moveTo(x+1.1,y-6.7-bob);ctx.lineTo(x+2+step*.55*dir,y-4-bob);ctx.stroke();
  ctx.fillStyle=p.color;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-1.6,y-7.5-bob,3.2,4.0,1);else ctx.rect(x-1.6,y-7.5-bob,3.2,4);ctx.fill();ctx.fillStyle=p.skin||'#d6b090';ctx.beginPath();ctx.arc(x,head,1.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.hair||'#514740';ctx.beginPath();ctx.arc(x,head-.35,1.5,Math.PI,Math.PI*2);ctx.fill();ctx.restore();
 }
+// Parking is derived from completed complexes and actual residents, never saved
+// as traffic actors. Slot order and body colour are stable across reloads.
+const courtyardParkingCache={key:null,cars:[]};
+function courtyardParking(){
+ const key=[terrainRevision,N,game.day,game.pop].join('|');
+ if(courtyardParkingCache.key===key)return courtyardParkingCache.cars;
+ const cars=[],projects=game.residentialComplexes||[];
+ courtyardParkingCache.key=key;courtyardParkingCache.cars=cars;
+ if(!projects.length)return cars;
+ const occupancy=housingOccupancy(),reserved=new Set();
+ const colours=['#eae8df','#577c96','#234451','#c64940','#a2a19a','#d7a455'];
+ for(const project of projects){
+  if(!project||project.status==='construction'||project.cityConnected===false)continue;
+  const anchor=project.anchor;
+  if(!anchor||!Number.isInteger(anchor.x)||!Number.isInteger(anchor.y))continue;
+  const seed=String(project.id||anchor.x+','+anchor.y).split('').reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0)|0,0)>>>0;
+  let residents=0,built=0;
+  const homes=Array.isArray(project.houseCells)&&project.houseCells.length?project.houseCells:residentialFootprint(anchor,project.houseCount)?.filter(c=>c.kind==='house')||[];
+  for(const cell of homes){
+   const h=tile(cell.x,cell.y);
+   if(h?.type!=='res'||h.underConstruction||(h.complexId&&h.complexId!==project.id))continue;
+   built++;residents+=occupancy.get(cell.y*N+cell.x)||0;
+  }
+  if(!built||!residents)continue;
+  const spaces=[];
+  for(const [dx,dy] of [[-2,2],[2,-2]]){
+   const x=anchor.x+dx,y=anchor.y+dy,t=tile(x,y);
+   if(!t||(t.type&&t.type!=='tree')||t.underConstruction||(t.complexId&&t.complexId!==project.id)||(t.landSold&&t.complexId!==project.id)||reserved.has(y*N+x))continue;
+   if(typeof courtyardAmenityAt==='function'&&courtyardAmenityAt(x,y,project)?.kind!=='parking')continue;
+   const access=[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>{
+    const road=tile(x+u,y+v);
+    return road?.type==='road'&&(!road.privateComplexRoad||road.complexId===project.id);
+   });
+   if(!access)continue;
+   reserved.add(y*N+x);
+   spaces.push([x,y]);
+  }
+  let remaining=Math.min(spaces.length*3,Math.max(1,Math.ceil(residents/12)));
+  for(const off of [.5,.22,.78]){
+   for(const [x,y] of spaces){
+    if(remaining<=0)break;
+    const slot=Math.round(off*100);
+    cars.push({x:x+.5,y:y+off,dir:0,color:colours[(seed+x*17+y*23+slot)%colours.length]});
+    remaining--;
+   }
+  }
+ }
+ return cars;
+}
+function courtyardParkingCount(x,y){return courtyardParking().filter(c=>Math.floor(c.x)===x&&Math.floor(c.y)===y).length;}
+const parkedSpriteCache=new Map();
+function parkedCarSprite(car){
+ const key=car.color;
+ if(parkedSpriteCache.has(key))return parkedSpriteCache.get(key);
+ const h=40,canvas=document.createElement('canvas');
+ canvas.width=80*SPRITE_SCALE;canvas.height=h*SPRITE_SCALE;
+ const output=ctx;ctx=canvas.getContext('2d');
+ try{
+  ctx.setTransform(SPRITE_SCALE,0,0,SPRITE_SCALE,40*SPRITE_SCALE,20*SPRITE_SCALE);
+  drawCar(0,0,car.dir,car.color);
+ }finally{ctx=output}
+ const sprite={canvas,h,parked:true};parkedSpriteCache.set(key,sprite);return sprite;
+}
 const spriteCache=new Map(),sceneCache={key:null,sprites:[],ground:document.createElement('canvas')};
 const SPRITE_SCALE=innerWidth<600?2:2.5;
 function objectSprite(t,x,y){
@@ -2154,7 +2324,7 @@ function pickObject(mx,my){
  const x=(mx-c.width/2-shiftX*pixelRatio)/(zoom*pixelRatio),y=(my-c.height/2-shiftY*pixelRatio)/(zoom*pixelRatio)+N*TH/2;
  for(let i=sceneCache.sprites.length-1;i>=0;i--){
   const s=sceneCache.sprites[i],u=x-s.left,v=y-s.top;
-  if(s.lamp||u<0||u>=80||v<0||v>=s.h)continue;
+  if(s.lamp||s.parked||u<0||u>=80||v<0||v>=s.h)continue;
   if(s.canvas.getContext('2d').getImageData(Math.floor(u*SPRITE_SCALE),Math.floor(v*SPRITE_SCALE),1,1).data[3]>=126)return {x:s.x,y:s.y};
  }
  return null;
@@ -2210,13 +2380,20 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
  sun.addColorStop(0,'#bdd981');sun.addColorStop(.58,'#9cc976');sun.addColorStop(1,'#86bb75');
  poly([[0,0],[w,h],[0,2*h],[-w,h]],sun);
  poly([[0,0],[w,h],[0,2*h],[-w,h]],ctx.createPattern(meadow(),'repeat'));
- const sprites=[];
+ const sprites=[],courtyard=courtyardDecorations();
  for(let sum=0;sum<2*N-1;sum++)for(let y=Math.max(0,sum-N+1);y<=Math.min(N-1,sum);y++){
   const x=sum-y,p=iso(x,y),t=tile(x,y);
   if(!visible(p.x,p.y,165))continue;
-  if(t.type&&t.type!=='road'){
-   const sprite=objectSprite(t,x,y);
-   sprites.push({x,y,closed:t.closed,depth:sum+1,left:p.x-40,top:p.y+40-sprite.h,...sprite});
+  const decoration=courtyard.get(y*N+x);
+  if(decoration?.type==='courtyard-parking'){
+   // Parking is a flat ground layer: parked vehicles must always draw above it.
+   if(dirty(p.x,p.y)){
+    const sprite=objectSprite(decoration,x,y);
+    ctx.drawImage(sprite.canvas,p.x-40,p.y+40-sprite.h,80,sprite.h);
+   }
+  }else if(decoration||(t.type&&t.type!=='road')){
+   const sprite=objectSprite(decoration||t,x,y);
+   sprites.push({x,y,closed:decoration?false:t.closed,depth:sum+1,left:p.x-40,top:p.y+40-sprite.h,...sprite});
   }
   if(t.type==='road'){
    if((x+y)%3===0&&visible(p.x,p.y,25)){
@@ -2233,6 +2410,20 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
   }
  }
  renderRoads(dirty);
+ // Small planted islands at the junctions of four private courtyard lanes.
+ // Keep the planted footprint inside the pedestrian paths (WALK=.115).
+ const completedCourts=new Set((game.residentialComplexes||[]).filter(q=>q.status!=='construction').map(q=>q.id));
+ for(const r of roadGraph.surfaceCells||[]){
+  const x=r.x,y=r.y,t=tile(x,y);
+  if(!t?.privateComplexRoad||!completedCourts.has(t.complexId))continue;
+  if(![tile(x-1,y),tile(x,y-1),tile(x-1,y-1)].every(q=>q?.type==='road'&&q.privateComplexRoad&&q.complexId===t.complexId))continue;
+  const p=iso(x,y);if(!dirty(p.x,p.y))continue;
+  const w=TW*.092,h=TH*.092;
+  poly([[p.x,p.y-h],[p.x+w,p.y],[p.x,p.y+h],[p.x-w,p.y]],'#92978a','#dfe2ca');
+  poly([[p.x,p.y-h+.65],[p.x+w-1.6,p.y],[p.x,p.y+h-.65],[p.x-w+1.6,p.y]],'#628c50');
+  oval(ctx,p.x-1.5,p.y-1,2.4,1.35,'#9cc36d');oval(ctx,p.x+1.9,p.y+.25,2.2,1.3,'#83ae63');
+  oval(ctx,p.x-.3,p.y-.5,.75,.6,'#f2c56b');
+ }
  if(showDistrictOverlay){
   const colors={Жилой:'#26ac72',Деловой:'#2680c4',Промышленный:'#ca7f2a'};
   for(const d of cachedDistricts||(cachedDistricts=getDistricts())){
@@ -2263,6 +2454,12 @@ function layoutTerritory(unit,tx,ty,visible,dirty){
    ctx.beginPath();
   }
  }
+ for(const car of courtyardParking()){
+  const p=iso(car.x,car.y);
+  if(!visible(p.x,p.y,25))continue;
+  sprites.push({depth:car.x+car.y,left:p.x-40,top:p.y-20,...parkedCarSprite(car)});
+ }
+ sprites.sort((a,b)=>a.depth-b.depth);
  sceneCache.sprites=sprites;
 }
 function paintSprite(s){
@@ -2282,7 +2479,7 @@ function render(){
  const tx=Math.round(c.width/2+shiftX*pixelRatio),ty=Math.round(c.height/2-(N*TH/2)*unit+shiftY*pixelRatio);
  const left=-tx/unit,right=(c.width-tx)/unit,top=-ty/unit,bottom=(c.height-ty)/unit;
  const visible=(x,y,upper=0)=>x+55>=left&&x-55<=right&&y+50>=top&&y-upper<=bottom;
- const key=[terrainRevision,N,c.width,c.height,unit,mode,!!moveSource,activeDealId,showDistrictOverlay].join('|');
+ const key=[terrainRevision,N,game.day,game.pop,c.width,c.height,unit,mode,!!moveSource,activeDealId,showDistrictOverlay].join('|');
  const ground=sceneCache.ground;
  const hoverKey=[hover?.x,hover?.y,alleyRotation,activeDealId,tx,ty].join('|');
  const full=sceneCache.key!==key||sceneCache.hoverKey!==hoverKey;
@@ -3004,7 +3201,7 @@ function frame(now){
   let dt=Math.min(1000,Math.max(0,now-prev));prev=now;
   if(document.hidden){requestAnimationFrame(frame);return}
   if(!game.paused&&!telegramLoading&&document.getElementById('intro').classList.contains('hidden')){tickTraffic(dt);tickPeople(Math.min(180,dt));clock+=dt*game.speed;while(clock>=60000){clock-=60000;try{daily()}catch(error){console.error('Murino daily update failed',error)}try{initPeople()}catch(error){console.error('Murino people update failed',error)}}}
-  try{const key=[terrainRevision,N,c.width,c.height,zoom,shiftX,shiftY,hover?.x,hover?.y,mode,!!moveSource,activeDealId,showDistrictOverlay,alleyRotation].join('|');if((!game.paused&&el('intro').classList.contains('hidden'))||key!==lastPausedFrame){render();lastPausedFrame=key}}catch(error){console.error('Murino render failed',error)}
+  try{const key=[terrainRevision,N,game.day,game.pop,c.width,c.height,zoom,shiftX,shiftY,hover?.x,hover?.y,mode,!!moveSource,activeDealId,showDistrictOverlay,alleyRotation].join('|');if((!game.paused&&el('intro').classList.contains('hidden'))||key!==lastPausedFrame){render();lastPausedFrame=key}}catch(error){console.error('Murino render failed',error)}
  }catch(error){console.error('Murino frame failed',error)}
  requestAnimationFrame(frame)
 }
