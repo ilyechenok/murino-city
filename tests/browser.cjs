@@ -83,14 +83,19 @@ async function run(){
    Object.assign(game.tiles[i],{type:x%4===0||y%4===0?'road':i%9?'res':'office',level:1+i%6});
   }
   game.pop=20000;zoom=.85;shiftX=shiftY=0;rebuildRoadGraph();daily(true);render();
-  const cost=[],times=[];
-  for(let i=0;i<32;i++){
-   await paint();const at=performance.now();times.push(at);render();cost.push(performance.now()-at);
+  // The production animation loop already renders once per frame.
+  for(const moving of [false,true]){
+   const times=[];
+   for(let i=0;i<36;i++){
+    if(moving)shiftX+=3;
+    times.push(await paint());
+   }
+   result.textContent+='64×64 '+(moving?'pan':'still')+' · '+(35000/(times.at(-1)-times[0])).toFixed(1)+' fps\n';
   }
-  result.textContent+='64×64 · '+(31000/(times.at(-1)-times[0])).toFixed(1)+' fps · median render() '+cost.sort((a,b)=>a-b)[16].toFixed(2)+' ms\nPASS';
+  result.textContent+='PASS';
  }catch(e){result.textContent+='FAIL '+e.stack}
 }
-const test=src.replace('<head>','<head><script>('+before+')()</script>').replaceAll('murino_pixel_v','qa_'+Date.now()+'_v')
+const test=src.replace('<head>','<head><script>('+before+')()</script>').replaceAll('murino_pixel_v','qa_v').replace("LEGACY_KEY='qa_v46'","LEGACY_KEY='qa_v46_'+crypto.randomUUID()")
  .replace('requestAnimationFrame(frame)})();','requestAnimationFrame(frame);('+run+')()})();');
 fs.writeFileSync(path.join(dir,'check.html'),test);
 fs.writeFileSync(path.join(dir,'qa.html'),'<iframe width="390" height="844" style="border:0" src="check.html"></iframe>');
