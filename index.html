@@ -516,6 +516,7 @@ function setTelegramCloudStatus(msg){cloudMessage(msg);const status=document.get
 function scheduleTelegramSave(){
  if(!telegramTimer)telegramTimer=setTimeout(()=>{telegramTimer=null;flushTelegramSave().catch(()=>{})},1400);
 }
+let activeCloudWrite=null;
 async function flushTelegramSave(){
  if(!telegramReady||!telegramStore||telegramLoading||!el('intro').classList.contains('hidden'))return;
  if(telegramSaving){telegramPending=true;return}
@@ -524,11 +525,11 @@ async function flushTelegramSave(){
   const snapshot=telegramCitySnapshot(),serialized=JSON.stringify(snapshot);
   if(serialized===telegramLastSyncedSnapshot)return;
   setTelegramCloudStatus('Сохраняю город в Telegram…');
-  const result=await telegramStore.save(snapshot);
+  const result=await (activeCloudWrite=telegramStore.save(snapshot));
   telegramSyncMark(result.revision);telegramLastSyncedSnapshot=serialized;
   setTelegramCloudStatus('☁Сохранено в Telegram · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
  }catch(e){if(e.code==='CONFLICT')telegramReady=false;setTelegramCloudStatus('Облако: '+e.message+' Локальная копия сохранена.');}
- finally{telegramSaving=false;if(telegramPending){telegramPending=false;if(telegramReady)scheduleTelegramSave()}}
+ finally{activeCloudWrite=null;telegramSaving=false;if(telegramPending){telegramPending=false;if(telegramReady)scheduleTelegramSave()}}
 }
 async function loadTelegramCity(initial=false){
  if(telegramLoading||telegramSaving)return;
@@ -1658,6 +1659,7 @@ document.getElementById('importFile').onchange=async e=>{
   if(file.size>32000000)throw Error();
   const raw=JSON.parse(await file.text()),candidate=raw.game||raw;
   if(!isValidGameSave(candidate))throw Error();
+  if(activeCloudWrite)await activeCloudWrite.catch(()=>{});
   if(confirm('Заменить текущий город копией из файла?'))installCity(candidate,'Город загружен из файла');
  }catch{notify('Не удалось открыть файл города. Проверь формат JSON.')}
  finally{e.target.value=''}
@@ -2047,8 +2049,8 @@ function pickObject(mx,my){
  }
  return null;
 }
-function paintMeadow(){
- const shore=ctx.createLinearGradient(0,0,0,ctx.canvas.height);
+function paintMeadow(origin,height){
+ const shore=ctx.createLinearGradient(0,origin,0,origin+height);
  shore.addColorStop(0,'#c7e4dc');shore.addColorStop(1,'#93c4be');ctx.fillStyle=shore;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
 }
 // A seamless, deterministic meadow layer replaces per-tile grass geometry.
@@ -2087,7 +2089,7 @@ function streetLamp(x,y){
  oval(ctx,x,y-15,2.1,1,'#36545e');oval(ctx,x,y-16.6,1.65,1.8,'#ffecaa');
  oval(ctx,x,y-18,2.35,.93,'#47646a');
 }
-function layoutTerritory(unit,tx,ty,visible){
+function layoutTerritory(unit,tx,ty,visible,dirty){
  const w=N*TW/2,h=N*TH/2;
  ctx.setTransform(unit,0,0,unit,tx,ty);
  poly([[-w,h],[0,2*h],[0,2*h+17],[-w,h+17]],'#978064');
@@ -2114,13 +2116,13 @@ function layoutTerritory(unit,tx,ty,visible){
    }
    continue;
   }
-  if(!visible(p.x,p.y)||!t.type||t.type==='tree')continue;
+  if(!dirty(p.x,p.y)||!t.type||t.type==='tree')continue;
   {
    const high=t.type==='res'?t.level*3:0;
    poly([[p.x-21,p.y+20],[p.x+4,p.y+9],[p.x+31+high,p.y+15],[p.x+6+high,p.y+32]],'#34594052');
   }
  }
- renderRoads(visible);
+ renderRoads(dirty);
  if(showDistrictOverlay){
   const colors={Жилой:'#26ac72',Деловой:'#2680c4',Промышленный:'#ca7f2a'};
   for(const d of cachedDistricts||(cachedDistricts=getDistricts())){
@@ -2180,16 +2182,40 @@ function render(){
    if(layer.width!==c.width+margin*2)layer.width=c.width+margin*2;
    if(layer.height!==c.height+margin*2)layer.height=c.height+margin*2;
   }
-  const pad=margin/unit;
-  const extended=(x,y,upper=0)=>x+55>=left-pad&&x-55<=right+pad&&y+50>=top-pad&&y-upper<=bottom+pad;
+  // Scroll both layers by the same integer offset and fill only exposed strips.
+  // Bias the next cache toward travel, keeping a little room to reverse.
+  const same=sceneCache.key===key;
+  const anchor=(now,old)=>same&&Math.abs(now-old)>margin?now+Math.sign(now-old)*Math.floor(margin*.65):now;
+  const ax=anchor(tx,sceneCache.tx),ay=anchor(ty,sceneCache.ty);
+  const dx=ax-sceneCache.tx,dy=ay-sceneCache.ty,w=ground.width,h=ground.height;
+  const reuse=same&&Math.abs(dx)<w&&Math.abs(dy)<h;
+  const X=ax+margin,Y=ay+margin;
+  const extended=(x,y,upper=0)=>X+(x+55)*unit>=0&&X+(x-55)*unit<=w&&Y+(y+50)*unit>=0&&Y+(y-upper)*unit<=h;
+  const exposed=(l,t,r,b)=>!reuse||l<dx||r>w+dx||t<dy||b>h+dy;
+  const dirty=(x,y)=>extended(x,y)&&exposed(X+(x-55)*unit,Y+(y-55)*unit,X+(x+55)*unit,Y+(y+55)*unit);
+  function beginLayer(layer){
+   ctx=layer.getContext('2d',{alpha:false});
+   ctx.setTransform(1,0,0,1,0,0);ctx.save();
+   if(!reuse)return;
+   ctx.drawImage(layer,dx,dy);
+   ctx.beginPath();
+   if(dx)ctx.rect(dx>0?0:w+dx,0,Math.abs(dx),h);
+   if(dy)ctx.rect(0,dy>0?0:h+dy,w,Math.abs(dy));
+   ctx.clip();
+  }
   try{
-   ctx=ground.getContext('2d',{alpha:false});
-   ctx.setTransform(1,0,0,1,0,0);paintMeadow();
-   layoutTerritory(unit,tx+margin,ty+margin,extended);
-   ctx=still.getContext('2d',{alpha:false});ctx.setTransform(1,0,0,1,0,0);
-   ctx.drawImage(ground,0,0);ctx.setTransform(unit,0,0,unit,tx+margin,ty+margin);
-   for(const sprite of sceneCache.sprites)paintSprite(sprite);
-   sceneCache.key=key;sceneCache.tx=tx;sceneCache.ty=ty;
+   beginLayer(ground);
+   paintMeadow(Y,N*TH*unit);
+   layoutTerritory(unit,X,Y,extended,dirty);
+   ctx.restore();
+   beginLayer(still);
+   ctx.drawImage(ground,0,0);ctx.setTransform(unit,0,0,unit,X,Y);
+   for(const sprite of sceneCache.sprites){
+    const l=X+sprite.left*unit,t=Y+sprite.top*unit;
+    if(sprite.lamp||exposed(l-1,t-1,l+80*unit+1,t+sprite.h*unit+1))paintSprite(sprite);
+   }
+   ctx.restore();
+   sceneCache.key=key;sceneCache.tx=ax;sceneCache.ty=ay;
   }finally{ctx=output}
  }
  const ox=tx-sceneCache.tx-margin,oy=ty-sceneCache.ty-margin;

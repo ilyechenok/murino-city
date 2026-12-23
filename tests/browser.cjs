@@ -92,6 +92,13 @@ async function run(){
    }
    result.textContent+='64×64 '+moving+' · '+(35000/(times.at(-1)-times[0])).toFixed(1)+' fps\n';
   }
+  // Compare a diagonal scroll against a cold repaint at the same camera position.
+  shiftX-=340;shiftY+=275;render();
+  const pixels=()=>ctx.getImageData(0,0,c.width,c.height).data;
+  const cached=pixels();sceneCache.key=null;render();
+  const cold=pixels();let mismatch=0;
+  for(let i=0;i<cold.length;i++)if(Math.abs(cold[i]-cached[i])>12)mismatch++;
+  check(mismatch<cold.length*.001,'Scroll pixel difference '+(100*mismatch/cold.length).toFixed(4)+'%');
   result.textContent+='PASS';
  }catch(e){result.textContent+='FAIL '+e.stack}
 }
