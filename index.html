@@ -259,7 +259,7 @@ function residentsAt(x,y){return housingOccupancy().get(y*N+x)||0}
 const DAILY_WAGE=1800, PAYROLL_TAX_RATE=.13;
 function payrollTax(staff,rate=100){return Math.round(staff*DAILY_WAGE*PAYROLL_TAX_RATE*rate/100)}
 function jobCapacity(t){
- if(!t||t.underConstruction)return 0;
+ if(!t||t.underConstruction||t.closed)return 0;
  const b=business[t.type];
  return Math.max(0,Math.floor(b?b[2]:t.type==='shop'?8:t.type==='ind'?(t.level||1)*28:t.type==='farm'?15:0));
 }
@@ -436,7 +436,7 @@ function daily(recalcOnly=false){
   const completion=(game.residentialComplexes||[]).some(p=>p.status==='construction'&&p.daysLeft<=1);
   advanceResidentialConstruction();
   if(developPlots()||completion){terrainRevision++;rebuildRoadGraph()}
-  if(game.pop!==oldPop){terrainRevision++;cachedDistricts=null}
+  if(game.pop!==oldPop){if(typeof showDistrictOverlay!=='undefined'&&showDistrictOverlay)terrainRevision++;cachedDistricts=null}
   if(!offlineProcessing){maybeCreateProposal();updateCitySystems()}
  }
  if(!Number.isFinite(game.dayOpeningCash))game.dayOpeningCash=game.money;
@@ -494,6 +494,8 @@ function cloudMessage(message){cloudStatus.textContent=message}
 function openAuth(){authOverlay.classList.add('show')}
 function closeAuth(){authOverlay.classList.remove('show')}
 function refreshAfterCloudLoad(resetClock=true){
+ if(side.dataset.panel==='nav-effect')closePanel();
+ if(!resetClock)shiftY+=(Math.sqrt(game.tiles.length)-N)*TH/2*zoom;
  moveSource=hover=activeDealId=null;mode='inspect';if(resetClock)clock=Number.isFinite(game.dayElapsed)?Math.max(0,Math.min(game.dayElapsed,59999)):0;people.length=0;trafficCars.length=0;
  N=Math.sqrt(game.tiles.length);game.mapSize=N;game.taxRates??={};game.undoStack??=[];
  terrainRevision++;migratePrivateSector();rebuildRoadGraph();daily(true);initPeople();
@@ -741,7 +743,7 @@ function getDistricts(){
 }
 function renderCityPanels(){
  const ep=document.getElementById('eventPanel');if(ep){const e=game.currentCityEvent;if(!e){ep.innerHTML='Жители пока не обращались в мэрию. Следи за ростом города: обращения появляются при новых проблемах.'}else{ep.innerHTML='<b style="color:#ffda8a">'+escapeProposalText(e.title)+'</b><div style="margin:6px 0">'+escapeProposalText(e.description)+'</div><div style="display:grid;gap:6px">'+e.choices.map((c,i)=>'<button data-city-choice="'+i+'" style="padding:8px;text-align:left">'+escapeProposalText(c.label)+'</button>').join('')+'</div><small style="display:block;margin-top:6px;color:#b9c7c4">'+(e.expiresDay?'Решение желательно принять до дня '+escapeProposalText(e.expiresDay):'')+'</small>';ep.querySelectorAll('[data-city-choice]').forEach(b=>b.onclick=()=>resolveCityEvent(Number(b.dataset.cityChoice)))}}
- const dp=document.getElementById('districtPanel');if(dp){const districts=getDistricts();dp.innerHTML=districts.length?districts.slice(0,8).map(d=>'<div style="padding:6px 0;border-bottom:1px solid #40525d"><b>'+d.name+' · '+d.type+'</b><div style="font-size:11px;color:#bdc9ca">Жители: '+d.occupied+' · Комфорт: '+d.health+'% · дома '+d.homes+' · бизнес '+d.businessCount+' · промзона '+d.industry+' · услуги '+d.services+'</div></div>').join(''):'Пока нет сформированных районов.';const p=cityPressureStats();dp.innerHTML+='<div style="margin-top:8px;color:#ffda8a">Транспортная нагрузка: '+p.congestion+'/18 · Загрязнение: '+p.pollution+' · Остановки: '+p.busStops+' · Автобусные парки: '+p.busDepots+'</div>'}
+ const dp=document.getElementById('districtPanel');if(dp){const districts=cachedDistricts||(cachedDistricts=getDistricts());dp.innerHTML=districts.length?districts.slice(0,8).map(d=>'<div style="padding:6px 0;border-bottom:1px solid #40525d"><b>'+d.name+' · '+d.type+'</b><div style="font-size:11px;color:#bdc9ca">Жители: '+d.occupied+' · Комфорт: '+d.health+'% · дома '+d.homes+' · бизнес '+d.businessCount+' · промзона '+d.industry+' · услуги '+d.services+'</div></div>').join(''):'Пока нет сформированных районов.';const p=cityPressureStats();dp.innerHTML+='<div style="margin-top:8px;color:#ffda8a">Транспортная нагрузка: '+p.congestion+'/18 · Загрязнение: '+p.pollution+' · Остановки: '+p.busStops+' · Автобусные парки: '+p.busDepots+'</div>'}
 }
 // Each decision affects attraction for one week. Unanswered offers expire
 // only during active play, so an absence cannot drain reputation.
@@ -968,6 +970,8 @@ function stats(){
  const m=game.market||{},balance=game.tax-game.upkeep;
  updateStory();updateGoalCard();refreshExpansion();updateUndoButton();
  el('cash').textContent=storyNumber(game.money);
+ el('cash').parentNode.parentNode.title='Казна · '+fmtRub(game.money);
+ document.querySelector('.stats').classList.toggle('large',Math.abs(game.money)>=100000000||game.pop>=10000||game.day>=1000);
  el('pop').textContent=storyNumber(game.pop);el('happy').textContent=game.happy;
  el('jobs').textContent=storyNumber(game.jobs);el('reputation').textContent=game.reputation;
  el('day').textContent='День '+game.day;
@@ -983,7 +987,8 @@ function stats(){
  '%<br>Репутация · '+game.reputation+'<br>Работа · '+game.jobs+' из '+(m.workers||0)+' трудоспособных<br>Вакансии · '+(m.vacancies||0)+'<br>Переезд за день · '+(m.growth>0?'+':'')+(m.growth||0);
  document.querySelector('.navrail [data-target="nav-proposals"]').classList.toggle('badge',!!game.proposals?.length);
  document.querySelector('.navrail [data-target="nav-summary"]').classList.toggle('badge',!!game.currentCityEvent);
- renderCityPanels();updateMapControls();
+ if(side.dataset.panel==='nav-summary')renderCityPanels();
+ updateMapControls();
 }
 const taxSelect=document.getElementById('taxObject'),taxSlider=document.getElementById('taxRate');
 for(const [key,label] of Object.entries(taxObjects)){let opt=document.createElement('option');opt.value=key;opt.textContent=label;taxSelect.appendChild(opt)}
@@ -1423,6 +1428,16 @@ function creditQuote(){
   ?'Первый платёж '+fmtRub(payment.interest+payment.principal)+' · баланс после кредита '+amountLabel(game.tax-game.upkeep-payment.interest-payment.principal)+' в день'
   :'Сумма от 10 000 ₽ в пределах доступного лимита.';
 }
+function historyChart(past){
+ if(past.length<2)return '';
+ const high=Math.max(1,...past.map(day=>Math.abs(day.net)));
+ const bars=past.slice().reverse().map(day=>{
+  const h=Math.round(Math.abs(day.net)*29/high);
+  const title='День '+Math.floor(day.day)+' · '+amountLabel(day.net);
+  return '<span title="'+title+'"><i style="height:'+Math.max(1,h)+'px;top:'+(day.net>0?30-h:30)+'px" class="'+(day.net<0?'negative':'positive')+'"></i></span>';
+ });
+ return '<figure class="history"><figcaption>Баланс по дням</figcaption><div>'+bars.join('')+'</div><small>День '+Math.floor(past.at(-1).day)+'<span>День '+Math.floor(past[0].day)+'</span></small></figure>';
+}
 function updateFinance(){
  const panel=document.getElementById('financeInfo');
  if(!panel||!forecast)return;
@@ -1438,7 +1453,7 @@ function updateFinance(){
   rows.filter(([k])=>f[k]).map(([k,label,sign])=>row(label,f[k]*sign)).join('')+
   '<p>'+reason+'</p>'+row('Разовые операции сегодня',game.money-(past[0]?.cash??game.dayOpeningCash??game.money))+
   '<small>Разовые операции включают стройку, сделки, кредиты и награды. Они не входят в прогноз.</small>'+
-  (past.length?'<details '+(open?'open':'')+'><summary style="cursor:pointer;padding:9px 0">История · до 14 дней</summary>'+
+  historyChart(past)+(past.length?'<details '+(open?'open':'')+'><summary style="cursor:pointer;padding:9px 0">История · до 14 дней</summary>'+
    past.map(p=>row('День '+Math.floor(p.day)+' · баланс',p.net)+(p.other?row('Разовые операции',p.other):'')).join('')+'</details>':'')+
   '<p>Жильё · '+Math.floor(game.pop)+' из '+m.capacity+'<br>Работают · '+game.jobs+' из '+m.workers+' трудоспособных<br>Вакансии · '+m.vacancies+'<br>Миграция · '+(m.growth>0?'+':'')+m.growth+' чел. за день</p>'+
   '<p>'+escapeProposalText(m.advice)+'</p><b>Кредиты и поддержка</b><br>Долг · '+fmtRub(debt)+'<br>Доступно · '+fmtRub(availableCredit())+
@@ -1589,7 +1604,7 @@ function focusCell(x,y){
  hover={x,y};updateMapControls();
 }
 function addTool(key){
- const b=document.createElement('button');b.dataset.key=key;
+ const b=document.createElement('button');b.dataset.key=key;b.classList.toggle('active',mode===key);
  const name=nameOf(key),price=defs[key][1],e=effectData(key);
  b.innerHTML='<span>'+name+'</span><b>'+(price?(key==='alley'?'от ':'')+fmtRub(price):'')+'</b>';
  if(!['inspect','clearTree','bulldoze','move','road','alley'].includes(key)){
@@ -2655,6 +2670,8 @@ function openPanel(id){
  document.body.classList.add('panelOpen');el('panelTitle').textContent=panelNames[id.slice(4)];
  document.querySelectorAll('.navrail button').forEach(b=>b.classList.toggle('active',b.dataset.target===id));
  if(id==='nav-credit')updateFinance();
+ if(id==='nav-proposals')renderProposals();
+ if(id==='nav-summary')renderCityPanels();
  if(id==='nav-build'&&!tools.children.length)makeCatalog();
  if(id==='nav-menu'){
   try{el('recoverSnapshot').hidden=!localStorage.getItem(KEY+'_before_replace')}catch{}

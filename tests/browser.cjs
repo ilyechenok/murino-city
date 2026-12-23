@@ -84,13 +84,13 @@ async function run(){
   }
   game.pop=20000;zoom=.85;shiftX=shiftY=0;rebuildRoadGraph();daily(true);render();
   // The production animation loop already renders once per frame.
-  for(const moving of [false,true]){
+  for(const moving of ['still','pan','long']){
    const times=[];
    for(let i=0;i<36;i++){
-    if(moving)shiftX+=3;
+    if(moving!=='still')shiftX+=moving==='pan'?3:18;
     times.push(await paint());
    }
-   result.textContent+='64×64 '+(moving?'pan':'still')+' · '+(35000/(times.at(-1)-times[0])).toFixed(1)+' fps\n';
+   result.textContent+='64×64 '+moving+' · '+(35000/(times.at(-1)-times[0])).toFixed(1)+' fps\n';
   }
   result.textContent+='PASS';
  }catch(e){result.textContent+='FAIL '+e.stack}
